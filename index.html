@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>薬理学 国試ドリル</title>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>/* LINE（LIFF）。IDが空なら普通のWebページとして動く */
+var LIFF_ID = '2013101345-WXGcK6n3';
+if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(function(){}); } catch (e) {} }
+</script>
 <meta name="claude:search" content="看護学生向けの薬理学の学習アプリ。復習ノートから作った一問一答と国試形式の選択問題を、間隔反復で毎日少しずつ出題し、今日の目標・連続日数・実力点で進み具合を見せる。「国試」タグの問題を優先し、講義ごとの出題、模擬テスト、間違いノート、赤字をかくせるまとめノートがある。白地に医療用の青い帯と赤の印の、薬の添付文書のような見た目。">
 <!--
 ==========================================================================
@@ -160,6 +164,34 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .ansbox b{display:block;font-size:14px;color:var(--red);font-weight:700}
 .mine{margin:0;background:var(--paper);border-left:5px solid var(--ink-2);border-radius:10px;padding:10px 12px;font-size:16px;white-space:pre-line}
 .mine b{display:block;font-size:14px;color:var(--ink-2)}
+/* 答え・解説：読みやすい箱（公衆衛生ドリルと同じ形） */
+.rc{margin:0;background:var(--sheet);border:1.5px solid var(--rule);border-left:6px solid var(--ink-2);border-radius:14px;padding:14px 16px;display:grid;gap:6px}
+.rc>b{font-size:15px;letter-spacing:.04em}
+.rc p{margin:0}
+.rc.a{border-left-color:var(--red)}.rc.a>b{color:var(--red)}
+.rc.a .atext,.rc.a .rc-list li{font-size:20px;font-weight:700;line-height:1.7;color:var(--ink)}
+.rc.e{border-left-color:var(--blue)}.rc.e>b{color:var(--blue)}
+.rc.me{background:var(--paper)}.rc.me p{font-size:16px;white-space:pre-line}
+.rc-list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.rc-list li{position:relative;padding-left:20px;font-size:17px;line-height:1.8}
+.rc-list li::before{content:"";position:absolute;left:4px;top:.7em;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.45}
+.rc.a .rc-list li::before{background:var(--red);opacity:1}.rc.e .rc-list li::before{background:var(--blue);opacity:1}
+.arrow{color:var(--red);font-weight:900;margin-inline:4px}
+/* ホーム先頭の大きな想起カード */
+.bigrc{border:3px solid var(--red);border-radius:20px;padding:18px;display:grid;gap:14px;background:linear-gradient(160deg,var(--red-soft),var(--sheet) 55%);box-shadow:var(--shadow)}
+.bigrc-head{display:grid;gap:4px}
+.bigrc-head h2{margin:0;font:900 28px/1.25 var(--fd);color:var(--red)}
+.bigrc-head p{margin:0;font-size:16px;color:var(--ink-2)}
+.bigrc-nums{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:16px}.bigrc-nums b{font:900 24px var(--fd);margin-right:2px}
+.bigrc-lec{display:grid;gap:6px}
+.bigrc-lec h3{margin:0;font-size:14px;color:var(--ink-2)}
+.bigrc-map{display:flex;flex-wrap:wrap;gap:6px}
+.rchip{font-size:14px;line-height:1.4;padding:6px 10px;min-height:36px;border-radius:8px;background:var(--sheet);border:1.5px solid var(--rule);color:var(--ink);text-align:left}
+.rchip.s{border-color:var(--red)}.rchip.m{background:var(--red);border-color:var(--red);color:#fff}
+.bigrc-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--ink-2);align-items:center}
+.bigrc-key i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid var(--rule);vertical-align:-2px;margin-right:4px}
+.bigrc-key i.s{border-color:var(--red)}.bigrc-key i.m{background:var(--red);border-color:var(--red)}
+.bigrc-go{border:0;border-radius:14px;background:var(--red);color:#fff;min-height:60px;font:900 20px var(--fd);padding:10px 16px}
 .guess{margin:0;font-size:14px;color:var(--ink-2)}
 .lucky{justify-self:start;border:1.5px dashed var(--ink-2);background:transparent;border-radius:999px;padding:6px 14px;font-size:15px;min-height:44px}
 .lucky[aria-pressed=true]{border-style:solid;border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
@@ -596,6 +628,7 @@ function viewHome() {
     h('p', { class: 'next-goal' }, ttl.next ? ['あと', h('b', null, String(ttl.need)), '問 正解できるようになると、称号「' + ttl.next + '」'] : '最高の称号！あとは忘れないように復習を続けよう'),
     weekBox()));
 
+  out.push(bigRecall());
   const plan = S.buildSession(ITEMS, state, t, { mode: 'daily', size: goal });
   if (plan.length) {
     const nDue = plan.filter(id => state.items[id]).length;
@@ -665,6 +698,34 @@ function viewHome() {
     h('button', { class: 'link', type: 'button', onclick: () => openPanel('settings') }, '設定'),
     h('p', { id: 'sync' }, syncText())));
   return out;
+}
+
+// ---------- ホーム先頭：大きな想起カード（全体を一目で） ----------
+function bigRecall() {
+  const isR = it => it.t === 'recall', all = statsOf(isR), kk = statsOf(it => isR(it) && it.tier === 'daiji');
+  const lecBox = LECS.map(L => {
+    const secs = NOTES.filter(s => s.lec === L && ITEMS.some(it => isR(it) && it.sec === s.id));
+    if (!secs.length) return null;
+    return h('div', { class: 'bigrc-lec' }, h('h3', null, '講義' + L),
+      h('div', { class: 'bigrc-map' }, secs.map(sc => {
+        const f = it => isR(it) && it.sec === sc.id, y = statsOf(f);
+        const cls = y.total && y.mastered === y.total ? ' m' : y.seen ? ' s' : '';
+        return h('button', { class: 'rchip' + cls, type: 'button', title: sc.title + '：覚えた ' + y.mastered + '／' + y.total,
+          onclick: () => start({ mode: 'all', filter: f, size: 9999 }, '想起カード ' + sc.n + '. ' + sc.title) },
+          sc.title.replace(/（[^）]*）/g, ''), ' ', y.mastered + '/' + y.total);
+      })));
+  });
+  return h('section', { class: 'bigrc', 'aria-label': '想起カード' },
+    h('div', { class: 'bigrc-head' }, h('h2', null, '想起カード（一問一答）'),
+      h('p', null, '思い出す→答え→自信度。全' + all.total + '枚を章ごとに並べた全体マップ。押した章だけ出すこともできます。')),
+    h('div', { class: 'bigrc-nums' },
+      h('span', null, h('b', null, String(all.mastered)), '枚 覚えた'), h('span', null, h('b', null, String(all.seen - all.mastered)), '枚 学習中'),
+      h('span', null, h('b', null, String(all.total - all.seen)), '枚 まだ'), all.due ? h('span', null, h('b', { style: 'color:var(--red)' }, String(all.due)), '枚 今日の復習') : null),
+    bar(all.total ? all.mastered / all.total : 0),
+    lecBox,
+    h('div', { class: 'bigrc-key' }, h('span', null, h('i'), 'まだ'), h('span', null, h('i', { class: 's' }), '学習中'), h('span', null, h('i', { class: 'm' }), '全部覚えた')),
+    h('button', { class: 'bigrc-go', type: 'button', onclick: () => start({ mode: 'daily', filter: isR }, '想起カード') },
+      kk.total - kk.seen > 0 || all.due ? '想起カードをはじめる（国試の所から）' : '想起カードをはじめる'));
 }
 
 // ---------- 講義ページ ----------
@@ -807,10 +868,30 @@ function fillMcq(card, it) {
     card.appendChild(penMark(ok));
     card.appendChild(h('div', { class: 'fb', role: 'status' },
       h('p', { class: 'verdict' }, ok ? '正解！' : '残念', ok ? null : h('small', null, '正解は ' + it.ans.map(i => (ord.indexOf(i) + 1) + '. ' + it.o[i]).join('、'))),
-      it.ex ? h('p', { class: 'expl' }, h('b', null, '解説'), it.ex) : null,
+      it.ex ? exBox(it.ex) : null,
       ok ? h('button', { class: 'lucky', type: 'button', 'aria-pressed': s.lucky ? 'true' : 'false', onclick: () => { s.lucky = !s.lucky; render(); } }, '勘で当たった（もう一度出す）') : null,
       it.sec ? h('button', { class: 'nlink', type: 'button', onclick: () => openNote(it.sec) }, 'ノートで確認：' + secName(it.sec)) : null));
   }
+}
+// 答えを読みやすく：「A、B、C」と短い語が並ぶときや、文が続くときは箇条書きにする
+function pieces(str) { return String(str || '').split(/\n|。(?!）)/).map(x => x.trim()).filter(Boolean); }
+function arrows(t) {
+  const out = []; String(t).split(/\s*(→)\s*/).forEach(x => out.push(x === '→' ? h('span', { class: 'arrow' }, '→') : x)); return out;
+}
+function ansBox(a) {
+  let ps = pieces(a);
+  if (ps.length === 1) {
+    const top = ps[0].replace(/（[^）]*）/g, m => m.replace(/、/g, '\u0001'));
+    const parts = top.split('、').map(x => x.replace(/\u0001/g, '、').trim());
+    if (parts.length >= 3 && parts.every(x => x.length <= 22)) ps = parts;
+    else if (parts.length === 2 && parts.every(x => /[＝=]|は/.test(x))) ps = parts;
+  }
+  return h('div', { class: 'rc a' }, h('b', null, '答え'),
+    ps.length > 1 ? h('ul', { class: 'rc-list' }, ps.map(x => h('li', null, arrows(x)))) : h('p', { class: 'atext' }, arrows(ps[0] || a)));
+}
+function exBox(ex) {
+  const ps = pieces(ex);
+  return h('div', { class: 'rc e' }, h('b', null, '解説'), ps.length > 1 ? h('ul', { class: 'rc-list' }, ps.map(x => h('li', null, arrows(x)))) : h('p', { style: 'font-size:17px;line-height:1.8' }, arrows(ex)));
 }
 function fillRecall(card, it) {
   const s = ui.s;
@@ -820,8 +901,8 @@ function fillRecall(card, it) {
     card.appendChild(ta);
     card.appendChild(h('p', { class: 'guess' }, '思い出せたら「答えを見る」。書かなくてもかまいません。'));
   } else {
-    if (s.text.trim()) card.appendChild(h('p', { class: 'mine' }, h('b', null, 'あなたの答え'), s.text));
-    card.appendChild(h('p', { class: 'ansbox' }, h('b', null, '答え'), it.a));
+    if (s.text.trim()) card.appendChild(h('div', { class: 'rc me' }, h('b', null, 'あなたの答え'), h('p', null, s.text)));
+    card.appendChild(ansBox(it.a));
     card.appendChild(h('button', { class: 'nlink', type: 'button', onclick: () => openNote(it.sec) }, 'ノートで確認：' + secName(it.sec)));
   }
 }
@@ -999,11 +1080,6 @@ document.addEventListener('keydown', e => {
     else if (it.t === 'recall' && !s.revealed && !e.shiftKey) { s.revealed = true; render(); e.preventDefault(); }
   }
 });
-
-// ---------- LINE（LIFF）----------
-// LINE Developers で発行された LIFF ID をここに入れる。空なら普通のWebページとして動く。記録は localStorage。
-const LIFF_ID = '2013101345-WXGcK6n3';
-if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(() => {}); } catch (e) {} }
 
 // ---------- 起動 ----------
 Promise.all([fetch('questions.json').then(r => r.json()), fetch('notes.json').then(r => r.json())]).then(([qs, ns]) => {
