@@ -1159,6 +1159,16 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   .sumtab { grid-template-columns: 1fr; }
   .actions.two .primary { font-size: 18px; }
 }
+
+.rec-box { background: var(--sheet); border: 2px solid var(--blue, #2457c5); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; box-shadow: var(--shadow); }
+.rec-box p { margin: 0; }
+.rec-head { font-weight: 800; font-size: 18px; }
+.rec-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.rec-btns button { font: inherit; border-radius: 12px; padding: 10px 12px; cursor: pointer; display: grid; gap: 2px; text-align: left; font-weight: 700; }
+.rec-btns small { font-weight: 400; font-size: 13px; opacity: .85; }
+.rec-yes { background: var(--ink, #1d2329); color: #fff; border: 0; }
+.rec-yes.alt { background: var(--sheet); color: inherit; border: 2px solid var(--ink, #1d2329); }
+.rec-no { grid-column: 1 / -1; background: transparent; border: 1.5px solid var(--rule); color: var(--ink-2, #555); text-align: center !important; }
 </style>
 <main id="app" class="app">
   <p class="boot">読みこみ中…</p>
@@ -1172,7 +1182,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['jishu', 'recall', 'map', 'hatten', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'akaao', 'kijutsu', 'hosoku'];
+  var GROUP_ORDER = ['jishu', 'recall', 'map', 'hatten', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'akaao', 'kijutsu', 'hosoku'];
   var TIER_ORDER = { daiji: 0, ichiou: 1 };
   var DAY = 86400000;
 
@@ -1512,6 +1522,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     { tier: 'daiji', label: '応用問題', sub: '自習問題の選択肢を作り変えた五択', groups: ['ouyou'] },
     { tier: 'daiji', label: '人名・場所・年代', sub: '人物・地名・年号のカードと仕分け', groups: ['koyu'] },
     { tier: 'daiji', label: '昨年の試験問題', sub: '昨年そのまま出た形', groups: ['kakomon', 'kakomon_tf'] },
+    { tier: 'daiji', label: 'やさしい入門問題', sub: '3択で土台づくり。最初の1歩に', groups: ['kiso'] },
     { tier: 'ichiou', label: 'スライドの赤字・青字', sub: '穴うめ', groups: ['akaao'] },
     { tier: 'ichiou', label: '記述の練習', sub: '模範解答とキーワードで自己採点', groups: ['kijutsu'] },
     { tier: 'ichiou', label: '補足説明', sub: '穴うめ', groups: ['hosoku'] },
@@ -2025,6 +2036,8 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
         h('button', { class: 'mini', type: 'button', onclick: function () { openPanel('steps'); } }, 'はじめての人へ'),
         h('button', { class: 'mini', type: 'button', onclick: function () { openPanel('progress'); } }, '進み具合'))));
 
+    var rb = recBox('home');
+    if (rb) out.push(rb);
     var heroAt = out.length;
     var plan = S.buildSession(ITEMS, state, t, { mode: 'daily', size: size(), seed: 1 });
     if (plan.length) {
@@ -2082,6 +2095,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     ]));
     out.splice(heroAt, 0, out.splice(hotAt, 1)[0]);
     out.push(block('b-base', '基本：自習問題の練習', '自習問題を別の形で確認', [
+      gcard('やさしい入門問題', ['kiso'], '3択・最初の1歩に'),
       gcard('選択肢を1つずつ ○×', ['jishu_tf'], '1文ずつ正誤を確認'),
       gcard('応用問題', ['ouyou'], '選択肢を作り変えた五択'),
     ]));
@@ -2215,6 +2229,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     var kind;
     if (it.t === 'recall') kind = '★超重要 想起カード';
     else if (it.t === 'mcq' && it.group === 'hatten') kind = '発展（本番そっくり）';
+    else if (it.t === 'mcq' && it.group === 'kiso') kind = 'やさしい入門問題';
     else if (it.t === 'mcq') kind = it.group === 'kakomon' ? '昨年の試験 問' + it.no : it.group === 'ouyou' ? '応用（自習 No.' + it.no + 'を改変）' : '自習問題 No.' + it.no;
     else if (it.t === 'tf') kind = '○×' + fromLabel(it);
     else if (it.t === 'cloze') kind = it.group === 'koyu' ? (it.moved ? '覚えるべき語句（スライドより）' : '年代・固有名詞カード') : it.c === 'R' ? '赤字の穴うめ' : it.c === 'B' ? '青字の穴うめ' : '補足説明の穴うめ';
@@ -2653,6 +2668,46 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     top();
   }
 
+  // ---- 解ける問題が少ないときのおすすめ（「いいえ」で7日間かくす） ----
+  function recState() {
+    var seen = 0, ok = 0;
+    for (var id in state.items) { if (!BYID[id]) continue; seen++; if (state.items[id].r === 1) ok++; }
+    return { seen: seen, ok: ok, rate: seen ? ok / seen : 0 };
+  }
+  function recBox(where, r) {
+    var kx = sumStats(S.stats(ITEMS, state, today()), ['kiso']), mx = sumStats(S.stats(ITEMS, state, today()), ['map']);
+    if (!kx.total && !mx.total) return null;
+    var head, body;
+    if (where === 'home') {
+      if (state.settings.recNo && today() < state.settings.recNo) return null;
+      var rs = recState();
+      if (rs.seen >= 10 && rs.rate < 0.6) {
+        head = 'いまは解けている問題が少なめ（' + Math.round(rs.rate * 100) + '%）';
+        body = '先にやさしい入門問題か全体マップで土台をつくると、自習問題も解けるようになります。';
+      } else if (rs.seen < 10) {
+        head = 'この問題から始めるのがおすすめです';
+        body = 'まずはやさしい入門問題（3択）で全体の言葉に慣れてから、自習問題に進みましょう。';
+      } else return null;
+    } else {
+      if (ui.recHide || !r || r.total < 5 || r.ok / r.total >= 0.5) return null;
+      if (r.opts && r.opts.groups && (r.opts.groups.indexOf('kiso') >= 0 || r.opts.groups.indexOf('map') >= 0)) return null;
+      head = '今回は解けた問題が少なめでした';
+      body = 'やさしい入門問題か全体マップから始めるのがおすすめです。';
+    }
+    function go(g, label) { return function () { startSession({ mode: 'group', groups: [g] }, label); }; }
+    return h('section', { class: 'rec-box', 'aria-label': 'おすすめ' },
+      h('p', { class: 'rec-head' }, head),
+      h('p', null, body),
+      h('div', { class: 'rec-btns' },
+        kx.total ? h('button', { class: 'rec-yes', type: 'button', onclick: go('kiso', 'やさしい入門問題') },
+          'はい、やさしい問題から', h('small', null, kx.total + '問・3択')) : null,
+        mx.total ? h('button', { class: 'rec-yes alt', type: 'button', onclick: go('map', '全体マップ') },
+          '全体マップから', h('small', null, '仕分けで全体をつかむ')) : null,
+        h('button', { class: 'rec-no', type: 'button', onclick: function () {
+          if (where === 'home') setSetting('recNo', S.addDays(today(), 7)); else { ui.recHide = true; render(); }
+        } }, where === 'home' ? 'いいえ、このまま進める' : 'いいえ、このままでいい')));
+  }
+
   function viewResult() {
     var r = ui.result;
     var tomorrow = S.addDays(today(), 1);
@@ -2669,6 +2724,8 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       h('p', { class: 'stat-line' }, h('b', null, r.ok), '／' + r.total + '問 正解（1回目の答え）'),
       h('p', { class: 'stat-line' }, '新しく「覚えた」', h('b', null, r.newlyMastered), '問'),
       h('p', { class: 'note' }, '明日の復習は' + dueTomorrow + '問。間違えた問題は早めにまた出ます。'))];
+    var rbx = recBox('result', r);
+    if (rbx) out.push(rbx);
     if (r.missed.length) {
       out.push(h('section', { class: 'section' },
         h('h2', { class: 'sec-title' }, '間違えた問題（タップで答えと解説）'),
