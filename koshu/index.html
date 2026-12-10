@@ -1171,7 +1171,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['map', 'recall', 'jishu', 'hatten', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'akaao', 'kijutsu', 'hosoku'];
+  var GROUP_ORDER = ['jishu', 'recall', 'map', 'hatten', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'akaao', 'kijutsu', 'hosoku'];
   var TIER_ORDER = { daiji: 0, ichiou: 1 };
   var DAY = 86400000;
 
@@ -1504,7 +1504,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   };
   var ROWS = [
     { tier: 'daiji', label: '超重要 想起カード', sub: 'ほぼ確定で出る語句・数字。思い出す→答え', groups: ['recall'], hot: 1 },
-    { tier: 'daiji', label: '自習問題（五択）', sub: '本番と同じ形。ここが土台', groups: ['jishu'] },
+    { tier: 'daiji', label: '自習問題（五択）', sub: '本番と同じ形。ここが土台', groups: ['jishu'], hot: 1 },
     { tier: 'daiji', label: '発展問題（本番そっくり）', sub: '自習問題にない出そうな所を五択で', groups: ['hatten'], hot: 1 },
     { tier: 'daiji', label: '全体マップ', sub: '仕分け・並べかえで全体をつかむ', groups: ['map'] },
     { tier: 'daiji', label: '選択肢を1つずつ ○×', sub: '自習問題の選択肢を1文ずつ確認', groups: ['jishu_tf'] },
@@ -2070,6 +2070,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     }
     var hotAt = out.length;
     out.push(block('b-hot', '出る！最優先', 'ほぼ確定で出るところ', [
+      gcard('自習問題（五択）', ['jishu'], '38問・本番の形'),
       gcard('超重要 想起カード', ['recall'], '思い出す→自信度→答え'),
       gcard('発展問題（本番そっくり）', ['hatten'], '自習問題にない出そうな所'),
       gcard('昨年の試験問題', ['kakomon', 'kakomon_tf'], '昨年そのまま出た形'),
@@ -2079,8 +2080,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
         h('span', { class: 'gc-s' }, 'スライドと授業の助言ごとに、関係する問題をまとめた')),
     ]));
     out.splice(heroAt, 0, out.splice(hotAt, 1)[0]);
-    out.push(block('b-base', '基本：自習問題', '本番と同じ形。ここが土台', [
-      gcard('自習問題（五択）', ['jishu'], '38問・本番の形'),
+    out.push(block('b-base', '基本：自習問題の練習', '自習問題を別の形で確認', [
       gcard('選択肢を1つずつ ○×', ['jishu_tf'], '1文ずつ正誤を確認'),
       gcard('応用問題', ['ouyou'], '選択肢を作り変えた五択'),
     ]));
