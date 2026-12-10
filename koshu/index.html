@@ -1004,6 +1004,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
 .blk-head h2 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 20px; color: var(--bc); }
 .blk-head p { margin: 0; font-size: 14px; color: var(--ink-2); }
 .blk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+@media (max-width: 560px) { .blk-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .b-hot { --bc: var(--red); --bs: var(--red-soft); border-color: var(--red); border-width: 2px; }
 .b-base { --bc: var(--ink); }
 .b-map { --bc: var(--blue); --bs: var(--blue-soft); }
