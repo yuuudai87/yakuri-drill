@@ -33,7 +33,8 @@ if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(
   t='sort'   仕分け: q, bins[], items[{s, b(binの添字)}], point, fig（任意 'shift'）
   t='order'  並べかえ: q, items[{s, y(年など任意)}]（正しい順で書く。画面で混ぜる）,
              shape（'pyramid' | 'timeline'）, dir（向きの説明）, point
-  t='recall' 想起カード: q, a（正解）, e（理由・解説。\n で改行）, o（一言で言うと）, imp（★1〜5）
+  t='recall' 想起カード: q, a（正解）, e（理由・解説。\n で改行）, o（一言で言うと）, imp（★1〜5）,
+             hl[]（問題文の中の「聞かれていること」。赤で目立たせる）
   その他: base（応用問題の元の自習問題id）, links[]（全体マップのつながる自習問題id）,
           cat（'year'|'person'|'place'）, y（年。暗記シートの年表の並び順）, moved（スライド赤字から移した印）
 
@@ -81,7 +82,7 @@ if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(
 
 ■ 画面（ui.view）
   home       ホーム：目標リング・実力・称号・連続日数 → 今日の勉強ボタン → 色分けした欄
-             （出る！最優先〔助言から作った問題のカードもここ〕 / 基本：自習問題 / 全体をつかむ・覚える /
+             （実力カード〔小さいボタン：はじめての人へ＝3ステップ・進み具合〕→ 出る！最優先 → 今日の勉強〔助言から作った問題のカードもここ〕 / 基本：自習問題 / 全体をつかむ・覚える /
                調べる・まとめる / 本番練習 / 一応 / 講義ごと）
   quiz       出題（形式ごとに fillMcq / fillTf / fillCloze / fillEssay / fillSort / fillOrder / fillRecall）
   result     1セットの結果（全問正解か今日の目標達成で紙吹雪）
@@ -1042,6 +1043,90 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
 .adv-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .adv-t { font-weight: 700; font-size: 18px; }
 
+/* 想起カード：大きな入口と、読みやすい答え */
+.bigrc { border: 3px solid var(--red); border-radius: 20px; padding: 18px; display: grid; gap: 14px;
+  background: linear-gradient(160deg, var(--red-soft), var(--sheet) 55%); box-shadow: var(--shadow); }
+.bigrc-head { display: grid; gap: 4px; }
+.bigrc-head h2 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 28px; line-height: 1.25; color: var(--red); }
+.bigrc-head p { margin: 0; font-size: 16px; color: var(--ink-2); }
+.bigrc-map { display: flex; flex-wrap: wrap; gap: 6px; }
+.rchip { font-size: 14px; line-height: 1.4; padding: 5px 10px; border-radius: 8px; background: var(--sheet); border: 1.5px solid var(--rule); color: var(--ink); }
+.rchip.s { border-color: var(--red); }
+.rchip.m { background: var(--red); border-color: var(--red); color: #fff; }
+.bigrc-foot { display: grid; gap: 4px; --bc: var(--red); }
+.bigrc-go { min-height: 60px; font-size: 20px; }
+.rc { white-space: normal; background: var(--sheet) !important; border: 1.5px solid var(--rule); border-left-width: 6px; padding: 14px 16px; border-radius: 14px; }
+.rc b { font-size: 15px; letter-spacing: .04em; margin-bottom: 6px; }
+.rc p { margin: 0; }
+.rc.a { border-left-color: var(--red); }
+.rc.a .atext, .rc.a .rc-list li { font-size: 19px; font-weight: 700; line-height: 1.7; color: var(--ink); }
+.rc.o { border-left-color: var(--ok); }
+.rc.o p { font-size: 20px; font-weight: 900; font-family: var(--font-display); color: var(--ok); }
+.rc.e { border-left-color: var(--blue); }
+.rc-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.rc-list li { position: relative; padding-left: 20px; font-size: 17px; line-height: 1.8; }
+.rc-list li::before { content: ""; position: absolute; left: 4px; top: .7em; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .45; }
+.rc.a .rc-list li::before { background: var(--red); opacity: 1; }
+.rc.e .rc-list li::before { background: var(--blue); opacity: 1; }
+
+/* はじめての人はこの順で */
+.steps { background: var(--sheet); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px; display: grid; gap: 10px; border: 1.5px solid var(--rule); }
+.steps-h { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 19px; }
+.step-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.step { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left;
+  border: 1.5px solid var(--rule); background: var(--paper); border-radius: 12px; padding: 10px 12px; }
+.step.next { border: 2.5px solid var(--blue); background: var(--blue-soft); }
+.step.done { opacity: .75; }
+.step-n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-family: var(--font-display); background: var(--ink-2); color: #fff; }
+.step.next .step-n { background: var(--blue); }
+.step.done .step-n { background: var(--ok); }
+.step-b { display: grid; gap: 2px; min-width: 0; }
+.step-t { font-weight: 700; font-size: 17px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.first-tag { font-size: 12px; color: #fff; background: var(--blue); border-radius: 6px; padding: 0 7px; line-height: 1.6; }
+.step-s { font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.step-m { font-size: 13px; color: var(--ink-2); }
+.next-tag { font-size: 13px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+
+/* 進み具合 */
+.sbar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--rule); }
+.sbar i { display: block; height: 100%; }
+.sbar .s-m { background: var(--bc, var(--ink)); }
+.sbar .s-l { background: var(--bc, var(--ink)); opacity: .35; }
+.gc .sbar { height: 8px; margin-top: auto; }
+.step .sbar { height: 7px; --bc: var(--blue); margin-top: 3px; }
+.sline { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--ink-2); align-items: center; }
+.sline span { display: inline-flex; align-items: center; gap: 5px; }
+.dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; background: var(--bc, var(--ink)); }
+.dot.l { opacity: .35; } .dot.n { background: var(--rule); opacity: 1; }
+.due-n { color: var(--red); font-weight: 700; }
+.prog { --bc: var(--ok); background: var(--sheet); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px 16px; display: grid; gap: 8px; border: 1.5px solid var(--rule); }
+.prog-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.prog-head h2 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 19px; }
+.prog-pct { font-family: var(--font-display); font-weight: 900; font-size: 28px; color: var(--ok); }
+.prog-pct small { font-size: 14px; color: var(--ink-2); font-weight: 700; }
+.prog .sbar { height: 16px; }
+.prog-note { margin: 0; font-size: 15px; background: var(--ok-soft); border-radius: 10px; padding: 8px 12px; }
+.prog-sub { margin: 0; font-size: 13px; color: var(--ink-2); }
+.prog .copy { justify-self: start; }
+.pr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; --bc: var(--ok); }
+.pr-row { display: grid; gap: 4px; border-bottom: 1px solid var(--rule); padding-bottom: 10px; }
+.pr-top { display: flex; justify-content: space-between; gap: 8px; }
+.pr-name { font-weight: 700; font-size: 16px; }
+.pr-pct { font-weight: 900; color: var(--ok); }
+.pr-row .link { justify-self: start; min-height: 36px; padding: 2px 0; }
+.mock-hist { margin: 0; font-size: 15px; }
+
+.hero-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.mini { border: 1.5px solid var(--rule); background: var(--paper); border-radius: 999px; min-height: 40px; padding: 4px 14px; font-size: 15px; font-weight: 700; }
+.mini:hover { border-color: var(--ink-2); }
+.panel .prog { box-shadow: none; }
+.panel .steps { border: 0; padding: 0; box-shadow: none; background: transparent; }
+.panel .steps-h { display: none; }
+.panel .step-list { padding: 0; }
+.prog-head h3 { margin: 0; font-size: 16px; }
+
+.ask { color: var(--red); font-weight: 900; }
+
 /* 読みやすさ・扱いやすさ */
 @media (max-width: 600px) {
   .z3 .hero-top { grid-template-columns: 1fr; justify-items: center; text-align: center; }
@@ -1086,7 +1171,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['jishu', 'recall', 'map', 'hatten', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'akaao', 'kijutsu', 'hosoku'];
+  var GROUP_ORDER = ['map', 'recall', 'jishu', 'hatten', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'akaao', 'kijutsu', 'hosoku'];
   var TIER_ORDER = { daiji: 0, ichiou: 1 };
   var DAY = 86400000;
 
@@ -1478,6 +1563,30 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       h('i', { class: 'b-s', style: 'width:' + pct(extra) + '%' }));
   }
   function kbd(t) { return h('span', { class: 'kbd' }, t); }
+  // 覚えた（濃い）・学習中（うすい）・まだ（灰）の3色の棒
+  function sbar(x, label) {
+    var T = Math.max(1, x.total), lrn = x.seen - x.mastered;
+    return h('span', { class: 'sbar', role: 'img', 'aria-label': (label || '') + '覚えた' + x.mastered + '問・学習中' + lrn + '問・まだ' + (x.total - x.seen) + '問' },
+      h('i', { class: 's-m', style: 'width:' + (x.mastered / T * 100) + '%' }),
+      h('i', { class: 's-l', style: 'width:' + (lrn / T * 100) + '%' }));
+  }
+  function sline(x) {
+    return h('span', { class: 'sline' },
+      h('span', null, h('i', { class: 'dot m' }), '覚えた ' + x.mastered),
+      h('span', null, h('i', { class: 'dot l' }), '学習中 ' + (x.seen - x.mastered)),
+      h('span', null, h('i', { class: 'dot n' }), 'まだ ' + (x.total - x.seen)),
+      x.due ? h('span', { class: 'due-n' }, '今日の復習 ' + x.due) : null);
+  }
+  function allStats(st, filter) {
+    var o = { total: 0, seen: 0, mastered: 0, due: 0 }, t = today();
+    ITEMS.forEach(function (it) {
+      if (filter && !filter(it)) return;
+      var r = state.items[it.id];
+      o.total++;
+      if (r) { o.seen++; if (S.isMastered(r)) o.mastered++; if (S.isDue(r, t)) o.due++; }
+    });
+    return o;
+  }
   function exText(e) { return String(e || '').replace(/^[○×]\s*/, ''); }
   function exLine(e) {
     var s = String(e || '');
@@ -1910,8 +2019,12 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       h('p', { class: 'next-goal' }, ttl.next
         ? ['あと', h('b', null, String(ttl.need)), '問 正解できるようになると、称号「' + ttl.next + '」']
         : '最高の称号！あとは忘れないように復習を続けよう'),
-      weekBox()));
+      weekBox(),
+      h('div', { class: 'hero-btns' },
+        h('button', { class: 'mini', type: 'button', onclick: function () { openPanel('steps'); } }, 'はじめての人へ'),
+        h('button', { class: 'mini', type: 'button', onclick: function () { openPanel('progress'); } }, '進み具合'))));
 
+    var heroAt = out.length;
     var plan = S.buildSession(ITEMS, state, t, { mode: 'daily', size: size(), seed: 1 });
     if (plan.length) {
       var nDue = plan.filter(function (id) { return state.items[id]; }).length;
@@ -1942,8 +2055,8 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
         h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, x.total + '問'), h('span', { class: 'gc-st' }, stt)),
         h('span', { class: 'gc-t' }, title),
         h('span', { class: 'gc-s' }, sub),
-        h('span', { class: 'gc-bar' }, h('i', { style: 'width:' + pctv + '%' })),
-        h('span', { class: 'gc-m' }, '覚えた ' + x.mastered + '／' + x.total));
+        sbar(x, title),
+        h('span', { class: 'gc-m' }, '覚えた ' + x.mastered + '・学習中 ' + (x.seen - x.mastered) + '・まだ ' + (x.total - x.seen)));
     }
     function tcard(title, sub, fn, dis) {
       return h('button', { class: 'gc tool', type: 'button', onclick: fn, disabled: !!dis },
@@ -1955,7 +2068,8 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
         extra || null,
         h('div', { class: 'blk-grid' }, cards.filter(Boolean)));
     }
-    out.push(block('b-hot', '出る！最優先', 'ほぼ確定で出るところ。まずここから', [
+    var hotAt = out.length;
+    out.push(block('b-hot', '出る！最優先', 'ほぼ確定で出るところ', [
       gcard('超重要 想起カード', ['recall'], '思い出す→自信度→答え'),
       gcard('発展問題（本番そっくり）', ['hatten'], '自習問題にない出そうな所'),
       gcard('昨年の試験問題', ['kakomon', 'kakomon_tf'], '昨年そのまま出た形'),
@@ -1964,6 +2078,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
         h('span', { class: 'gc-t' }, '助言から作った問題'),
         h('span', { class: 'gc-s' }, 'スライドと授業の助言ごとに、関係する問題をまとめた')),
     ]));
+    out.splice(heroAt, 0, out.splice(hotAt, 1)[0]);
     out.push(block('b-base', '基本：自習問題', '本番と同じ形。ここが土台', [
       gcard('自習問題（五択）', ['jishu'], '38問・本番の形'),
       gcard('選択肢を1つずつ ○×', ['jishu_tf'], '1文ずつ正誤を確認'),
@@ -2341,8 +2456,22 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
 
   // ---------- 想起カード（思い出す→自信度→答え→自己採点） ----------
   var CONF = { high: '😄 自信あり', mid: '😐 五分五分', low: '😟 自信ない' };
+  // 聞かれていること（hl）に色をつける
+  function askText(str, hl) {
+    if (!hl || !hl.length) return linkify(str);
+    var words = hl.slice().sort(function (a, b) { return b.length - a.length; });
+    var rx = new RegExp(words.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g');
+    var out = [], last = 0, m;
+    while ((m = rx.exec(str))) {
+      if (m.index > last) out.push(linkify(str.slice(last, m.index)));
+      out.push(h('span', { class: 'ask' }, m[0]));
+      last = m.index + m[0].length;
+    }
+    if (last < str.length) out.push(linkify(str.slice(last)));
+    return out;
+  }
   function fillRecall(card, it, q) {
-    card.appendChild(h('p', { class: 'qtext' }, linkify(it.q)));
+    card.appendChild(h('p', { class: 'qtext' }, askText(it.q, it.hl)));
     if (!q.revealed) {
       var ta = h('textarea', { class: 'essay-input recall-in', id: 'essay-input', rows: 2, 'aria-label': '答えのメモ', placeholder: '頭の中で答えを思い出す（メモは任意）' });
       ta.value = q.essay || '';
@@ -2354,9 +2483,21 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     var box = h('div', { class: 'rc-ans' });
     if (q.conf) box.appendChild(h('span', { class: 'conf-badge' }, 'あなたの自信度：' + CONF[q.conf]));
     if ((q.essay || '').trim()) box.appendChild(h('div', { class: 'rc me' }, h('b', null, 'あなたのメモ'), q.essay));
-    box.appendChild(h('div', { class: 'rc a' }, h('b', null, '【正解】'), h('span', { class: 'atext' }, it.a)));
-    box.appendChild(h('div', { class: 'rc e' }, h('b', null, '【理由・解説】'), linkify(it.e)));
-    if (it.o) box.appendChild(h('div', { class: 'rc o' }, h('b', null, '【一言で言うと】'), it.o));
+    // 文を1つずつに分けて、箇条書きで見せる
+    function pieces(str) {
+      return String(str || '').split(/\n|。(?!）)/).map(function (x) { return x.trim(); }).filter(Boolean);
+    }
+    var ap = pieces(it.a);
+    // 1文の答えでも、「〜は…、〜は…」「A＝…、B＝…」のように並んでいれば分ける
+    if (ap.length === 1) {
+      var parts = ap[0].split(/、(?=[^、（）]{1,40}?(?:は|＝))/);
+      if (parts.length > 1 && parts.every(function (x) { return /は|＝/.test(x); })) ap = parts;
+    }
+    box.appendChild(h('div', { class: 'rc a' }, h('b', null, '正解'),
+      ap.length > 1 ? h('ul', { class: 'rc-list' }, ap.map(function (x) { return h('li', null, x); })) : h('p', { class: 'atext' }, ap[0] || it.a)));
+    if (it.o) box.appendChild(h('div', { class: 'rc o' }, h('b', null, '一言で言うと'), h('p', null, it.o)));
+    box.appendChild(h('div', { class: 'rc e' }, h('b', null, '理由・解説'),
+      h('ul', { class: 'rc-list' }, pieces(it.e).map(function (x) { return h('li', null, linkify(x)); }))));
     box.appendChild(h('p', { class: 'ref' }, '根拠：' + it.ref));
     card.appendChild(box);
   }
@@ -3281,7 +3422,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   function renderPanel() {
     panelHost.replaceChildren();
     if (!ui.panel) return;
-    var panel = ui.panel === 'settings' ? panelSettings() : ui.panel === 'terms' ? panelTerms() : ui.panel === 'dict' ? panelDict() : panelScience();
+    var panel = ui.panel === 'steps' ? panelSteps() : ui.panel === 'progress' ? panelProgress() : ui.panel === 'settings' ? panelSettings() : ui.panel === 'terms' ? panelTerms() : ui.panel === 'dict' ? panelDict() : panelScience();
     applyZoom(panel);
     var wrap = h('div', { class: 'panel-wrap' }, panel);
     wrap.addEventListener('click', function (e) { if (e.target === wrap) closePanel(); });
@@ -3304,6 +3445,92 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     commit();
     render();
   }
+  function panelSteps() {
+    var st = S.stats(ITEMS, state, today());
+    var out = [];
+    // ---- はじめての人はこの順で ----
+    var STEPS = [
+      { t: '全体マップ', g: ['map'], why: '仕分け・並べかえで、範囲全体の地図をつくる' },
+      { t: '超重要 想起カード', g: ['recall'], why: 'ほぼ確定で出る語句・数字を思い出す' },
+      { t: '自習問題（五択）', g: ['jishu'], why: '本番と同じ形で解く' },
+    ];
+    var nextStep = -1;
+    var stepEls = STEPS.map(function (sp, i) {
+      var x = sumStats(st, sp.g);
+      var done = x.total && x.seen >= x.total;
+      if (!done && nextStep < 0) nextStep = i;
+      return { sp: sp, x: x, done: done };
+    });
+    out.push(h('div', { class: 'steps' },
+      h('h2', { class: 'steps-h' }, 'はじめての人はこの順で'),
+      h('ol', { class: 'step-list' }, stepEls.map(function (o, i) {
+        var isNext = i === nextStep;
+        return h('li', null, h('button', { class: 'step' + (isNext ? ' next' : '') + (o.done ? ' done' : ''), type: 'button',
+          onclick: function () { closePanel(); startSession({ mode: 'group', groups: o.sp.g }, o.sp.t); } },
+          h('span', { class: 'step-n', 'aria-hidden': 'true' }, o.done ? '✓' : String(i + 1)),
+          h('span', { class: 'step-b' },
+            h('span', { class: 'step-t' }, o.sp.t, i === 0 ? h('span', { class: 'first-tag' }, '最初にやる') : null),
+            h('span', { class: 'step-s' }, o.sp.why),
+            sbar(o.x, o.sp.t),
+            h('span', { class: 'step-m' }, (o.done ? '全部解いた・' : '解いた ' + o.x.seen + '／' + o.x.total + '・') + '覚えた ' + o.x.mastered + '／' + o.x.total)),
+          isNext ? h('span', { class: 'next-tag' }, '次はここ') : null));
+      }))));
+
+    return h('section', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'はじめての人へ' },
+      h('h2', null, 'はじめての人へ'),
+      h('p', { class: 'note' }, 'この順でやると、全体をつかんでから細かく覚えられます。押すとその問題が始まります。'),
+      out,
+      h('p', { class: 'note' }, 'ふだんはホームの「今日の勉強をはじめる」を毎日押すだけでOK。新しい問題も全体マップから順に出ます。'),
+      h('button', { class: 'primary panel-close', type: 'button', onclick: closePanel }, '閉じる'));
+  }
+
+  function panelProgress() {
+    var st = S.stats(ITEMS, state, today());
+    function row(name, x, fn) {
+      return h('li', { class: 'pr-row' },
+        h('div', { class: 'pr-top' }, h('span', { class: 'pr-name' }, name), h('span', { class: 'pr-pct' }, Math.round(x.mastered / Math.max(1, x.total) * 100) + '%')),
+        sbar(x, name), sline(x),
+        fn ? h('button', { class: 'link', type: 'button', onclick: function () { closePanel(); fn(); } }, 'これを解く') : null);
+    }
+    var groups = [
+      ['全体マップ', ['map']], ['超重要 想起カード', ['recall']], ['自習問題（五択）', ['jishu']], ['発展問題', ['hatten']],
+      ['選択肢を1つずつ ○×', ['jishu_tf']], ['応用問題', ['ouyou']], ['人名・場所・年代', ['koyu']], ['昨年の試験問題', ['kakomon', 'kakomon_tf']],
+      ['スライドの赤字・青字（一応）', ['akaao']], ['補足説明（一応）', ['hosoku']], ['記述の練習（一応）', ['kijutsu']],
+    ];
+    var mocks = state.mocks || [];
+    return h('section', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': '進み具合' },
+      h('h2', null, '進み具合'),
+      (function () {
+        var dAll = allStats(st, function (it) { return it.tier === 'daiji'; }), dlx = dleft(), left = dAll.total - dAll.seen;
+        return h('div', { class: 'prog' },
+          h('div', { class: 'prog-head' }, h('h3', null, '大事の問題ぜんぶ'),
+            h('span', { class: 'prog-pct' }, Math.round(dAll.mastered / Math.max(1, dAll.total) * 100) + '%', h('small', null, ' 覚えた'))),
+          sbar(dAll, '大事の'), sline(dAll),
+          h('p', { class: 'prog-note' }, left ? (dlx !== null && dlx > 0
+            ? 'テストまで' + dlx + '日。まだの' + left + '問に全部手をつけるには、1日 ' + Math.ceil(left / dlx) + '問。'
+            : 'まだの問題が' + left + '問。設定でテストの日を入れると、1日に何問やればいいか出ます。')
+            : '大事の問題は全部に手をつけました！あとは復習で「覚えた」を増やそう。'));
+      })(),
+      h('p', { class: 'note' }, '覚えた＝別の日に3回正解。学習中＝解いたけどまだ覚えていない。まだ＝一度も解いていない。'),
+      h('h3', null, '種類ごと'),
+      h('ul', { class: 'pr-list' }, groups.map(function (g) {
+        var x = sumStats(st, g[1]);
+        return x.total ? row(g[0], x, function () { startSession({ mode: 'group', groups: g[1] }, g[0]); }) : null;
+      })),
+      h('h3', null, '講義ごと（大事のみ）'),
+      h('ul', { class: 'pr-list' }, Object.keys(LEC).map(function (k) {
+        var n = +k;
+        var x = allStats(st, function (it) { return it.lec === n && it.tier === 'daiji'; });
+        return x.total ? row('第' + n + '回 ' + LEC[n], x, function () { startSession({ mode: 'lec', lec: n }, '第' + n + '回 ' + LEC[n]); }) : null;
+      })),
+      mocks.length ? h('h3', null, '模擬テストの記録') : null,
+      mocks.length ? h('p', { class: 'mock-hist' }, mocks.slice(-8).map(function (m) {
+        var d = new Date(m.ts);
+        return (d.getMonth() + 1) + '/' + d.getDate() + '：' + m.score + '点';
+      }).join('　')) : null,
+      h('button', { class: 'primary panel-close', type: 'button', onclick: closePanel }, '閉じる'));
+  }
+
   function panelSettings() {
     var p = h('section', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': '設定' }, h('h2', null, '設定'));
     var date = h('input', { type: 'date', id: 'test-date', value: state.settings.testDate || '' });
