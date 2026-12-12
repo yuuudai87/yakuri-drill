@@ -9,11 +9,11 @@ if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(
 ==========================================================================
  作り方メモ — 成人看護学概論 100点ドリル
  「公衆衛生100点ドリル」の画面と出題のしくみ（間隔反復・保存・ノート・用語じてん・おすすめ）をそのまま使い、
- 中身を成人看護学概論（福田先生）第1〜6回の配布資料から作ったもの（第6回は1〜7ページ）。データは src/ の build.py で作る。
+ 中身を成人看護学概論（福田先生）第1〜8回の配布資料から作ったもの（第7回は友竹先生）。データは src/ の build.py で作る。
  group: kakomon P109/P108（資料に載った国試過去問）＋kakomon_tf / jishu J01〜（基本問題 五択・模擬テストの母数）/ jishu_tf
         hatten D01〜（国試形式）/ recall R01〜 / kiso E01〜（入門3択）/ map M01〜 / koyu Y・N・P01 / akaao A*（資料のマーカー穴うめ）/ kijutsu K01〜
- lec: 1成人期の特徴と発達 2ヘルスプロモーション 3健康を脅かす要因 4急激な健康破綻と看護 5治療に伴う健康破綻と看護 6人生の最期を支える看護
- 「国試に出る」と手書きのあった所（感覚機能の変化・予防のレベル・身体活動の効果・糖尿病と国民健康栄養調査・フィンク・死の三徴候・緩和ケアは診断時から/非がんにも）は why と ADVICE で最優先に。
+ lec: 1成人期の特徴と発達 2ヘルスプロモーション 3健康を脅かす要因 4急激な健康破綻と看護 5治療に伴う健康破綻と看護 6人生の最期を支える看護 7慢性期の看護 8移行支援・クリティカルケア・リハビリ
+ 「国試に出る」と手書きのあった所（感覚機能の変化・予防のレベル・身体活動の効果・糖尿病と国民健康栄養調査・フィンク・死の三徴候・緩和ケアは診断時から/非がんにも・第7回の赤字「テストに出る」＝食事運動薬物の療養法とアドヒアランス）は why と ADVICE で最優先に。
  保存キーは sk1-state-v1。
 ==========================================================================
 -->
@@ -1421,6 +1421,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   var LEC = {
     1: '成人期の特徴と発達', 2: 'ヘルスプロモーション', 3: '健康を脅かす要因', 4: '急激な健康破綻と看護',
     5: '治療に伴う健康破綻と看護', 6: '人生の最期を支える看護',
+    7: '慢性期の看護', 8: '移行支援・救急・リハビリ',
   };
   var ROWS = [
     { tier: 'daiji', label: '超重要 想起カード', sub: '国試に出る印の所を中心に。思い出す→答え', groups: ['recall'], hot: 1 },
@@ -1644,7 +1645,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     var groups = [];
     var mine = GLOSS.filter(function (e) { return st.indexOf(e.w) >= 0; });
     if (mine.length) groups.push(h('section', { class: 'dict-group' }, h('h3', null, '★ 苦手な語句（' + mine.length + '）'), mine.map(item)));
-    for (var n = 1; n <= 6; n++) {
+    for (var n = 1; n <= 8; n++) {
       var list = GLOSS.filter(function (e) { return e.lec === n; });
       if (list.length) groups.push(h('section', { class: 'dict-group' }, h('h3', null, '第' + n + '回 ' + LEC[n]), list.map(item)));
     }
@@ -2028,7 +2029,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       gcard('記述の練習', ['kijutsu'], '模範解答で自己採点'),
     ]));
     var lecs = h('div', { class: 'lecs' });
-    for (var n = 1; n <= 6; n++) {
+    for (var n = 1; n <= 8; n++) {
       (function (n) {
         var cnt = ITEMS.filter(function (it) { return it.lec === n; }).length;
         lecs.appendChild(h('button', { class: 'lec', type: 'button', disabled: !cnt,
@@ -2910,6 +2911,8 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       pick: function (it) { return /フィンク|防御的退行|衝撃/.test(txt(it)) && it.tier === 'daiji'; } },
     { t: '死の三徴候・脳死', say: '死の三徴候 ― 試験に出るから覚える', ref: '第6回 資料p4',
       pick: function (it) { return /三徴候|脳死|植物状態|対光反射/.test(txt(it)) && it.tier === 'daiji'; } },
+    { t: '慢性病の療養法とアドヒアランス', say: '食事・運動（休養）・薬物を主体とした療養法、コンプライアンスとアドヒアランス ― テストに出る', ref: '第7回 資料p1',
+      pick: function (it) { return /アドヒアランス|コンプライアンス|食事・運動/.test(txt(it)) && it.tier === 'daiji'; } },
     { t: '緩和ケア（診断時から・非がんにも）', say: '緩和ケア：診断時に注目／非がん患者にも注目', ref: '第6回 資料p3',
       pick: function (it) { return /緩和ケア/.test(txt(it)) && it.tier === 'daiji'; } },
     { t: 'エリクソン（第109回国試）', say: '第109回 午後6問：エリクソンの発達理論で青年期に生じる葛藤', ref: '第1回 資料p10',
@@ -3146,7 +3149,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
 
     // ---- 分析 ----
     var lecStat = {};
-    for (var n = 1; n <= 6; n++) lecStat[n] = { miss: 0, open: 0, total: 0 };
+    for (var n = 1; n <= 8; n++) lecStat[n] = { miss: 0, open: 0, total: 0 };
     ITEMS.forEach(function (it) { if (lecStat[it.lec]) lecStat[it.lec].total++; });
     var kinds = {};
     list.forEach(function (g) {
