@@ -4,6 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>勉強ドリル 教科をえらぶ</title>
+<meta name="drill-build" content="20261215-0130">
+<script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
+   ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
+(function () { try {
+  var m = document.querySelector('meta[name="drill-build"]'); if (!m || !window.fetch) return;
+  var cur = m.getAttribute('content');
+  fetch(location.pathname + '?nc=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.text() : ''; })
+    .then(function (t) {
+      var x = t.match(/<meta name="drill-build" content="([^"]+)"/);
+      if (!x || x[1] === cur) return;
+      var k = 'drill_reload_' + location.pathname + '_' + x[1];
+      try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+      var q = location.search.replace(/^\?/, '').split('&').filter(function (p) { return p && p.indexOf('v=') !== 0; }).join('&');
+      location.replace(location.pathname + '?' + (q ? q + '&' : '') + 'v=' + encodeURIComponent(x[1]) + location.hash);
+    }).catch(function () {});
+} catch (e) {} })();
+</script>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>/* LINE（LIFF）。IDが空なら普通のWebページとして動く */
 var LIFF_ID = '2013101345-3nXZlG1v';
@@ -72,7 +90,8 @@ SUBJECTS.forEach(function (s) {
   var a = document.createElement('a');
   a.className = 'card';
   a.style.setProperty('--c', s.color);
-  a.href = (inLine && s.liff) ? 'https://liff.line.me/' + s.liff : s.path;
+  var bv = (document.querySelector('meta[name="drill-build"]') || {}).content || '';
+  a.href = ((inLine && s.liff) ? 'https://liff.line.me/' + s.liff : s.path) + (bv ? '?v=' + encodeURIComponent(bv) : '');
   a.innerHTML = '<span class="dot" aria-hidden="true"></span><span class="txt"><span class="name"></span><span class="sub"></span></span><span class="arrow" aria-hidden="true">›</span>';
   a.querySelector('.dot').textContent = s.mark;
   a.querySelector('.name').textContent = s.name;
