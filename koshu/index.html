@@ -1,6 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>公衆衛生100点ドリル</title>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="../sfx.js"></script>
 <script>/* LINE（LIFF）。IDが空なら普通のWebページとして動く */
 var LIFF_ID = '2013101345-V2h3z520';
 if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(function(){}); } catch (e) {} }
@@ -2662,6 +2663,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       newlyMastered: s.newlyMastered,
       missed: ids.filter(function (id) { return !s.first[id]; }),
     };
+    if (window.DrillSfx) window.DrillSfx.result(ui.result.ok, ui.result.total);
     ui.session = null;
     ui.view = 'result';
     render();
@@ -2723,7 +2725,10 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
         : '今日の目標まで あと' + (goal - tc) + '問。' + (sk >= 2 ? '連続' + sk + '日目！' : '')),
       h('p', { class: 'stat-line' }, h('b', null, r.ok), '／' + r.total + '問 正解（1回目の答え）'),
       h('p', { class: 'stat-line' }, '新しく「覚えた」', h('b', null, r.newlyMastered), '問'),
-      h('p', { class: 'note' }, '明日の復習は' + dueTomorrow + '問。間違えた問題は早めにまた出ます。'))];
+      h('p', { class: 'note' }, '明日の復習は' + dueTomorrow + '問。間違えた問題は早めにまた出ます。'),
+      window.DrillSfx ? h('p', { class: 'note' }, h('button', { type: 'button', style: 'background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer',
+        onclick: function () { window.DrillSfx.setOn(!window.DrillSfx.isOn()); render(); } },
+        window.DrillSfx.isOn() ? '🔊 効果音 オン（タップでオフ）' : '🔇 効果音 オフ（タップでオン）')) : null)];
     var rbx = recBox('result', r);
     if (rbx) out.push(rbx);
     if (r.missed.length) {
