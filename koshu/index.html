@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>公衆衛生100点ドリル</title>
-<meta name="drill-build" content="20261215-0145">
+<meta name="drill-build" content="20261215-0155">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -4611,6 +4611,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
 
   // ---------- 記録の引き継ぎ（コードにして別のドリルへ移す。外へは送らない） ----------
   var XFER_BAK = 'kh100-backup-before-import';
+  var XFER_PART = 1200; // 1パートの文字数（スマホで長押しコピーしやすい長さ）
   function xferB64(bytes) {
     var s = '', CH = 0x8000;
     for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
@@ -4625,42 +4626,67 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var st = new Blob([bytes]).stream().pipeThrough(new Stream(kind));
     return new Response(st).arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
   }
+  // 記録（state）だけをコードにする。作った模擬テストの問題は入れない（コードを短くするため）
   function xferEncode() {
-    var gen = null;
-    try { gen = JSON.parse(localStorage.getItem(GEN_KEY) || 'null'); } catch (e) { gen = null; }
-    var json = JSON.stringify({ app: 'kh100', v: 1, at: Date.now(), state: S.merge(state, null), gen: gen });
+    var json = JSON.stringify({ app: 'kh100', v: 2, at: Date.now(), state: S.merge(state, null) });
     var bytes = new TextEncoder().encode(json);
-    if (window.CompressionStream) {
-      return xferPipe(bytes, CompressionStream, 'gzip').then(function (z) { return 'KH1z.' + xferB64(z); });
-    }
-    return Promise.resolve('KH1j.' + xferB64(bytes));
+    var p = window.CompressionStream
+      ? xferPipe(bytes, CompressionStream, 'deflate-raw').then(function (z) { return 'z' + xferB64(z); })
+      : Promise.resolve('j' + xferB64(bytes));
+    return p.then(function (body) {
+      var n = Math.max(1, Math.ceil(body.length / XFER_PART)), parts = [];
+      for (var i = 0; i < n; i++) parts.push('KH2-' + (i + 1) + '/' + n + ':' + body.slice(i * XFER_PART, (i + 1) * XFER_PART));
+      return parts;
+    });
   }
-  function xferDecode(code) {
-    code = String(code || '').replace(/\s+/g, '');
-    var m = code.match(/^KH1([zj])\.([A-Za-z0-9+/=]+)$/);
-    if (!m) return Promise.reject(new Error('コードの形が違います。最初の「KH1」から最後まで全部はりつけてください。'));
+  // 貼られた文字から、パートを番号で集める（順番・重なりは気にしない）
+  function xferCollect(text) {
+    text = String(text || '').replace(/\s+/g, '');
+    var re = /KH2-(\d+)\/(\d+):([A-Za-z0-9+\/=]+?)(?=KH2-|$)/g, m, got = {}, total = 0;
+    while ((m = re.exec(text))) { total = +m[2]; got[+m[1]] = m[3]; }
+    var have = Object.keys(got).length;
+    var old = text.match(/^KH1([zj])\.([A-Za-z0-9+\/=]+)$/);
+    return { total: total, have: have, got: got, old: old };
+  }
+  function xferDecode(text) {
+    var c = xferCollect(text), kind, b64;
+    if (c.old) { kind = c.old[1] === 'z' ? 'gzip' : 'j'; b64 = c.old[2]; }
+    else {
+      if (!c.total) return Promise.reject(new Error('コードの形が違います。「KH2-」で始まる文字を全部はりつけてください。'));
+      var miss = [];
+      for (var i = 1; i <= c.total; i++) if (!c.got[i]) miss.push(i);
+      if (miss.length) return Promise.reject(new Error('パート ' + miss.join('・') + ' がまだです（全部で ' + c.total + ' パート）。'));
+      var body = '';
+      for (var j = 1; j <= c.total; j++) body += c.got[j];
+      kind = body.charAt(0) === 'z' ? 'deflate-raw' : 'j'; b64 = body.slice(1);
+    }
     var bytes;
-    try { bytes = xferUnB64(m[2]); } catch (e) { return Promise.reject(new Error('コードが途中で切れているようです。')); }
-    var p = m[1] === 'z'
-      ? (window.DecompressionStream ? xferPipe(bytes, DecompressionStream, 'gzip') : Promise.reject(new Error('このブラウザでは読みこめません。アプリを新しくしてください。')))
-      : Promise.resolve(bytes);
+    try { bytes = xferUnB64(b64); } catch (e) { return Promise.reject(new Error('コードが途中で切れているようです。')); }
+    var p = kind === 'j' ? Promise.resolve(bytes)
+      : (window.DecompressionStream ? xferPipe(bytes, DecompressionStream, kind) : Promise.reject(new Error('このブラウザでは読みこめません。LINEを新しくしてください。')));
     return p.then(function (b) {
       var d = JSON.parse(new TextDecoder().decode(b));
       if (!d || d.app !== 'kh100' || !d.state || typeof d.state.items !== 'object') throw new Error('公衆衛生ドリルのコードではありません。');
       return d;
     }, function (e) { throw (e && e.message && /[ぁ-ん]/.test(e.message)) ? e : new Error('コードが途中で切れているようです。'); });
   }
-  function xferCopy(text) {
+  // コピー：枠を選んで execCommand（Claude版の中でも動きやすい）→ だめなら clipboard API
+  function xferCopy(el, label) {
+    var ok = false;
+    try { el.focus(); el.select(); el.setSelectionRange(0, el.value.length); ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (ok) { ui.xferMsg = label + 'をコピーしました。LINE版の枠に貼ってください。'; renderPanel(); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { ui.xferMsg = 'コピーしました。LINE版の「設定」に貼りつけてください。'; renderPanel(); },
-        function () { ui.xferMsg = 'コピーできませんでした。枠の中を長押しして全部コピーしてください。'; renderPanel(); });
-    } else { ui.xferMsg = '枠の中を長押しして全部コピーしてください。'; renderPanel(); }
+      navigator.clipboard.writeText(el.value).then(function () { ui.xferMsg = label + 'をコピーしました。LINE版の枠に貼ってください。'; renderPanel(); },
+        function () { ui.xferMsg = 'コピーできませんでした。' + label + 'の枠を長押しして「すべて選択」→「コピー」してください。'; renderPanel(); });
+    } else { ui.xferMsg = label + 'の枠を長押しして「すべて選択」→「コピー」してください。'; renderPanel(); }
   }
   function xferApply() {
     if (ui.armed !== 'xfer') { ui.armed = 'xfer'; renderPanel(); return; }
     ui.armed = null;
     xferDecode(ui.xferIn).then(function (d) {
-      try { localStorage.setItem(XFER_BAK, JSON.stringify({ at: Date.now(), state: S.merge(state, null), gen: JSON.parse(localStorage.getItem(GEN_KEY) || 'null') })); } catch (e) { /* 控えが保存できなくても続ける */ }
+      var gen = null;
+      try { gen = JSON.parse(localStorage.getItem(GEN_KEY) || 'null'); } catch (e) { gen = null; }
+      try { localStorage.setItem(XFER_BAK, JSON.stringify({ at: Date.now(), state: S.merge(state, null), gen: gen })); } catch (e) { /* 控えが保存できなくても続ける */ }
       state = S.merge(S.emptyState(), d.state);
       if (d.gen) { try { localStorage.setItem(GEN_KEY, JSON.stringify(d.gen)); } catch (e) { /* 無視 */ } }
       commit();
@@ -4676,33 +4702,58 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     try { b = JSON.parse(localStorage.getItem(XFER_BAK) || 'null'); } catch (e) { b = null; }
     if (!b || !b.state) { ui.xferMsg = '戻せる記録がありません。'; renderPanel(); return; }
     state = S.merge(S.emptyState(), b.state);
-    try { if (b.gen) localStorage.setItem(GEN_KEY, JSON.stringify(b.gen)); else localStorage.removeItem(GEN_KEY); localStorage.removeItem(XFER_BAK); } catch (e) { /* 無視 */ }
+    try { if (b.gen) localStorage.setItem(GEN_KEY, JSON.stringify(b.gen)); localStorage.removeItem(XFER_BAK); } catch (e) { /* 無視 */ }
     commit();
     ui.xferMsg = '上書き前の記録に戻しました。';
     render(); renderPanel();
   }
+  function xferInStatus() {
+    var c = xferCollect(ui.xferIn);
+    if (!c.total) return null;
+    var have = [];
+    for (var i = 1; i <= c.total; i++) if (c.got[i]) have.push(i);
+    return have.length === c.total ? '全部（' + c.total + ' パート）そろいました。下のボタンで上書きできます。'
+      : 'パート ' + have.join('・') + ' を受け取りました（全部で ' + c.total + ' パート）。続けて次のパートを貼ってください。';
+  }
   function xferField(canImport) {
     var f = h('div', { class: 'field' }, h('span', null, '記録の引き継ぎ'));
     f.appendChild(h('p', { class: 'note' }, canImport
-      ? 'Claude版の「設定」で出した引き継ぎコードを貼ると、この端末の記録をそれで上書きします。'
-      : 'LINE版に記録を移すためのコードを出します。コードは記録そのものなので、ほかの人には送らないでください。'));
+      ? 'Claude版の「設定」で出した引き継ぎコードを下の枠に貼ると、この端末の記録をそれで上書きします。コードがいくつかのパートに分かれているときは、1つずつ続けて貼ってください（順番はばらばらでも大丈夫）。'
+      : 'LINE版に記録を移すためのコードを出します。長いときはいくつかのパートに分けて出すので、1つずつコピーしてLINE版に貼ってください。コードは記録そのものなので、ほかの人には送らないでください。'));
     f.appendChild(h('button', { type: 'button', onclick: function () {
       ui.xferMsg = 'コードを作っています…'; renderPanel();
-      xferEncode().then(function (c) { ui.xferOut = c; ui.xferMsg = null; renderPanel(); },
+      xferEncode().then(function (parts) { ui.xferOut = parts; ui.xferMsg = null; renderPanel(); },
         function () { ui.xferMsg = 'コードを作れませんでした。'; renderPanel(); });
     } }, '引き継ぎコードを出す'));
-    if (ui.xferOut) {
-      var out = h('textarea', { readonly: true, rows: 3, style: 'width:100%;font-size:12px;margin-top:6px' });
-      out.value = ui.xferOut;
-      out.addEventListener('focus', function () { out.select(); });
-      f.appendChild(out);
-      f.appendChild(h('button', { type: 'button', onclick: function () { xferCopy(ui.xferOut); } }, 'コピー'));
+    if (ui.xferOut && ui.xferOut.length) {
+      var n = ui.xferOut.length;
+      if (n > 1) f.appendChild(h('p', { class: 'note' }, '全部で ' + n + ' パートあります。1つコピーしてLINE版に貼る、を順にくり返してください。'));
+      ui.xferOut.forEach(function (part, i) {
+        var label = n > 1 ? 'パート' + (i + 1) : 'コード';
+        var out = h('textarea', { readonly: true, rows: 2, style: 'width:100%;font-size:11px;margin-top:6px' });
+        out.value = part;
+        out.addEventListener('focus', function () { out.select(); });
+        f.appendChild(out);
+        f.appendChild(h('button', { type: 'button', onclick: function () { xferCopy(out, label); } }, label + 'をコピー'));
+      });
     }
     if (canImport) {
-      var inp = h('textarea', { rows: 3, placeholder: 'ここに引き継ぎコードを貼りつけ', style: 'width:100%;font-size:12px;margin-top:10px' });
+      var inp = h('textarea', { rows: 3, placeholder: 'ここに引き継ぎコードを貼りつけ', style: 'width:100%;font-size:11px;margin-top:10px' });
       inp.value = ui.xferIn || '';
-      inp.addEventListener('input', function () { ui.xferIn = inp.value; });
+      var st = h('p', { class: 'note', role: 'status' }, xferInStatus() || '');
+      var sync = function () { ui.xferIn = inp.value; st.textContent = xferInStatus() || ''; };
+      inp.addEventListener('input', sync);
+      // 貼りつけは、いつも最後に足す（前のパートの途中に入らないように）
+      inp.addEventListener('paste', function (e) {
+        var t = e.clipboardData && e.clipboardData.getData('text');
+        if (!t) return;
+        e.preventDefault();
+        inp.value = (inp.value ? inp.value.replace(/\s+$/, '') + '\n' : '') + t.trim();
+        sync();
+      });
       f.appendChild(inp);
+      f.appendChild(st);
+      if (ui.xferIn) f.appendChild(h('button', { class: 'link', type: 'button', onclick: function () { ui.xferIn = ''; ui.armed = null; renderPanel(); } }, '枠を空にする'));
       var armed = ui.armed === 'xfer';
       f.appendChild(h('button', { class: 'danger' + (armed ? ' armed' : ''), type: 'button', onclick: xferApply },
         armed ? '本当に上書きする（もう一度押す）' : 'このコードで上書き'));
