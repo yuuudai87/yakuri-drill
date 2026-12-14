@@ -3,10 +3,10 @@
  * 音声ファイルを使うときは sfx/ フォルダに置いて、下の FILES にファイル名を書く
  * （例 good: ['good1.mp3']、bad: ['bad1.mp3', 'bad2.mp3']。複数あるとランダム）。
  * 空のまま（または読めないとき）は、ブラウザで作る短い音（ファンファーレ／がっかり音）を鳴らす。
- * bad の4つは ゆう が自作した音（2026-12-15）。
+ * good の7つ・bad の4つは ゆう が用意した音（2026-12-15）。
  * オン/オフは localStorage 'drill_sfx_on' に保存（4つのドリルで共通）。 */
 (function () {
-  var FILES = { good: [], bad: ['bad_benkyo.mp3', 'bad_furuete.mp3', 'bad_kaiji.mp3', 'bad_onara.mp3'] };
+  var FILES = { good: ['good_seikai.mp3', 'good_resheng.mp3', 'good_haa.mp3', 'good_furuete.mp3', 'good_daijoubu.mp3', 'good_waho.mp3', 'good_usodaro.mp3'], bad: ['bad_benkyo.mp3', 'bad_furuete.mp3', 'bad_kaiji.mp3', 'bad_onara.mp3'] };
   var HIGH = 0.8, LOW = 0.5, KEY = 'drill_sfx_on';
   var base = (function () {
     var s = document.currentScript && document.currentScript.src;
@@ -56,8 +56,8 @@
   function playFile(list, fallback) {
     if (!list.length) { fallback(); return; }
     var i = Math.floor(Math.random() * list.length);
-    if (list.length > 1 && i === playFile.last) i = (i + 1) % list.length; // 同じ音が2回続かないように
-    playFile.last = i;
+    if (list.length > 1 && i === list.last) i = (i + 1) % list.length; // 同じ音が2回続かないように
+    list.last = i;
     var a = new Audio(base + list[i]);
     var p = a.play();
     if (p && p.catch) p.catch(fallback);
