@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>公衆衛生100点ドリル</title>
-<meta name="drill-build" content="20261215-0130">
+<meta name="drill-build" content="20261215-0145">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -4609,6 +4609,113 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       h('button', { class: 'primary panel-close', type: 'button', onclick: closePanel }, '閉じる'));
   }
 
+  // ---------- 記録の引き継ぎ（コードにして別のドリルへ移す。外へは送らない） ----------
+  var XFER_BAK = 'kh100-backup-before-import';
+  function xferB64(bytes) {
+    var s = '', CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(s);
+  }
+  function xferUnB64(b64) {
+    var s = atob(b64), a = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return a;
+  }
+  function xferPipe(bytes, Stream, kind) {
+    var st = new Blob([bytes]).stream().pipeThrough(new Stream(kind));
+    return new Response(st).arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
+  }
+  function xferEncode() {
+    var gen = null;
+    try { gen = JSON.parse(localStorage.getItem(GEN_KEY) || 'null'); } catch (e) { gen = null; }
+    var json = JSON.stringify({ app: 'kh100', v: 1, at: Date.now(), state: S.merge(state, null), gen: gen });
+    var bytes = new TextEncoder().encode(json);
+    if (window.CompressionStream) {
+      return xferPipe(bytes, CompressionStream, 'gzip').then(function (z) { return 'KH1z.' + xferB64(z); });
+    }
+    return Promise.resolve('KH1j.' + xferB64(bytes));
+  }
+  function xferDecode(code) {
+    code = String(code || '').replace(/\s+/g, '');
+    var m = code.match(/^KH1([zj])\.([A-Za-z0-9+/=]+)$/);
+    if (!m) return Promise.reject(new Error('コードの形が違います。最初の「KH1」から最後まで全部はりつけてください。'));
+    var bytes;
+    try { bytes = xferUnB64(m[2]); } catch (e) { return Promise.reject(new Error('コードが途中で切れているようです。')); }
+    var p = m[1] === 'z'
+      ? (window.DecompressionStream ? xferPipe(bytes, DecompressionStream, 'gzip') : Promise.reject(new Error('このブラウザでは読みこめません。アプリを新しくしてください。')))
+      : Promise.resolve(bytes);
+    return p.then(function (b) {
+      var d = JSON.parse(new TextDecoder().decode(b));
+      if (!d || d.app !== 'kh100' || !d.state || typeof d.state.items !== 'object') throw new Error('公衆衛生ドリルのコードではありません。');
+      return d;
+    }, function (e) { throw (e && e.message && /[ぁ-ん]/.test(e.message)) ? e : new Error('コードが途中で切れているようです。'); });
+  }
+  function xferCopy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { ui.xferMsg = 'コピーしました。LINE版の「設定」に貼りつけてください。'; renderPanel(); },
+        function () { ui.xferMsg = 'コピーできませんでした。枠の中を長押しして全部コピーしてください。'; renderPanel(); });
+    } else { ui.xferMsg = '枠の中を長押しして全部コピーしてください。'; renderPanel(); }
+  }
+  function xferApply() {
+    if (ui.armed !== 'xfer') { ui.armed = 'xfer'; renderPanel(); return; }
+    ui.armed = null;
+    xferDecode(ui.xferIn).then(function (d) {
+      try { localStorage.setItem(XFER_BAK, JSON.stringify({ at: Date.now(), state: S.merge(state, null), gen: JSON.parse(localStorage.getItem(GEN_KEY) || 'null') })); } catch (e) { /* 控えが保存できなくても続ける */ }
+      state = S.merge(S.emptyState(), d.state);
+      if (d.gen) { try { localStorage.setItem(GEN_KEY, JSON.stringify(d.gen)); } catch (e) { /* 無視 */ } }
+      commit();
+      ui.xferIn = '';
+      ui.xferMsg = '上書きしました（' + Object.keys(state.items).length + '問ぶんの記録）。前の記録は「上書き前に戻す」で戻せます。';
+      render(); renderPanel();
+    }, function (e) { ui.xferMsg = e.message || '読みこめませんでした。'; renderPanel(); });
+  }
+  function xferUndo() {
+    if (ui.armed !== 'xferUndo') { ui.armed = 'xferUndo'; renderPanel(); return; }
+    ui.armed = null;
+    var b = null;
+    try { b = JSON.parse(localStorage.getItem(XFER_BAK) || 'null'); } catch (e) { b = null; }
+    if (!b || !b.state) { ui.xferMsg = '戻せる記録がありません。'; renderPanel(); return; }
+    state = S.merge(S.emptyState(), b.state);
+    try { if (b.gen) localStorage.setItem(GEN_KEY, JSON.stringify(b.gen)); else localStorage.removeItem(GEN_KEY); localStorage.removeItem(XFER_BAK); } catch (e) { /* 無視 */ }
+    commit();
+    ui.xferMsg = '上書き前の記録に戻しました。';
+    render(); renderPanel();
+  }
+  function xferField(canImport) {
+    var f = h('div', { class: 'field' }, h('span', null, '記録の引き継ぎ'));
+    f.appendChild(h('p', { class: 'note' }, canImport
+      ? 'Claude版の「設定」で出した引き継ぎコードを貼ると、この端末の記録をそれで上書きします。'
+      : 'LINE版に記録を移すためのコードを出します。コードは記録そのものなので、ほかの人には送らないでください。'));
+    f.appendChild(h('button', { type: 'button', onclick: function () {
+      ui.xferMsg = 'コードを作っています…'; renderPanel();
+      xferEncode().then(function (c) { ui.xferOut = c; ui.xferMsg = null; renderPanel(); },
+        function () { ui.xferMsg = 'コードを作れませんでした。'; renderPanel(); });
+    } }, '引き継ぎコードを出す'));
+    if (ui.xferOut) {
+      var out = h('textarea', { readonly: true, rows: 3, style: 'width:100%;font-size:12px;margin-top:6px' });
+      out.value = ui.xferOut;
+      out.addEventListener('focus', function () { out.select(); });
+      f.appendChild(out);
+      f.appendChild(h('button', { type: 'button', onclick: function () { xferCopy(ui.xferOut); } }, 'コピー'));
+    }
+    if (canImport) {
+      var inp = h('textarea', { rows: 3, placeholder: 'ここに引き継ぎコードを貼りつけ', style: 'width:100%;font-size:12px;margin-top:10px' });
+      inp.value = ui.xferIn || '';
+      inp.addEventListener('input', function () { ui.xferIn = inp.value; });
+      f.appendChild(inp);
+      var armed = ui.armed === 'xfer';
+      f.appendChild(h('button', { class: 'danger' + (armed ? ' armed' : ''), type: 'button', onclick: xferApply },
+        armed ? '本当に上書きする（もう一度押す）' : 'このコードで上書き'));
+      var hasBak = false;
+      try { hasBak = !!localStorage.getItem(XFER_BAK); } catch (e) { hasBak = false; }
+      if (hasBak) {
+        var ua = ui.armed === 'xferUndo';
+        f.appendChild(h('button', { class: 'link', type: 'button', onclick: xferUndo }, ua ? '本当に戻す（もう一度押す）' : '上書き前に戻す'));
+      }
+    }
+    if (ui.xferMsg) f.appendChild(h('p', { class: 'note', role: 'status' }, ui.xferMsg));
+    return f;
+  }
   function panelSettings() {
     var p = h('section', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': '設定' }, h('h2', null, '設定'));
     var date = h('input', { type: 'date', id: 'test-date', value: state.settings.testDate || '' });
@@ -4629,6 +4736,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       h('div', { class: 'seg' }, [10, 20, 30].map(function (n) {
         return h('button', { type: 'button', 'aria-pressed': size() === n ? 'true' : 'false', onclick: function () { setSetting('size', n); } }, n + '問');
       }))));
+    p.appendChild(xferField(true));
     var armed = ui.armed === 'reset';
     p.appendChild(h('div', { class: 'field' },
       h('span', null, '記録を消して最初からやりなおす'),
