@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>基礎看護学方法論Ⅲ 100点ドリル</title>
-<meta name="drill-build" content="20261215-1810">
+<meta name="drill-build" content="20261215-1820">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -1099,7 +1099,8 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
 /* 保存した問題（あとで見返す） */
 .savebtn { margin-left: auto; border: 1.5px solid var(--sun); background: var(--sheet); color: var(--ink); border-radius: 999px; min-height: 40px; padding: 2px 14px; font-weight: 700; font-size: 15px; }
 .savebtn[aria-pressed="true"] { background: var(--sun-soft); }
-.tags .termbtn + .savebtn { margin-left: 0; }
+.qtools { margin-left: auto; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.qtools .termbtn, .qtools .savebtn { margin-left: 0; }
 .sv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .sv-chip { border: 1.5px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 999px; min-height: 44px; padding: 4px 14px; font-size: 15px; font-weight: 700; }
 .sv-chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink, #fff); border-color: var(--ink); }
@@ -2230,7 +2231,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
           openTerms(tw, 'この問題の語句（' + tw.length + '）', q.answered || q.revealed ? '' : '※ 説明が答えのヒントになることがあります。わからないときは見てOK。');
         } }, '？ 語句'));
     }
-    card.firstChild.appendChild(saveBtn(it));
+    card.firstChild.appendChild(h('span', { class: 'qtools' }, card.firstChild.querySelector('.termbtn'), saveBtn(it)));
     return [qbar(s.pos, s.queue.length, closeSession, false, s.combo), card, quizActions(it, q)];
   }
 
