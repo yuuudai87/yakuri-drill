@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>公衆衛生100点ドリル</title>
-<meta name="drill-build" content="20261215-1900">
+<meta name="drill-build" content="20261215-1925">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -591,6 +591,9 @@ body::before {
   gap: 8px;
 }
 .actions.two { grid-template-columns: 1fr 1fr; }
+.direct-form { display: grid; gap: 8px; margin: 8px 0; }
+.direct-form .essay-input { min-height: 0; font-size: 18px; padding: 12px; }
+.direct-go { min-height: 48px; font-size: 18px; }
 .primary {
   border: 0;
   border-radius: 14px;
@@ -2927,7 +2930,13 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   function directCheck(giveUp) {
     var q = ui.session.st, it = cur();
     if (q.answered) return;
-    if (!giveUp && !String(q.essay || '').trim()) return;
+    var el = document.getElementById('direct-input');
+    if (el) q.essay = el.value; // スマホの入力（変換中など）で input が来ないことがあるので、欄の文字をそのまま読む
+    if (!giveUp && !String(q.essay || '').trim()) {
+      q.warn = true; render();
+      var el2 = document.getElementById('direct-input'); if (el2) el2.focus();
+      return;
+    }
     q.ta = Date.now();
     q.answered = true;
     q.giveup = !!giveUp;
@@ -2939,12 +2948,19 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     if (why) card.appendChild(h('p', { class: 'note' }, 'この問題を出した理由：' + why));
     card.appendChild(h('p', { class: 'qtext' }, linkify(it.q)));
     if (!q.answered) {
-      var inp = h('input', { type: 'text', class: 'essay-input direct-in', id: 'direct-input', 'aria-label': '答えを打つ欄', placeholder: '一語〜短い語句で（ひらがなでもOK）', autocomplete: 'off' });
+      var inp = h('input', { type: 'text', class: 'essay-input direct-in', id: 'direct-input', 'aria-label': '答えを打つ欄', placeholder: '一語〜短い語句で打つ', autocomplete: 'off', enterkeyhint: 'done' });
       inp.value = q.essay || '';
-      inp.addEventListener('input', function () { q.essay = inp.value; });
-      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); directCheck(false); } });
-      card.appendChild(inp);
-      card.appendChild(h('p', { class: 'note' }, '選択肢はありません。自分で思い出して打ちます。思い出せないときは「わからない」。'));
+      function keep() { q.essay = inp.value; if (q.warn && inp.value.trim()) { q.warn = false; var w = document.getElementById('direct-warn'); if (w) w.remove(); } }
+      inp.addEventListener('input', keep);
+      inp.addEventListener('change', keep);
+      inp.addEventListener('compositionend', keep);
+      // 入力欄のすぐ下にも「答え合わせ」を置く（キーボードで画面下のボタンが隠れても押せるように）
+      var form = h('form', { class: 'direct-form', action: '#', onsubmit: function (e) { e.preventDefault(); keep(); directCheck(false); } },
+        inp,
+        h('button', { class: 'primary red direct-go', type: 'submit' }, '答え合わせ'));
+      card.appendChild(form);
+      if (q.warn) card.appendChild(h('p', { class: 'note', id: 'direct-warn', style: 'color:var(--red);font-weight:700' }, '先に答えを打ってから押してね。思い出せないときは「わからない」。'));
+      card.appendChild(h('p', { class: 'note' }, '選択肢はありません。自分で思い出して打ち、「答え合わせ」を押します（キーボードの確定・完了でもOK）。思い出せないときは「わからない」。'))
       return;
     }
     card.appendChild(h('p', { class: 'verdict' }, penMark(q.correct),
