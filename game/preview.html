@@ -68,8 +68,9 @@ h2{font-size:20px;margin:0 0 8px;font-weight:800}
 @media(max-width:520px){.detail{grid-template-columns:minmax(0,1fr)}.detail canvas{margin:0 auto}}
 .bar{height:12px;border-radius:99px;background:light-dark(#dde4f7,#2a3768);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--blue)}
-.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;max-height:420px;overflow:auto;padding:2px}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;max-height:none;overflow:auto;padding:2px}
 .looks button{padding:4px;font-size:11px;line-height:1.2;min-height:44px}
+.units canvas,.looks canvas{display:block;margin:0 auto}
 .looks button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--gold)}
 .stages{display:grid;gap:8px}
 .stages button{display:flex;justify-content:space-between;gap:8px;text-align:start}
@@ -185,7 +186,7 @@ ul{padding-inline-start:1.2em;margin:6px 0}
 <script>
 {
 // ===== データ定義 =====
-const SAVE='kh-ikusei-preview-only';
+const SAVE='kh-ikusei-preview-2';
 const RAR=['N','R','SR','SSR'];
 const ROLES={
   tank:{hp:320,atk:9,range:24,spd:30,rate:1.2,cost:50,cd:2},
@@ -393,7 +394,7 @@ function drawChar(c,uid,lookId,x,y,s,tm,dir,atk){
   c.restore();
   // 頭
   const hy=-33*s+bob;
-  if(toon){c.fillStyle='#111';c.beginPath();c.arc(0,hy,11*s,0,7);c.fill();c.beginPath();c.arc(-9*s,hy-9*s,5*s,0,7);c.arc(9*s,hy-9*s,5*s,0,7);c.fill();c.fillStyle=skin;c.beginPath();c.ellipse(3*s,hy+3*s,8*s,7*s,0,0,7);c.fill()}
+  if(toon){c.fillStyle='#111';c.beginPath();c.arc(0,hy,11*s,0,7);c.fill();c.fillStyle=skin;c.beginPath();c.ellipse(3*s,hy+3*s,8*s,7*s,0,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.ellipse(0,hy-9*s,13*s,2.6*s,0,0,7);c.fill();rr(c,-7*s,hy-19*s,14*s,11*s,6*s);c.fill();c.fillStyle=L.ci===4?'#c33':'#777';c.fillRect(-7*s,hy-12*s,14*s,2*s)}
   else if(th==='mecha'){c.fillStyle='#eef1f6';rr(c,-11*s,hy-11*s,22*s,22*s,7*s);c.fill();c.fillStyle=cw.c;rr(c,-11*s,hy-11*s,22*s,6*s,3*s);c.fill();c.fillStyle='#6ff0ff';rr(c,-2*s,hy-2*s,12*s,5*s,2*s);c.fill();c.fillStyle='#ffcf33';c.beginPath();c.moveTo(-1*s,hy-11*s);c.lineTo(1*s,hy-19*s);c.lineTo(3*s,hy-11*s);c.fill()}
   else if(th==='astro'){c.fillStyle=skin;c.beginPath();c.arc(0,hy,9*s,0,7);c.fill();c.strokeStyle=cw.c;c.lineWidth=2*s;c.fillStyle='rgba(200,235,255,.35)';c.beginPath();c.arc(0,hy,13*s,0,7);c.fill();c.stroke()}
   else{c.fillStyle=skin;c.beginPath();c.arc(0,hy,11*s,0,7);c.fill();
@@ -454,7 +455,7 @@ function drawEnemy(c,t,x,y,s,tm,atk){
 function portrait(uid,look,size){
   const cv=document.createElement('canvas');const dpr=Math.min(2,window.devicePixelRatio||1);
   cv.width=size*dpr;cv.height=size*dpr;cv.style.width=size+'px';cv.style.height=size+'px';
-  const c=cv.getContext('2d');c.scale(dpr,dpr);drawChar(c,uid,look,size/2,size*0.92,size/56,0,1,0);return cv;
+  const c=cv.getContext('2d');c.scale(dpr,dpr);drawChar(c,uid,look,size/2,size*0.93,size/64,0,1,0);return cv;
 }
 function icon(k,r){
   const z=56,cv=document.createElement('canvas');const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=z*dpr;cv.height=z*dpr;cv.style.width=z+'px';cv.style.height=z+'px';
@@ -493,7 +494,7 @@ lecSel.onchange=()=>{renderStudyHead();nextQ()};
 function renderStudyHead(){const c=counts(+lecSel.value);$('sNew').textContent=c.n;$('sDue').textContent=c.d;$('sMem').textContent=c.m}
 let cur=null;
 function qHTML(q,ch,locked){
-  return '<span class="tag">'+q.kind+'</span> <span class="muted">第'+q.lec+'回'+(q.ref?'・'+esc(q.ref):'')+'</span>'+
+  return '<span class="tag">'+q.kind+'</span> <span class="muted">'+(q.ref?esc(q.ref):'第'+q.lec+'回')+'</span>'+
     '<p class="qtext">'+(q.html||esc(q.text))+'</p>'+
     '<div class="choices">'+ch.map((o,i)=>'<button data-i="'+i+'"'+(locked?' disabled':'')+'>'+esc(o.s)+'</button>').join('')+'</div>';
 }
@@ -720,7 +721,7 @@ $('resetBtn').onclick=()=>{modal('<h2>ゲームのデータを消しますか？
   $('mY').onclick=()=>{S=fresh();save();closeModal();render();nextQ()};$('mN').onclick=closeModal};
 
 // 起動
-if(!S.pv){S.pv=1;S.clear=12;LOOKS.forEach(l=>S.looks[l.id]=1);ensureUnits();}
+if(!S.pv){S.pv=1;S.clear=12;S.mats={s:999,m:999,l:99,c:99};LOOKS.forEach(l=>S.looks[l.id]=1);ensureUnits();}
 render();
 fetch('q.json?v=20261215-1000').then(r=>{if(!r.ok)throw 0;return r.json()}).then(raw=>{Q=buildQ(raw);renderStudyHead();nextQ()}).catch(()=>{$('qcard').innerHTML='<p>問題を読みこめませんでした。ページを開きなおしてください。</p>'});
 window.__G={get S(){return S},get B(){return B},award,pickQ,buildQ,get Q(){return Q},spawnUnit,spawnEnemy,step,gacha,LOOKS,drawChar,startBattle};
