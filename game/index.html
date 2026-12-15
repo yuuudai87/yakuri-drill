@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>まなび城バトル（試作）</title>
 <meta name="claude:search" content="勉強ドリルで解いた問題でコインを集め、コインでガチャを引いて、ユニットを育てる育成ゲームの試作です。ゲームの中では問題は出ません。ガチャからは育成の素材、装備、100種類の着せ替えが出ます。育てたユニットで横一列のバトル（6ワールド・36ステージ）に挑みます。キャラと着せ替えはすべてオリジナルです。">
-<meta name="drill-build" content="20261215-1400">
+<meta name="drill-build" content="20261215-1430">
 <script>/* 新しい版が出ていたら自動で読みなおす（キャッシュ対策） */
 (function(){try{var m=document.querySelector('meta[name="drill-build"]');if(!m||!window.fetch)return;var cur=m.getAttribute('content');
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
@@ -78,6 +78,9 @@ h2{font-size:20px;margin:0 0 8px;font-weight:800}
 .stages button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:start}
 .stages button .tag{flex:none;padding:2px 8px}
 .stages h3{margin:10px 0 0;font-size:15px}.stages h3:first-child{margin-top:0}
+.stages .thumb{flex:none;width:120px;height:52px;border-radius:8px}.stages button>span:not(.tag){flex:1}
+.zukan{margin-top:14px}.zukan summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.zk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 12px}.zk div{display:flex;gap:6px;align-items:center;background:var(--card);border-radius:12px;box-shadow:inset 0 0 0 2px var(--line);padding:4px 8px 4px 4px;font-size:12px;line-height:1.35}.zk canvas{flex:none}
 #bt{display:none}
 .field{background:var(--deep);border-radius:18px;padding:8px;color:#fff}
 #cv{display:block;width:100%;height:260px;border-radius:12px;background:#9fd3ff;touch-action:manipulation}
@@ -164,8 +167,9 @@ ul{padding-inline-start:1.2em;margin:6px 0}
     <div id="stageSel">
       <div class="card">
         <h2>ステージ</h2>
-        <p class="muted">横一列で押し合って、敵の城をこわせば勝ち。エネルギーは時間でたまります。「エネルギー強化」でたまる速さと上限が上がります。6つのワールド・全36ステージ。</p>
+        <p class="muted">横一列で押し合って、敵の城をこわせば勝ち。エネルギーは時間でたまり、1つのステージの中で時間がたつほど速くたまります（60秒で2倍）。「エネルギー強化」でたまる速さと上限が上がります。6つのワールド・全36ステージ。</p>
         <div class="stages" id="stageList"></div>
+        <details class="zukan"><summary>敵と味方の図鑑</summary><div id="zukan"></div></details>
       </div>
     </div>
     <div id="bt">
@@ -611,8 +615,21 @@ function renderStages(){
   $('stageList').innerHTML=STAGES.map(st=>{const open=st.s<=S.clear+1;const done=st.s<=S.clear;
     const unl=UNITS.find(u=>u.unlock===st.s);const rs=1+Math.floor(st.s/6);
     const head=(st.s-1)%6===0?'<h3>ワールド'+(st.w+1)+'　'+st.world+'</h3>':'';
-    return head+'<button data-s="'+st.s+'"'+(open?'':' disabled')+'><span><b>'+st.name+' '+st.place+(st.boss?'（ボス：'+ENEMY[st.bossT].name+'）':'')+'</b><br><span class="muted">敵：'+st.types.map(t=>ENEMY[t].name+(ENEMY[t].tag?'〈'+ENEMY[t].tag+'〉':'')).join('、')+'<br>'+(done?'クリアずみ・もう一度でしおり×'+rs:'初クリア：しおり×'+(3+Math.ceil(st.s/2))+(Math.floor(st.s/3)?'・参考書×'+Math.floor(st.s/3):'')+(st.boss?'・進化の結晶×'+(st.w+1):'')+(unl?'・'+unl.name+'が仲間に':''))+'</span></span><span class="tag">'+(done?'クリア':open?'挑戦':'まだ')+'</span></button>'}).join('');
+    return head+'<button data-s="'+st.s+'"'+(open?'':' disabled')+'><canvas class="thumb" data-th="'+st.s+'"></canvas><span><b>'+st.name+' '+st.place+(st.boss?'（ボス：'+ENEMY[st.bossT].name+'）':'')+'</b><br><span class="muted">敵：'+st.types.map(t=>ENEMY[t].name+(ENEMY[t].tag?'〈'+ENEMY[t].tag+'〉':'')).join('、')+'<br>'+(done?'クリアずみ・もう一度でしおり×'+rs:'初クリア：しおり×'+(3+Math.ceil(st.s/2))+(Math.floor(st.s/3)?'・参考書×'+Math.floor(st.s/3):'')+(st.boss?'・進化の結晶×'+(st.w+1):'')+(unl?'・'+unl.name+'が仲間に':''))+'</span></span><span class="tag">'+(done?'クリア':open?'挑戦':'まだ')+'</span></button>'}).join('');
   $('stageList').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>startBattle(+b.dataset.s));
+  $('stageList').querySelectorAll('canvas[data-th]').forEach(cv=>{const st=STAGES[+cv.dataset.th-1],dpr=Math.min(2,window.devicePixelRatio||1),tw=120,th=52;cv.width=tw*dpr;cv.height=th*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);c.scale(tw/360,th/156);drawBack(c,360,156,st,3);
+    const show=st.boss?st.bossT:st.types.reduce((a,t)=>(ENEMY[t].big||1)>(ENEMY[a].big||1)?t:a,st.types[0]);drawEnemy(c,show,280,140,0.9,0,0)});
+  renderZukan();
+}
+const ROLEJ={tank:'盾',melee:'近接',ranged:'遠距離',area:'範囲',healer:'回復',heavy:'大型',wall:'壁',fast:'速い',giant:'大型',titan:'超大型'};
+function zkCv(fn,big){const z=72,cv=document.createElement('canvas'),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=z*dpr;cv.height=z*dpr;cv.style.width=z+'px';cv.style.height=z+'px';const c=cv.getContext('2d');c.scale(dpr,dpr);fn(c,z,Math.min(1.1,1.5/big));return cv}
+function renderZukan(){
+  const el=$('zukan');if(!el)return;const unlockAt=n=>STAGES[n-1]?STAGES[n-1].name:'';
+  el.innerHTML='<h3>味方</h3><div class="zk" id="zkU"></div><h3>敵</h3><div class="zk" id="zkE"></div>';
+  UNITS.forEach(u=>{const R=ROLES[u.role],d=document.createElement('div');d.appendChild(zkCv((c,z,k)=>drawChar(c,u.id,'',z/2,z*0.95,k*0.9,0,1,0),BIG[u.role]||1));
+    const sp=document.createElement('span');sp.innerHTML='<b>'+esc(u.name)+'</b> <span class="tag">'+ROLEJ[u.role]+'</span><br>コスト '+R.cost+'<br>'+(S.units[u.id]?'仲間':esc(unlockAt(u.unlock))+' クリアで仲間に');d.appendChild(sp);$('zkU').appendChild(d)});
+  Object.keys(ENEMY).forEach(t=>{const E=ENEMY[t],d=document.createElement('div');d.appendChild(zkCv((c,z,k)=>drawEnemy(c,t,z/2,z*0.95,k*0.85,0,0),E.big||(E.boss?1.8:1)));
+    const sp=document.createElement('span');sp.innerHTML='<b>'+esc(E.name)+'</b>'+(E.boss?' <span class="tag">ボス</span>':'')+'<br>'+esc(E.tag||'ふつう');d.appendChild(sp);$('zkE').appendChild(d)});
 }
 const W=1000,PB=50,EB=950;
 let B=null,raf=0;
@@ -698,19 +715,22 @@ function drawStageBg(c,w,h,st,Wd,t){
   if(st.boss){c.fillStyle='rgba(200,20,40,.12)';c.fillRect(0,0,w,h)}
   c.restore();
 }
-function draw(){
-  const c=cv.getContext('2d'),dpr=B.dpr,w=cv.width/dpr,h=260;
-  c.setTransform(dpr,0,0,dpr,0,0);
-  const Wd=WORLDS[B.st.w];
-  const tf=B.st.i*0.11,g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,mix(Wd.sky[0],Wd.night,tf));g.addColorStop(0.65,mix(Wd.sky[1],Wd.night,tf*0.7));g.addColorStop(0.66,Wd.gr[0]);g.addColorStop(1,Wd.gr[1]);c.fillStyle=g;c.fillRect(0,0,w,h);
-  if(Wd.deco==='cloud'){c.fillStyle='rgba(255,255,255,.8)';[[0.2,40],[0.55,28],[0.85,50]].forEach(([fx,fy],i)=>{const x=((fx*w+B.t*6*(i+1))%(w+80))-40;c.beginPath();c.arc(x,fy,14,0,7);c.arc(x+16,fy-6,16,0,7);c.arc(x+34,fy,12,0,7);c.fill()})}
+function drawBack(c,w,h,st,t){
+  const Wd=WORLDS[st.w];
+  const tf=st.i*0.11,g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,mix(Wd.sky[0],Wd.night,tf));g.addColorStop(0.65,mix(Wd.sky[1],Wd.night,tf*0.7));g.addColorStop(0.66,Wd.gr[0]);g.addColorStop(1,Wd.gr[1]);c.fillStyle=g;c.fillRect(0,0,w,h);
+  if(Wd.deco==='cloud'){c.fillStyle='rgba(255,255,255,.8)';[[0.2,40],[0.55,28],[0.85,50]].forEach(([fx,fy],i)=>{const x=((fx*w+t*6*(i+1))%(w+80))-40;c.beginPath();c.arc(x,fy,14,0,7);c.arc(x+16,fy-6,16,0,7);c.arc(x+34,fy,12,0,7);c.fill()})}
   if(Wd.deco==='sun'){c.fillStyle='rgba(255,240,180,.9)';c.beginPath();c.arc(w*0.78,58,30,0,7);c.fill();c.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<7;i++){const bx=i*w/6-20,bh=30+((i*37)%40);c.fillRect(bx,h*0.66-bh,w/9,bh)}}
   if(Wd.deco==='star'||Wd.deco==='storm'){c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<40;i++){const x=(i*97%100)/100*w,y=(i*53%60)+6;c.fillRect(x,y,(i%3?1.5:2.5),(i%3?1.5:2.5))}
     if(Wd.deco==='star'){c.fillStyle='rgba(255,245,200,.9)';c.beginPath();c.arc(w*0.15,40,18,0,7);c.fill();c.fillStyle=Wd.sky[0];c.beginPath();c.arc(w*0.15+8,36,16,0,7);c.fill()}
-    else if(Math.sin(B.t*1.7)>0.985){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(0,0,w,h)}}
-  if(Wd.deco==='snow'){c.fillStyle='rgba(255,255,255,.95)';for(let i=0;i<50;i++){const x=((i*71%100)/100*w+Math.sin(B.t+i)*8)%w,y=((i*37%100)/100*h*0.7+B.t*25*(1+i%3*0.3))%(h*0.7);c.beginPath();c.arc(x,y,1.5+i%2,0,7);c.fill()}
+    else if(Math.sin(t*1.7)>0.985){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(0,0,w,h)}}
+  if(Wd.deco==='snow'){c.fillStyle='rgba(255,255,255,.95)';for(let i=0;i<50;i++){const x=((i*71%100)/100*w+Math.sin(t+i)*8)%w,y=((i*37%100)/100*h*0.7+t*25*(1+i%3*0.3))%(h*0.7);c.beginPath();c.arc(x,y,1.5+i%2,0,7);c.fill()}
     c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.moveTo(0,h*0.66);c.lineTo(w*0.25,h*0.3);c.lineTo(w*0.5,h*0.66);c.moveTo(w*0.4,h*0.66);c.lineTo(w*0.7,h*0.25);c.lineTo(w,h*0.66);c.fill()}
-  drawStageBg(c,w,h,B.st,Wd,B.t);
+  drawStageBg(c,w,h,st,Wd,t);
+}
+function draw(){
+  const c=cv.getContext('2d'),dpr=B.dpr,w=cv.width/dpr,h=260;
+  c.setTransform(dpr,0,0,dpr,0,0);
+  drawBack(c,w,h,B.st,B.t);const Wd=WORLDS[B.st.w];
   const sx=x=>x/W*w,gy=h*0.86,sc=Math.max(0.75,Math.min(1.3,w/560));
   // 城
   const castle=(x,col,hp,hpm,flip)=>{c.save();c.translate(sx(x),gy);c.fillStyle=col;c.fillRect(-26,-90,52,90);c.fillStyle=shade(col,-0.3);for(let i=0;i<4;i++)c.fillRect(-26+i*14,-100,9,10);c.fillStyle='#2a2a2a';rr(c,-9,-30,18,30,8);c.fill();c.fillStyle=flip?'#e2453c':'#ffc83a';c.fillRect(-1,-125,2,25);c.beginPath();c.moveTo(1,-125);c.lineTo(flip?-16:16,-118);c.lineTo(1,-111);c.fill();
@@ -725,7 +745,7 @@ function draw(){
   for(const f of B.fx){if(f.boom){c.fillStyle='rgba(255,180,60,'+(f.t*2)+')';c.beginPath();c.arc(sx(f.x),gy-14,f.boom*w/W*(1.2-f.t*2),0,7);c.fill()}else{c.fillStyle=f.col;c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=3;const yy=gy+f.y-(0.5-f.t)*40;c.strokeText(f.txt,sx(f.x),yy);c.fillText(f.txt,sx(f.x),yy)}}
 }
 function hud(){
-  $('eFill').style.width=(B.en/B.emax*100)+'%';$('eTxt').textContent='エネルギー '+Math.floor(B.en)+' / '+B.emax+'（毎秒+'+Math.round(curRegen())+(B.t>=5?'・時間でアップ中':'')+'）';
+  $('eFill').style.width=(B.en/B.emax*100)+'%';$('eTxt').textContent=Math.floor(B.en)+' / '+B.emax+'　+'+Math.round(curRegen())+'/秒'+(B.t>=5?'↑':'');
   const pb=$('btPow'),pc=powCost();pb.disabled=pc<0||B.en<pc||B.paused;pb.textContent=pc<0?'エネルギー強化 最大':'エネルギー強化 Lv'+(B.pw+1)+'→'+(B.pw+2)+'（'+pc+'）';
   $('spawn').querySelectorAll('button').forEach((b,i)=>{const r=B.roster[i];b.disabled=r.cd>0||B.en<r.s.cost;b.querySelector('i').style.height=(r.cd>0?r.cd/r.s.cd*100:0)+'%'});
 }
