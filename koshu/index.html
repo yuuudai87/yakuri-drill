@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>公衆衛生100点ドリル</title>
-<meta name="drill-build" content="20261215-1000">
+<meta name="drill-build" content="20261215-1100">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -20,6 +20,7 @@
 </script>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script src="../sfx.js?v=3"></script>
+<script src="../coins.js?v=1"></script>
 <script>/* LINE（LIFF）。IDが空なら普通のWebページとして動く */
 var LIFF_ID = '2013101345-V2h3z520';
 if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(function(){}); } catch (e) {} }
@@ -2401,7 +2402,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   }
 
   // ---------- 出題 ----------
-  function freshQ() { return { answered: false, correct: false, choice: null, revealed: false, lucky: false, essay: '', kw: {}, picks: {}, seq: [], shuf: null, conf: null }; }
+  function freshQ() { return { answered: false, correct: false, choice: null, revealed: false, lucky: false, essay: '', kw: {}, picks: {}, seq: [], shuf: null, conf: null, t0: Date.now() }; }
 
   function startSession(opts, label) {
     var o = { size: size(), seed: seedNow() };
@@ -2832,6 +2833,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var it = cur();
     var q = s.st;
     if (q.answered) return;
+    if (!q.ta) q.ta = Date.now();
     q.choice = v;
     q.answered = true;
     q.correct = it.t === 'mcq' ? v === it.a : v === it.v;
@@ -2860,6 +2862,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     s.combo = result === 'good' ? (s.combo || 0) + 1 : 0;
     if (result !== 'good') s.queue = S.requeue(s.queue, s.pos, s.counts);
     markDay();
+    if (window.DrillCoins) window.DrillCoins.earn('koshu', it.id, result, (s.st.ta || Date.now()) - (s.st.t0 || 0), !was && S.isMastered(state.items[it.id]));
     commit();
   }
   function advance() {

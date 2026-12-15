@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>まなび城バトル（試作）</title>
 <meta name="claude:search" content="公衆衛生の問題を解いてコインを集め、コインでガチャを引いて、ユニットを育てる育成ゲームの試作です。ガチャからは育成の素材、装備、100種類の着せ替えが出ます。育てたユニットで横一列に押し合って敵の城をこわすタワーディフェンス風のミニゲームを遊べます。">
-<meta name="drill-build" content="20261215-1000">
+<meta name="drill-build" content="20261215-1100">
 <script>/* 新しい版が出ていたら自動で読みなおす（キャッシュ対策） */
 (function(){try{var m=document.querySelector('meta[name="drill-build"]');if(!m||!window.fetch)return;var cur=m.getAttribute('content');
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var x=t.match(/<meta name="drill-build" content="([^"]+)"/);if(!x||x[1]===cur)return;var k='drill_reload_'+location.pathname+'_'+x[1];
 try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(x[1])+location.hash)}).catch(function(){})}catch(e){}})();
 </script>
+<script src="../coins.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -23,6 +24,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min
 button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 button.main{background:var(--gold);color:#2a1d00;box-shadow:0 3px 0 #c9921a;font-weight:800}
+a.main{background:var(--gold);color:#2a1d00;box-shadow:0 3px 0 #c9921a;font-weight:800}
 button.blue{background:var(--blue);color:#fff;box-shadow:0 3px 0 #173b9a;font-weight:800}
 select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:6px 10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 header{background:var(--deep);color:#fff;padding:12px 16px 0}
@@ -98,11 +100,11 @@ ul{padding-inline-start:1.2em;margin:6px 0}
 <body>
 <header>
   <div class="top">
-    <h1>まなび城バトル<small>試作：公衆衛生の問題でコインを集めて育てる</small></h1>
+    <h1>まなび城バトル<small>試作：ドリルで解いた問題でコインを集めて育てる</small></h1>
     <div class="wallet"><span class="pill">コイン <b id="wCoin">0</b></span><span class="pill">見た目 <b id="wLook">0</b>/100</span></div>
   </div>
   <nav>
-    <button data-tab="study" aria-current="true">勉強</button>
+    <button data-tab="study" aria-current="true">コイン</button>
     <button data-tab="gacha">ガチャ</button>
     <button data-tab="train">育成</button>
     <button data-tab="battle">バトル</button>
@@ -111,24 +113,24 @@ ul{padding-inline-start:1.2em;margin:6px 0}
 <main>
   <section id="v-study">
     <div class="card">
-      <h2>問題を解いてコインをためる</h2>
+      <h2>コインはドリルで集める</h2>
+      <p class="muted" style="margin-top:0">薬理・公衆衛生・基礎看護・成人看護のドリルで問題を解くと、コインがたまります。このページを開くと、たまったコインが届きます。</p>
       <div class="stats">
-        <div class="stat"><b id="sNew">0</b>まだ解いていない</div>
-        <div class="stat"><b id="sDue">0</b>今日の復習</div>
-        <div class="stat"><b id="sMem">0</b>覚えた</div>
+        <div class="stat"><b id="cToday">0</b>今日ドリルで集めた</div>
+        <div class="stat"><b id="cTotal">0</b>これまでに集めた</div>
       </div>
-      <div class="row"><label for="lecSel" class="muted">範囲</label><select id="lecSel"></select></div>
+      <p class="coinmsg get" id="cGot" hidden></p>
+      <div class="row"><a class="main" id="toMenu" href="../menu/" style="display:inline-block;text-decoration:none;padding:10px 16px;border-radius:12px">ドリルをえらぶ</a></div>
       <details style="margin-top:8px"><summary>コインのルール</summary>
         <ul class="muted">
-          <li>まだ解いていない問題に正解：10コイン、まちがえても2コイン</li>
-          <li>復習の日が来た問題に正解：8コイン（復習は1・3・7・14・30日後）</li>
-          <li>3回続けて正解して「覚えた」になると、さらに20コイン</li>
-          <li>同じ問題でコインが出るのは1日1回まで。復習の日が来ていない問題は0コイン</li>
-          <li>2秒より速い答えは数えない（コインも復習も進まない）</li>
+          <li>正解：10コイン、まぐれで正解：5コイン、まちがい：2コイン</li>
+          <li>ドリルで「覚えた」になると、さらに20コイン</li>
+          <li>同じ問題でコインが出るのは1日1回まで</li>
+          <li>問題が出てから2秒より速い答えは0コイン</li>
+          <li>このゲームの中の問題（バトル中の「問題に答える」）ではコインは出ません</li>
         </ul>
       </details>
     </div>
-    <div class="card" id="qcard"><p class="muted">問題を読みこんでいます…</p></div>
   </section>
 
   <section id="v-gacha" hidden>
@@ -178,7 +180,7 @@ ul{padding-inline-start:1.2em;margin:6px 0}
       </div>
     </div>
   </section>
-  <p class="note">試作版です。公衆衛生ドリルの記録とは別に、この端末の中だけに保存されます。キャラと着せ替えはすべてオリジナルです。</p>
+  <p class="note">試作版です。ドリルの記録とは別に、この端末の中だけに保存されます。キャラと着せ替えはすべてオリジナルです。</p>
   <p class="row"><button id="resetBtn" style="font-size:13px">ゲームのデータを消す</button></p>
 </main>
 
@@ -488,28 +490,27 @@ function show(t){if(B&&B.on)return;tab=t;document.querySelectorAll('nav button')
 function wallet(){$('wCoin').textContent=S.coins;$('wLook').textContent=Object.keys(S.looks).length}
 function render(){wallet();if(tab==='study')renderStudyHead();if(tab==='gacha')renderGacha();if(tab==='train')renderTrain();if(tab==='battle')renderStages()}
 
-// --- 勉強 ---
-const lecSel=$('lecSel');
-lecSel.innerHTML='<option value="0">全部</option>'+[1,2,3,4,5,6,7,8].map(n=>'<option value="'+n+'">第'+n+'回</option>').join('');
-lecSel.onchange=()=>{renderStudyHead();nextQ()};
-function renderStudyHead(){const c=counts(+lecSel.value);$('sNew').textContent=c.n;$('sDue').textContent=c.d;$('sMem').textContent=c.m}
+// --- コイン（ドリルで集めた分を受け取る） ---
+function renderStudyHead(){
+  const D=window.DrillCoins;if(!D)return;const o=D.peek();
+  $('cToday').textContent=D.todaySum();$('cTotal').textContent=o.total||0;
+}
+function claim(){
+  const D=window.DrillCoins;if(!D)return;
+  const n=D.peek().bank|0;if(n<=0){renderStudyHead();return}
+  S.coins+=n;save();D.take(n);wallet();renderStudyHead();
+  const g=$('cGot');g.textContent='ドリルで集めた '+n+' コインが届きました';g.hidden=false;
+}
+function nextQ(){}
 let cur=null;
 function qHTML(q,ch,locked){
   return '<span class="tag">'+q.kind+'</span> <span class="muted">'+(q.ref?esc(q.ref):'第'+q.lec+'回')+'</span>'+
     '<p class="qtext">'+(q.html||esc(q.text))+'</p>'+
     '<div class="choices">'+ch.map((o,i)=>'<button data-i="'+i+'"'+(locked?' disabled':'')+'>'+esc(o.s)+'</button>').join('')+'</div>';
 }
-function nextQ(){
-  if(!Q.length)return;
-  const q=pickQ(+lecSel.value),el=eligible(q,today());
-  cur={q,ch:choicesFor(q),t0:performance.now()};
-  const box=$('qcard');
-  box.innerHTML=(el?'<p class="muted" style="margin:0 0 6px">'+(el==='due'?'復習の日が来た問題（正解で8コイン）':'まだ解いていない問題（正解で10コイン）')+'</p>':'<p class="muted" style="margin:0 0 6px">コインが出る問題は、この範囲では今日はもうありません。練習はできます。</p>')+qHTML(q,cur.ch);
-  box.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>answer(+b.dataset.i,box,'study'));
-}
 function answer(i,box,where,cb){
   const {q,ch,t0}=cur;const ms=performance.now()-t0;const ok=ch[i].ok;
-  const r=award(q,ok,ms);save();wallet();
+  const r={coin:0,fast:ms<2000,msg:ms<2000?'2秒より速い答えは数えません':''};
   box.querySelectorAll('.choices button').forEach((b,k)=>{b.disabled=true;if(ch[k].ok)b.classList.add('ok');else if(k===i)b.classList.add('ng')});
   const exs=q.kind==='五択'?'<ul>'+ch.map(o=>'<li>'+esc(o.ex||'')+'</li>').join('')+'</ul>':'';
   const div=document.createElement('div');div.className='res';
@@ -519,7 +520,6 @@ function answer(i,box,where,cb){
     (q.ex?'<p style="margin:6px 0">'+esc(q.ex)+'</p>':'')+exs+
     '<div class="row" style="margin-top:8px"><button class="main" id="nx">'+(where==='study'?'次の問題':'バトルにもどる')+'</button></div>';
   box.appendChild(div);
-  if(where==='study')renderStudyHead();
   $('nx').onclick=()=>{if(where==='study')nextQ();else cb(ok&&!r.fast)};
   $('nx').focus({preventScroll:true});
 }
@@ -718,13 +718,17 @@ function closeModal(){$('modal').classList.remove('on')}
 new ResizeObserver(()=>{if(B)sizeCv()}).observe(cv);
 document.addEventListener('visibilitychange',()=>{if(B&&document.hidden&&B.on&&!B.paused){B.paused=1;modal('<h2>一時停止中</h2><div class="row"><button class="main" id="mR">続ける</button></div>');$('mR').onclick=()=>{closeModal();B.paused=0;B.last=performance.now()}}});
 
-$('resetBtn').onclick=()=>{modal('<h2>ゲームのデータを消しますか？</h2><p class="muted">コイン・ユニット・着せ替えがすべて最初にもどります。公衆衛生ドリルの記録は消えません。</p><div class="row"><button class="main" id="mY" style="background:var(--red);color:#fff;box-shadow:none">消す</button><button id="mN">やめる</button></div>');
-  $('mY').onclick=()=>{S=fresh();save();closeModal();render();nextQ()};$('mN').onclick=closeModal};
+$('resetBtn').onclick=()=>{modal('<h2>ゲームのデータを消しますか？</h2><p class="muted">コイン・ユニット・着せ替えがすべて最初にもどります。ドリルの記録は消えません。</p><div class="row"><button class="main" id="mY" style="background:var(--red);color:#fff;box-shadow:none">消す</button><button id="mN">やめる</button></div>');
+  $('mY').onclick=()=>{S=fresh();save();closeModal();render()};$('mN').onclick=closeModal};
 
 // 起動
 render();
-fetch('q.json?v=20261215-1000').then(r=>{if(!r.ok)throw 0;return r.json()}).then(raw=>{Q=buildQ(raw);renderStudyHead();nextQ()}).catch(()=>{$('qcard').innerHTML='<p>問題を読みこめませんでした。ページを開きなおしてください。</p>'});
-window.__G={get S(){return S},get B(){return B},award,pickQ,buildQ,get Q(){return Q},spawnUnit,spawnEnemy,step,gacha,LOOKS,drawChar,startBattle};
+fetch('q.json?v=20261215-1000').then(r=>{if(!r.ok)throw 0;return r.json()}).then(raw=>{Q=buildQ(raw)}).catch(()=>{});
+claim();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)claim()});
+window.addEventListener('pageshow',claim);
+window.addEventListener('storage',e=>{if(window.DrillCoins&&e.key===window.DrillCoins.KEY)claim()});
+window.__G={claim,get S(){return S},get B(){return B},award,pickQ,buildQ,get Q(){return Q},spawnUnit,spawnEnemy,step,gacha,LOOKS,drawChar,startBattle};
 }
 </script>
 </body>
