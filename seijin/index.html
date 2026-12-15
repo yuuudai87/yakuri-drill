@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>成人看護学概論 100点ドリル</title>
-<meta name="drill-build" content="20261215-1510">
+<meta name="drill-build" content="20261215-1810">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -1098,6 +1098,21 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
 .rec-yes { background: var(--ink, #1d2329); color: #fff; border: 0; }
 .rec-yes.alt { background: var(--sheet); color: inherit; border: 2px solid var(--ink, #1d2329); }
 .rec-no { grid-column: 1 / -1; background: transparent; border: 1.5px solid var(--rule); color: var(--ink-2, #555); text-align: center !important; }
+
+/* 保存した問題（あとで見返す） */
+.savebtn { margin-left: auto; border: 1.5px solid var(--sun); background: var(--sheet); color: var(--ink); border-radius: 999px; min-height: 40px; padding: 2px 14px; font-weight: 700; font-size: 15px; }
+.savebtn[aria-pressed="true"] { background: var(--sun-soft); }
+.tags .termbtn + .savebtn { margin-left: 0; }
+.sv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sv-chip { border: 1.5px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 999px; min-height: 44px; padding: 4px 14px; font-size: 15px; font-weight: 700; }
+.sv-chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink, #fff); border-color: var(--ink); }
+.sv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sv-item { border: 1.5px solid var(--rule); border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; background: var(--sheet); }
+.sv-meta { font-size: 14px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.sv-q { margin: 0; font-size: 17px; line-height: 1.7; }
+.sv-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sv-acts button { border: 1.5px solid var(--ink); background: var(--sheet); color: var(--ink); border-radius: 12px; min-height: 44px; padding: 4px 14px; font-weight: 700; font-size: 15px; }
+.sv-acts .sv-del { border-color: var(--rule); color: var(--ink-2); }
 </style>
 <main id="app" class="app">
   <p class="boot">読みこみ中…</p>
@@ -1238,6 +1253,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     if (gl) pool = pool.filter(function (it) { return gl.indexOf(it.group) >= 0; });
     if (o.lec) pool = pool.filter(function (it) { return it.lec === o.lec; });
     if (o.ids) { var idset = {}; o.ids.forEach(function (x) { idset[x] = 1; }); pool = pool.filter(function (it) { return idset[it.id]; }); }
+    if (o.mode === 'list') return shuffle(pool.map(function (it) { return it.id; }), o.seed);
 
     if (o.mode === 'ahead') {
       // 今日の分が終わったあとの前倒し：まだ期限前の問題を、期限が近い順に（覚えた問題は最後）
@@ -1889,6 +1905,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     else if (ui.view === 'note') v = viewNote();
     else if (ui.view === 'ask') v = viewAsk();
     else if (ui.view === 'memo') v = viewMemo();
+    else if (ui.view === 'saved') v = viewSaved();
     else if (ui.view === 'advice') v = viewAdvice();
     else v = viewHome();
     root.replaceChildren.apply(root, [].concat(v).filter(Boolean));
@@ -2036,6 +2053,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     ]));
     out.push(block('b-tool', '調べる・まとめる', 'わからない・まちがえたときに', [
       tcard('間違いノート', weak ? '間違い' + weak + '問を分析' : 'まだ間違いなし', openNote),
+      tcard('保存した問題', savedIds().length ? '★' + savedIds().length + '問・まとめて解きなおす' : '問題の「☆ 保存」でここにたまる', openSaved),
       tcard('用語じてん', GLOSS.length + '語' + (starred().length ? '・★' + starred().length : ''), function () { openPanel('dict'); }, !GLOSS.length),
       tcard('先生に聞く', '意味・ちがいを質問', openAsk),
     ]));
@@ -2123,6 +2141,79 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     return BYID[s.queue[s.pos]];
   }
 
+  // ---------- 保存した問題（あとで見返す） ----------
+  // state.settings.saved = 問題IDの配列（保存した順）。記録の共有・引き継ぎコードにもそのまま入る。
+  function savedIds() { return Array.isArray(state.settings.saved) ? state.settings.saved : []; }
+  function isSaved(id) { return savedIds().indexOf(id) >= 0; }
+  function toggleSaved(id) {
+    var l = savedIds().slice(), i = l.indexOf(id);
+    if (i >= 0) l.splice(i, 1); else l.push(id);
+    setSetting('saved', l);
+  }
+  function saveBtn(it) {
+    var on = isSaved(it.id);
+    return h('button', { class: 'savebtn', type: 'button', 'aria-pressed': on ? 'true' : 'false',
+      'aria-label': on ? '保存を外す' : 'この問題を保存する', onclick: function () { toggleSaved(it.id); } },
+      on ? '★ 保存ずみ' : '☆ 保存');
+  }
+  function savedText(it) {
+    var s;
+    if (it.t === 'cloze') {
+      try { s = S.parseCloze(it.s).map(function (g) { return g.blank ? '（　　）' : g.v; }).join(''); } catch (e) { s = ''; }
+    } else s = it.q || it.s || '';
+    s = String(s).replace(/\s+/g, ' ');
+    return s.length > 90 ? s.slice(0, 90) + '…' : s;
+  }
+  function savedKind(it) {
+    var k = { mcq: '五択', tf: '○×', cloze: '穴うめ', recall: '想起カード', essay: '記述', sort: '仕分け', order: '並べかえ' };
+    return k[it.t] || '';
+  }
+  function lecName(n) { return n && LEC[n] ? '第' + n + '回' + ' ' + LEC[n] : 'その他'; }
+  function openSaved() { ui.view = 'saved'; render(); top(); }
+  function viewSaved() {
+    var all = savedIds().slice().reverse().filter(function (id) { return BYID[id]; });
+    var out = [h('div', { class: 'qbar' },
+      h('button', { class: 'close', type: 'button', 'aria-label': 'ホームへ戻る', onclick: goHome }, '←'),
+      h('h1', { class: 'note-h1' }, '保存した問題'))];
+    if (!all.length) {
+      out.push(h('section', { class: 'card' },
+        h('p', { class: 'big-pen' }, 'まだ保存した問題はありません'),
+        h('p', null, '問題を解いているときに、右上の「☆ 保存」を押すと、ここにたまります。もう一度押すと外せます。'),
+        h('button', { class: 'primary', type: 'button', onclick: goHome }, 'ホームへ')));
+      return out;
+    }
+    var lecs = {};
+    all.forEach(function (id) { var n = BYID[id].lec || 0; lecs[n] = (lecs[n] || 0) + 1; });
+    var keys = Object.keys(lecs).map(Number).sort(function (a, b) { return (a || 999) - (b || 999); });
+    if (ui.savedLec && !lecs[ui.savedLec]) ui.savedLec = null;
+    var f = ui.savedLec;
+    var shown = f === null || f === undefined ? all : all.filter(function (id) { return (BYID[id].lec || 0) === f; });
+    var chips = [h('button', { class: 'sv-chip', type: 'button', 'aria-pressed': f === null || f === undefined ? 'true' : 'false',
+      onclick: function () { ui.savedLec = null; render(); } }, 'すべて ' + all.length)];
+    if (keys.length > 1) keys.forEach(function (n) {
+      chips.push(h('button', { class: 'sv-chip', type: 'button', 'aria-pressed': f === n ? 'true' : 'false',
+        onclick: function () { ui.savedLec = n; render(); } }, lecName(n) + ' ' + lecs[n]));
+    });
+    out.push(h('section', { class: 'card' },
+      h('p', null, '問題の右上の「☆ 保存」で入れた問題です。新しく保存した順に並んでいます。'),
+      keys.length > 1 ? h('div', { class: 'sv-chips' }, chips) : null,
+      h('button', { class: 'primary', type: 'button',
+        onclick: function () { startSession({ mode: 'list', ids: shown.slice() }, '保存した問題'); } },
+        '表示中の' + shown.length + '問を解きなおす')));
+    var list = h('ol', { class: 'sv-list' });
+    shown.forEach(function (id) {
+      var it = BYID[id];
+      list.appendChild(h('li', { class: 'sv-item' },
+        h('div', { class: 'sv-meta' }, h('span', null, savedKind(it)), h('span', null, lecName(it.lec))),
+        h('p', { class: 'sv-q' }, savedText(it)),
+        h('div', { class: 'sv-acts' },
+          h('button', { type: 'button', onclick: function () { startSession({ mode: 'list', ids: [id] }, '保存した問題'); } }, 'この問題を解く'),
+          h('button', { class: 'sv-del', type: 'button', onclick: function () { toggleSaved(id); } }, '保存から外す'))));
+    });
+    out.push(list);
+    return out;
+  }
+
   function viewQuiz() {
     var s = ui.session;
     var it = cur();
@@ -2143,6 +2234,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
           openTerms(tw, 'この問題の語句（' + tw.length + '）', q.answered || q.revealed ? '' : '※ 説明が答えのヒントになることがあります。わからないときは見てOK。');
         } }, '？ 語句'));
     }
+    card.firstChild.appendChild(saveBtn(it));
     return [qbar(s.pos, s.queue.length, closeSession, false, s.combo), card, quizActions(it, q)];
   }
 
@@ -3345,7 +3437,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     return [
       qbar(m.pos, m.ids.length, closeMock, ui.armed === 'close'),
       h('article', { class: 'card' },
-        h('div', { class: 'tags' }, h('span', { class: 'tag daiji' }, '模擬テスト'), h('span', null, '第' + (m.pos + 1) + '問')),
+        h('div', { class: 'tags' }, h('span', { class: 'tag daiji' }, '模擬テスト'), h('span', null, '第' + (m.pos + 1) + '問'), saveBtn(it)),
         h('p', { class: 'qtext' }, it.q),
         list),
       h('section', { class: 'section' },
