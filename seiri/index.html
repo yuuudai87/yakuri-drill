@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>生理学100点ドリル</title>
-<meta name="drill-build" content="20261215-1620">
+<meta name="drill-build" content="20261215-1700">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -1722,12 +1722,12 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   var LEC_FIRST = 16, LEC_LAST = 30;
   var ROWS = [
     { tier: 'daiji', label: '超重要 想起カード', sub: 'プリントと各回の要点。思い出す→答え', groups: ['recall'], hot: 1 },
-    { tier: 'daiji', label: '基本問題（五択）', sub: '第16〜30回の要点。ここが土台', groups: ['jishu'], hot: 1 },
+    { tier: 'daiji', label: '基本問題（五択）', sub: 'プリントと第16〜19回の講義から。ここが土台', groups: ['jishu'], hot: 1 },
     { tier: 'daiji', label: 'プリント重点問題', sub: '内分泌まとめ・感覚の生理プリントから五択', groups: ['hatten'], hot: 1 },
     { tier: 'daiji', label: 'プリントの穴うめ', sub: '2枚のプリントを1行ずつ', groups: ['print'], hot: 1 },
     { tier: 'daiji', label: '全体マップ', sub: '仕分け・並べかえで全体をつかむ', groups: ['map'] },
     { tier: 'daiji', label: '選択肢を1つずつ ○×', sub: '基本問題の選択肢を1文ずつ確認', groups: ['jishu_tf'] },
-    { tier: 'ichiou', label: '講義の要点の穴うめ', sub: '各回の大事な語句・数字', groups: ['akaao'] },
+    { tier: 'daiji', label: '講義で強調された所の穴うめ', sub: '第16〜19回の講義で「覚えて」と言われた所', groups: ['akaao'], hot: 1 },
     { tier: 'ichiou', label: '記述の練習', sub: '模範解答とキーワードで自己採点', groups: ['kijutsu'] },
   ];
   var CIRCLED = ['①', '②', '③', '④', '⑤'];
@@ -2297,9 +2297,10 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       gcard('プリント重点問題', ['hatten'], '内分泌まとめ・感覚の生理から五択'),
       gcard('プリントの穴うめ', ['print'], '2枚のプリントを1行ずつ'),
       gcard('超重要 想起カード', ['recall'], '思い出す→自信度→答え'),
-      gcard('基本問題（五択）', ['jishu'], '第16〜30回の要点'),
+      gcard('講義で強調された所の穴うめ', ['akaao'], '第16〜19回の講義で「覚えて」と言われた所'),
+      gcard('基本問題（五択）', ['jishu'], 'プリントと第16〜19回の講義から'),
       h('button', { class: 'gc advice-card', type: 'button', onclick: function () { ui.view = 'advice'; render(); top(); } },
-        h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ADVICE.length + 'セット'), h('span', { class: 'gc-st' }, 'えらぶ')),
+        h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ADVICE.filter(function (ad) { return ITEMS.some(ad.pick); }).length + 'セット'), h('span', { class: 'gc-st' }, 'えらぶ')),
         h('span', { class: 'gc-t' }, 'テーマ別セット'),
         h('span', { class: 'gc-s' }, 'プリントの表・分泌異常・痛覚など、テーマごとにまとめた')),
     ]));
@@ -2349,7 +2350,6 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       tcard('苦手だけ', weak ? weak + '問をもう一度' : '間違いなし', function () { startSession({ mode: 'weak' }, '苦手だけ'); }, !weak),
     ]));
     out.push(block('b-etc', '一応', '念のため。大事が終わってから', [
-      gcard('講義の要点の穴うめ', ['akaao'], '各回の大事な語句・数字'),
       gcard('記述の練習', ['kijutsu'], '模範解答で自己採点'),
     ]));
     var lecs = h('div', { class: 'lecs' });
@@ -2358,7 +2358,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         var cnt = ITEMS.filter(function (it) { return it.lec === n; }).length;
         lecs.appendChild(h('button', { class: 'lec', type: 'button', disabled: !cnt,
           onclick: function () { startSession({ mode: 'lec', lec: n }, '第' + n + '回 ' + LEC[n]); } },
-          h('b', null, '第' + n + '回'), LEC[n]));
+          h('b', null, '第' + n + '回'), cnt ? LEC[n] : LEC[n] + '（資料待ち）'));
       })(n);
     }
     out.push(h('section', { class: 'blk b-lec' },
@@ -3038,11 +3038,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       ['感じるもの', '明暗', '色'], ['働く場所', '暗い所', '明るい所'], ['多い所', '網膜の周辺', '中心窩']] },
     { t: '半規管と耳石器', cols: ['半規管', '耳石器'], lec: 30, rows: [
       ['感じるもの', '回転', '傾き・直線の加速度'], ['受容細胞', '有毛細胞', '有毛細胞']] },
-    { t: '呼吸性と代謝性', cols: ['呼吸性', '代謝性'], lec: 23, rows: [
-      ['変わるもの', 'PaCO2（肺）', 'HCO3−（腎臓など）'], ['アシドーシスの例', '換気の低下', '糖尿病性ケトアシドーシス・下痢・腎不全'],
-      ['アルカローシスの例', '過換気症候群', '激しい嘔吐']] },
-    { t: '交感神経と副交感神経', cols: ['交感神経', '副交感神経'], lec: 26, rows: [
-      ['心拍', '増える', '減る'], ['瞳孔', '散大', '縮小'], ['消化管', '抑制', '促進'], ['排尿筋', '弛緩', '収縮']] },
+    { t: '交感神経と副交感神経（消化管）', cols: ['交感神経', '副交感神経'], lec: 16, rows: [
+      ['消化管の運動', '抑制', '促進'], ['括約筋', '収縮', '弛緩'], ['消化全体', '抑える', '進める'], ['唾液', '粘液性（ねばねば）', '漿液性（さらさら）']] },
   ];
   function pairWords(pr) { var w = pr.cols.slice(); return w; }
   function pairTable(pr) {
@@ -3239,7 +3236,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       pick: function (it) { return it.pr === 'sense'; } },
     { t: '痛覚（侵害受容器・発痛物質）', say: '感覚の生理プリントの後半。写真の下半分がぼやけていたので、読めた語句と教科書の内容で作った。', ref: '感覚の生理プリント',
       pick: function (it) { return it.pr === 'sense' && /痛|侵害|発痛|Aδ|C線維|ポリモーダル/.test(txt(it)); } },
-    { t: '腎臓と体液', say: '第19〜22回。ネフロン・GFR・再吸収・体液量・pH。', ref: '第19〜22回',
+    { t: '腎臓', say: '第19回。腎臓の位置と血管・ネフロン・GFR・尿の数値。', ref: '第19回の講義',
       pick: function (it) { return it.lec >= 19 && it.lec <= 22; } },
     { t: '酸塩基の異常', say: '第22〜23回。アシドーシスとアルカローシス、呼吸性と代謝性。', ref: '第22〜23回',
       pick: function (it) { return (it.lec === 22 || it.lec === 23) && /アシドーシス|アルカローシス|pH|HCO3|PaCO2|緩衝|クスマウル/.test(txt(it)); } },
@@ -3939,10 +3936,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     { lec: 29, a: '皮膚感覚', da: '体性感覚。触覚・圧覚・痛覚・温冷覚', b: '深部感覚', db: '体性感覚。筋・腱・関節の位置覚など', diff: '皮膚＝触・圧・痛・温冷、深部＝位置覚' },
     { lec: 30, a: '杆体', da: '明暗を感じる。暗い所で働く', b: '錐体', db: '色を感じる。明るい所・中心窩に多い', diff: '杆体＝明暗、錐体＝色' },
     { lec: 30, a: '半規管', da: '頭の回転', b: '耳石器', db: '頭の傾き・直線の加速度', diff: '半規管＝回転、耳石器＝傾き' },
-    { lec: 23, a: '呼吸性アシドーシス', da: '換気が減ってCO2がたまる', b: '代謝性アシドーシス', db: 'HCO3−が減る（ケトアシドーシス・下痢・腎不全）', diff: '呼吸性＝CO2、代謝性＝HCO3−' },
     { lec: 19, a: 'ADH', da: '集合管で水の再吸収', b: 'アルドステロン', db: '尿細管でNa+の再吸収（K+は排泄）', diff: 'ADH＝水、アルドステロン＝Na+' },
-    { lec: 20, a: '近位尿細管', da: 'グルコース・アミノ酸をほぼすべて再吸収', b: '集合管', db: 'ADHで水の再吸収を調節', diff: '近位＝大量に戻す、集合管＝最後の調節' },
-    { lec: 26, a: 'ブローカ野', da: '前頭葉。話す', b: 'ウェルニッケ野', db: '側頭葉。言葉を理解する', diff: 'ブローカ＝話す（前頭葉）、ウェルニッケ＝理解（側頭葉）' },
   ];
   function mkKey(p) { return p.a + '|' + p.b; }
   function mkOk() { return Array.isArray(state.settings.mkOk) ? state.settings.mkOk : []; }
@@ -4570,7 +4564,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var groups = [
       ['プリントの穴うめ', ['print']], ['プリント重点問題', ['hatten']], ['全体マップ', ['map']], ['超重要 想起カード', ['recall']],
       ['基本問題（五択）', ['jishu']], ['選択肢を1つずつ ○×', ['jishu_tf']],
-      ['講義の要点の穴うめ（一応）', ['akaao']], ['記述の練習（一応）', ['kijutsu']],
+      ['講義で強調された所の穴うめ', ['akaao']], ['記述の練習（一応）', ['kijutsu']],
     ];
     var mocks = state.mocks || [];
     return h('section', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': '進み具合' },
