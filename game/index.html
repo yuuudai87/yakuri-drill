@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>まなび城バトル（試作）</title>
 <meta name="claude:search" content="勉強ドリルで解いた問題でコインを集め、コインでガチャを引いて、ユニットを育てる育成ゲームの試作です。ゲームの中では問題は出ません。ガチャからは育成の素材、装備、100種類の着せ替えが出ます。育てたユニットで横一列のバトル（6ワールド・36ステージ）に挑みます。キャラと着せ替えはすべてオリジナルです。">
-<meta name="drill-build" content="20261215-1650">
+<meta name="drill-build" content="20261215-1700">
 <script>/* 新しい版が出ていたら自動で読みなおす（キャッシュ対策） */
 (function(){try{var m=document.querySelector('meta[name="drill-build"]');if(!m||!window.fetch)return;var cur=m.getAttribute('content');
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
@@ -308,7 +308,7 @@ for(let s=1;s<=36;s++){
   if(i>=3&&!types.includes(P[n-1]))types.push(P[n-1]);
   const sp=types.map((t,q)=>({t,every:Math.max(2.5,0.8*EVERY[t]*(1-0.03*i)*(1-0.03*w)),first:2+q*5+(ENEMY[t].big>=1.7?10:0)}));
   // 前のワールドのボスが、あとのステージで何体も出てくる（元ボス：体力25%・攻撃50%）
-  const exb=[];for(let v=0;v<w;v++){const b=WORLDS[v].boss;if(!exb.includes(b)&&b!==Wd.boss)exb.push(b)}
+  const exb=[];for(let v=0;v<w;v++){const b=WORLDS[v].boss;if(!exb.includes(b)&&!(i===5&&b===Wd.boss))exb.push(b)}
   exb.forEach((t,q)=>sp.push({t,exb:1,every:Math.max(24,55-1.0*(s-7))*(1+0.3*q),first:30+q*12}));
   const boss=i===5,[nm,far,near]=Wd.st[i];const ace=boss?null:{t:ACE[w][i],at:ACE_AT[i]};
   STAGES.push({s,w,i,exb,name:(w+1)+'-'+(i+1),place:nm,far,near,world:Wd.name,types,sp,ace,boss,bossT:Wd.boss,mul:1+0.3*(s-1)+0.015*(s-1)**2+0.9*EARLY(s),atkMul:1+0.12*(s-1)+0.002*(s-1)**2+0.45*EARLY(s),baseHp:1000+300*(s-1),
