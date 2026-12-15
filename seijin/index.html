@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>成人看護学概論 100点ドリル</title>
-<meta name="drill-build" content="20261215-2240">
+<meta name="drill-build" content="20261215-2250">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -1126,7 +1126,26 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
 .kiroku .sbar { height: 12px; }
 .kr-note { margin: 0; font-size: 13px; color: var(--ink-2); }
 .kiroku .link { justify-self: start; }
-.hero { margin-top: 4px; }
+/* いまの実力（上の枠）を小さめに */
+.hero { padding: 12px 14px 12px; gap: 8px; }
+.hero-top { grid-template-columns: auto 1fr; justify-items: stretch; text-align: left; gap: 12px; }
+.hero-main { justify-items: start; gap: 2px; }
+.hero .title-badge { justify-self: start; font-size: 14px; padding: 1px 10px; }
+.hero .ring { width: 74px; height: 74px; }
+.hero .ring-in b { font-size: 20px; }
+.hero .ring-in small { font-size: 11px; }
+.hero .ring.done .ring-in b { font-size: 15px; }
+.hero .hero-label { font-size: 13px; letter-spacing: .02em; }
+.hero .score-num { font-size: 40px; }
+.hero .score-unit { font-size: 16px; }
+.hero .next-goal { font-size: 14px; padding: 6px 10px; }
+.hero .next-goal b { font-size: 16px; }
+.hero .week-box { gap: 4px; padding-top: 8px; }
+.hero .streak { font-size: 14px; }
+.hero .streak b { font-size: 20px; }
+.hero .day { font-size: 12px; gap: 2px; }
+.hero .day i { width: 22px; height: 22px; font-size: 12px; border-width: 1.5px; }
+.hero .hero-btns .mini { font-size: 14px; padding: 2px 12px; min-height: 34px; }
 .home-tabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 5px; background: var(--paper); border: 1.5px solid var(--rule); border-radius: 16px; box-shadow: var(--shadow); }
 .htab { font: inherit; font-size: 16px; font-weight: 800; min-height: 46px; border: 0; border-radius: 12px; background: transparent; color: var(--ink-2); }
 .htab[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
@@ -2079,9 +2098,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     var bar = h('nav', { class: 'home-tabs', id: 'home-tabs', 'aria-label': '問題のえらび方' }, HOME_TABS.map(function (x) {
       return h('button', { type: 'button', class: 'htab', 'aria-pressed': x.k === tab ? 'true' : 'false', onclick: function () { setHomeTab(x.k); } }, x.name);
     }));
-    var hero = keep.filter(function (el) { return /(^|\s)hero(\s|$)/.test(el.className || ''); })[0];
-    if (hero) keep.splice(keep.indexOf(hero), 1);
-    return keep.concat([bar], pane.filter(Boolean), hero ? [hero] : []);
+    return keep.concat([bar], pane.filter(Boolean));
   }
 
   function viewHome() {
@@ -2118,7 +2135,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       h('div', { class: 'hero-btns' },
         h('button', { class: 'mini', type: 'button', onclick: function () { openPanel('steps'); } }, 'はじめての人へ'),
         h('button', { class: 'mini', type: 'button', onclick: function () { openPanel('progress'); } }, '進み具合'))));
-    out.splice(1, 0, kirokuBox(fk));
+    out.push(kirokuBox(fk));
 
     var rb = recBox('home');
     if (rb) out.push(rb);
