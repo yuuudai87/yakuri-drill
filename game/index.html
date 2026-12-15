@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>まなび城バトル（試作）</title>
 <meta name="claude:search" content="勉強ドリルで解いた問題でコインを集め、コインでガチャを引いて、ユニットを育てる育成ゲームの試作です。ゲームの中では問題は出ません。ガチャからは育成の素材、装備、100種類の着せ替えが出ます。育てたユニットで横一列のバトル（6ワールド・36ステージ）に挑みます。キャラと着せ替えはすべてオリジナルです。">
-<meta name="drill-build" content="20261215-1700">
+<meta name="drill-build" content="20261215-1710">
 <script>/* 新しい版が出ていたら自動で読みなおす（キャッシュ対策） */
 (function(){try{var m=document.querySelector('meta[name="drill-build"]');if(!m||!window.fetch)return;var cur=m.getAttribute('content');
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
@@ -526,7 +526,7 @@ function unitStats(uid){
   for(const sl of['w','a']){const gid=st.eq[sl];if(gid&&S.gear[gid]){const g=GBY[gid];const b=g.b*(1+0.2*S.gear[gid].ref)*(g.sub?1.2:1);if(sl==='w')wa+=b;else ah+=b}}
   return{hp:Math.round(R.hp*m*(1+ah/100)),atk:Math.round(R.atk*m*(1+wa/100)),heal:R.heal?Math.round(R.heal*m*(1+wa/100)):0,range:R.range,spd:R.spd,rate:R.rate,cost:R.cost,cd:R.cd,aoe:R.aoe||0,role:u.role}
 }
-const need=lv=>Math.round(50*lv+8*lv*lv);
+const need=lv=>3*Math.round(50*lv+8*lv*lv);
 
 // ===== 画面 =====
 let tab='study';
