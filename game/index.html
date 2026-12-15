@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>まなび城バトル（試作）</title>
 <meta name="claude:search" content="勉強ドリルで解いた問題でコインを集め、コインでガチャを引いて、ユニットを育てる育成ゲームの試作です。ゲームの中では問題は出ません。ガチャからは育成の素材、装備、100種類の着せ替えが出ます。育てたユニットで横一列のバトル（6ワールド・36ステージ）に挑みます。キャラと着せ替えはすべてオリジナルです。">
-<meta name="drill-build" content="20261215-1710">
+<meta name="drill-build" content="20261215-1720">
 <script>/* 新しい版が出ていたら自動で読みなおす（キャッシュ対策） */
 (function(){try{var m=document.querySelector('meta[name="drill-build"]');if(!m||!window.fetch)return;var cur=m.getAttribute('content');
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
@@ -157,7 +157,7 @@ ul{padding-inline-start:1.2em;margin:6px 0}
   <section id="v-train" hidden>
     <div class="card">
       <h2>ユニット</h2>
-      <p class="muted">ユニットはガチャでは出ません。最初の3体を育て、ステージを進めると仲間が増えます。</p>
+      <p class="muted">最初の3体に加えて、ほかのキャラはガチャで仲間になります。同じキャラが重なると育成の素材になります。</p>
       <div class="units" id="unitList"></div>
     </div>
     <div class="card" id="unitDetail"></div>
