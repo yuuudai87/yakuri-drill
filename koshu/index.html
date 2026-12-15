@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>公衆衛生100点ドリル</title>
-<meta name="drill-build" content="20261215-1510">
+<meta name="drill-build" content="20261215-1215">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -63,6 +63,7 @@ if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(
   jishu      J01〜J38   自習問題（五択）＝本番の形。模擬テストと「実力」の点数はこれだけで計算
   jishu_tf   J01-1…     自習問題の選択肢を1文ずつ○×
   hatten     D01〜D19   発展問題（本番そっくり五択。自習問題にない、出そうな所）
+  hokyo      T01〜T45   手薄な所の補強（2026/12/15、配布プリント9本とドリルを見くらべ、問題が少なかった所をプリントだけから作った五択＋並べかえ）
   recall     R01〜R32   超重要 想起カード（ほぼ確定で出る語句・数字）
   ouyou      O01〜O38   応用問題（自習問題の問いの向きを逆にし、選択肢を作り変えた五択）
   map        M01〜M20   全体マップ（仕分け・並べかえ）
@@ -1368,7 +1369,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['jishu', 'recall', 'map', 'hatten', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'akaao', 'kijutsu', 'hosoku'];
+  var GROUP_ORDER = ['jishu', 'recall', 'map', 'hatten', 'hokyo', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'akaao', 'kijutsu', 'hosoku'];
   var TIER_ORDER = { daiji: 0, ichiou: 1 };
   var DAY = 86400000;
 
@@ -1720,6 +1721,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     { tier: 'daiji', label: '超重要 想起カード', sub: 'ほぼ確定で出る語句・数字。思い出す→答え', groups: ['recall'], hot: 1 },
     { tier: 'daiji', label: '自習問題（五択）', sub: '本番と同じ形。ここが土台', groups: ['jishu'], hot: 1 },
     { tier: 'daiji', label: '発展問題（本番そっくり）', sub: '自習問題にない出そうな所を五択で', groups: ['hatten'], hot: 1 },
+    { tier: 'daiji', label: '手薄な所の補強', sub: 'プリントにあるのに問題が少なかった所を五択で', groups: ['hokyo'], hot: 1 },
     { tier: 'daiji', label: '全体マップ', sub: '仕分け・並べかえで全体をつかむ', groups: ['map'] },
     { tier: 'daiji', label: '選択肢を1つずつ ○×', sub: '自習問題の選択肢を1文ずつ確認', groups: ['jishu_tf'] },
     { tier: 'daiji', label: '応用問題', sub: '自習問題の選択肢を作り変えた五択', groups: ['ouyou'] },
@@ -2297,6 +2299,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       gcard('自習問題（五択）', ['jishu'], '38問・本番の形'),
       gcard('超重要 想起カード', ['recall'], '思い出す→自信度→答え'),
       gcard('発展問題（本番そっくり）', ['hatten'], '自習問題にない出そうな所'),
+      gcard('手薄な所の補強', ['hokyo'], 'NEW・環境/災害/少子化/医療経済など'),
       gcard('昨年の試験問題', ['kakomon', 'kakomon_tf'], '昨年そのまま出た形'),
       h('button', { class: 'gc advice-card', type: 'button', onclick: function () { ui.view = 'advice'; render(); top(); } },
         h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ADVICE.length + 'セット'), h('span', { class: 'gc-st' }, 'えらぶ')),
@@ -2465,6 +2468,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var kind;
     if (it.t === 'recall') kind = '★超重要 想起カード';
     else if (it.t === 'mcq' && it.group === 'hatten') kind = '発展（本番そっくり）';
+    else if (it.group === 'hokyo') kind = '手薄な所の補強';
     else if (it.group === 'rikai') kind = '理解度チェック・' + it.axis;
     else if (it.t === 'mcq' && it.group === 'kiso') kind = 'やさしい入門問題';
     else if (it.t === 'mcq') kind = it.group === 'kakomon' ? '昨年の試験 問' + it.no : it.group === 'ouyou' ? '応用（自習 No.' + it.no + 'を改変）' : '自習問題 No.' + it.no;
@@ -2986,7 +2990,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     if (!it) return null;
     var sum, body = [];
     if (it.t === 'mcq') {
-      sum = (it.group === 'kakomon' ? '昨年 問' : it.group === 'ouyou' ? '応用 No.' : it.group === 'hatten' ? '発展 ' : it.group === 'rikai' ? '理解度 ' : 'No.') + it.no + '　' + it.q;
+      sum = (it.group === 'kakomon' ? '昨年 問' : it.group === 'ouyou' ? '応用 No.' : it.group === 'hatten' ? '発展 ' : it.group === 'hokyo' ? '補強 ' : it.group === 'rikai' ? '理解度 ' : 'No.') + it.no + '　' + it.q;
       if (mine !== null && mine !== undefined) body.push(h('p', null, 'あなたの答え：' + (mine === -1 ? '未回答' : CIRCLED[mine])));
       body.push(h('p', null, '正解：' + CIRCLED[it.a] + ' ' + it.o[it.a]));
       body.push(h('p', null, exText(it.ex[it.a])));
@@ -3492,7 +3496,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   }
   function noteTitle(g) {
     var b = g.base;
-    if (b.t === 'mcq') return (b.group === 'kakomon' ? '昨年 問' : b.group === 'ouyou' ? '応用 No.' : b.group === 'hatten' ? '発展 ' : b.group === 'rikai' ? '理解度 ' : '自習 No.') + b.no + '　' + b.q;
+    if (b.t === 'mcq') return (b.group === 'kakomon' ? '昨年 問' : b.group === 'ouyou' ? '応用 No.' : b.group === 'hatten' ? '発展 ' : b.group === 'hokyo' ? '補強 ' : b.group === 'rikai' ? '理解度 ' : '自習 No.') + b.no + '　' + b.q;
     if (b.t === 'cloze') return clozePlain(b.s);
     if (b.t === 'tf') return b.s;
     return b.q;
@@ -4574,7 +4578,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         fn ? h('button', { class: 'link', type: 'button', onclick: function () { closePanel(); fn(); } }, 'これを解く') : null);
     }
     var groups = [
-      ['全体マップ', ['map']], ['超重要 想起カード', ['recall']], ['自習問題（五択）', ['jishu']], ['発展問題', ['hatten']],
+      ['全体マップ', ['map']], ['超重要 想起カード', ['recall']], ['自習問題（五択）', ['jishu']], ['発展問題', ['hatten']], ['手薄な所の補強', ['hokyo']],
       ['選択肢を1つずつ ○×', ['jishu_tf']], ['応用問題', ['ouyou']], ['人名・場所・年代', ['koyu']], ['昨年の試験問題', ['kakomon', 'kakomon_tf']],
       ['スライドの赤字・青字（一応）', ['akaao']], ['補足説明（一応）', ['hosoku']], ['記述の練習（一応）', ['kijutsu']],
     ];
@@ -4933,7 +4937,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   // ---------- 起動 ----------
   function loadQuestions() {
     if (window.__QUESTIONS__) return Promise.resolve(window.__QUESTIONS__);
-    return fetch('questions.json').then(function (r) {
+    var bvm = document.querySelector('meta[name="drill-build"]');
+    return fetch('questions.json' + (bvm ? '?v=' + bvm.content : '')).then(function (r) {
       if (!r.ok) throw new Error('questions.json: HTTP ' + r.status);
       return r.json();
     });
