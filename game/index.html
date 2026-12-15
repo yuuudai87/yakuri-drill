@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>まなび城バトル（試作）</title>
 <meta name="claude:search" content="勉強ドリルで解いた問題でコインを集め、コインでガチャを引いて、ユニットを育てる育成ゲームの試作です。ゲームの中では問題は出ません。ガチャからは育成の素材、装備、100種類の着せ替えが出ます。育てたユニットで横一列のバトル（6ワールド・36ステージ）に挑みます。キャラと着せ替えはすべてオリジナルです。">
-<meta name="drill-build" content="20261215-1430">
+<meta name="drill-build" content="20261215-1440">
 <script>/* 新しい版が出ていたら自動で読みなおす（キャッシュ対策） */
 (function(){try{var m=document.querySelector('meta[name="drill-build"]');if(!m||!window.fetch)return;var cur=m.getAttribute('content');
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
@@ -169,7 +169,7 @@ ul{padding-inline-start:1.2em;margin:6px 0}
         <h2>ステージ</h2>
         <p class="muted">横一列で押し合って、敵の城をこわせば勝ち。エネルギーは時間でたまり、1つのステージの中で時間がたつほど速くたまります（60秒で2倍）。「エネルギー強化」でたまる速さと上限が上がります。6つのワールド・全36ステージ。</p>
         <div class="stages" id="stageList"></div>
-        <details class="zukan"><summary>敵と味方の図鑑</summary><div id="zukan"></div></details>
+        <details class="zukan"><summary>▶ 敵と味方の図鑑（タップで開く）</summary><div id="zukan"></div></details>
       </div>
     </div>
     <div id="bt">
@@ -629,7 +629,7 @@ function renderZukan(){
   UNITS.forEach(u=>{const R=ROLES[u.role],d=document.createElement('div');d.appendChild(zkCv((c,z,k)=>drawChar(c,u.id,'',z/2,z*0.95,k*0.9,0,1,0),BIG[u.role]||1));
     const sp=document.createElement('span');sp.innerHTML='<b>'+esc(u.name)+'</b> <span class="tag">'+ROLEJ[u.role]+'</span><br>コスト '+R.cost+'<br>'+(S.units[u.id]?'仲間':esc(unlockAt(u.unlock))+' クリアで仲間に');d.appendChild(sp);$('zkU').appendChild(d)});
   Object.keys(ENEMY).forEach(t=>{const E=ENEMY[t],d=document.createElement('div');d.appendChild(zkCv((c,z,k)=>drawEnemy(c,t,z/2,z*0.95,k*0.85,0,0),E.big||(E.boss?1.8:1)));
-    const sp=document.createElement('span');sp.innerHTML='<b>'+esc(E.name)+'</b>'+(E.boss?' <span class="tag">ボス</span>':'')+'<br>'+esc(E.tag||'ふつう');d.appendChild(sp);$('zkE').appendChild(d)});
+    const sp=document.createElement('span');sp.innerHTML='<b>'+esc(E.name)+'</b>'+(E.boss?' <span class="tag">ボス</span>':'')+(E.boss?'':'<br>'+esc(E.tag||'ふつう'));d.appendChild(sp);$('zkE').appendChild(d)});
 }
 const W=1000,PB=50,EB=950;
 let B=null,raf=0;
