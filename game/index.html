@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>まなび城バトル（試作）</title>
 <meta name="claude:search" content="勉強ドリルで解いた問題でコインを集め、コインでガチャを引いて、ユニットを育てる育成ゲームの試作です。ゲームの中では問題は出ません。ガチャからは育成の素材、装備、100種類の着せ替えが出ます。育てたユニットで横一列のバトル（6ワールド・36ステージ）に挑みます。キャラと着せ替えはすべてオリジナルです。">
-<meta name="drill-build" content="20261215-1540">
+<meta name="drill-build" content="20261215-1610">
 <script>/* 新しい版が出ていたら自動で読みなおす（キャッシュ対策） */
 (function(){try{var m=document.querySelector('meta[name="drill-build"]');if(!m||!window.fetch)return;var cur=m.getAttribute('content');
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
@@ -140,7 +140,7 @@ ul{padding-inline-start:1.2em;margin:6px 0}
   <section id="v-gacha" hidden>
     <div class="card">
       <h2>ガチャ</h2>
-      <p class="muted">コインだけで引けます（お金はかかりません）。育成品 60%・装備 30%・見た目 10%。10回引くと装備か見た目のR以上が1つ以上、30回ごとにSR以上が1つ確定。</p>
+      <p class="muted">コインだけで引けます（お金はかかりません）。育成品 55%・装備 25%・キャラ 10%・見た目 10%。キャラはすべてガチャで仲間になります（R：ボム子・ドッシリ・テントまる・いやしん、SR：ゴウ・モリグマ、SSR：タイザン）。10回引くとキャラが1体以上、30回ごとにSR以上が1つ確定。同じキャラが出たら育成品に変わります。</p>
       <div class="gbtns">
         <button class="main" id="g1">1回　100コイン</button>
         <button class="blue" id="g10">10回　1000コイン</button>
@@ -196,6 +196,7 @@ ul{padding-inline-start:1.2em;margin:6px 0}
 // ===== データ定義 =====
 const SAVE='kh-ikusei-proto-v1';
 const RAR=['N','R','SR','SSR'];
+const CHAR_R={bomu:1,doshi:1,tento:1,iyashi:1,gou:2,kuma:2,taizan:3};
 const ROLES={
   tank:{hp:320,atk:9,range:24,spd:30,rate:1.2,cost:50,cd:2},
   melee:{hp:150,atk:32,range:26,spd:45,rate:1.0,cost:75,cd:3},
@@ -317,6 +318,7 @@ function fresh(){return{v:1,coins:300,pulls:0,pity:0,mats:{s:3,m:0,l:0,c:0},unit
 let S;
 try{S=JSON.parse(localStorage.getItem(SAVE))||fresh()}catch(e){S=fresh()}
 if(!S||S.v!==1)S=fresh();
+if(!S.v2){S.v2=1;if(S.free10==null)S.free10=1}
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function addDays(n){const d=new Date();d.setHours(12,0,0,0);d.setTime(d.getTime()+n*DAY);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -512,7 +514,7 @@ function unitStats(uid){
   for(const sl of['w','a']){const gid=st.eq[sl];if(gid&&S.gear[gid]){const g=GBY[gid];const b=g.b*(1+0.2*S.gear[gid].ref)*(g.sub?1.2:1);if(sl==='w')wa+=b;else ah+=b}}
   return{hp:Math.round(R.hp*m*(1+ah/100)),atk:Math.round(R.atk*m*(1+wa/100)),heal:R.heal?Math.round(R.heal*m*(1+wa/100)):0,range:R.range,spd:R.spd,rate:R.rate,cost:R.cost,cd:R.cd,aoe:R.aoe||0,role:u.role}
 }
-const need=lv=>40+30*lv;
+const need=lv=>Math.round(50*lv+8*lv*lv);
 
 // ===== 画面 =====
 let tab='study';
@@ -535,17 +537,24 @@ function claim(){
 // --- ガチャ ---
 function pickRarity(w){let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){x-=w[i];if(x<0)return i}return w.length-1}
 function pullOne(force){
-  // force: 0なし, 1=装備か見た目のR以上, 2=SR以上
+  // force: 0なし, 1=装備か見た目のR以上, 2=SR以上, 3=キャラ確定, 4=SR以上のキャラ確定（はじめての10回）
   let kind=Math.random();let res;
-  if(force)kind=0.6+Math.random()*0.4;
-  if(kind<0.6){
+  if(force===1||force===2)kind=0.55+Math.random()*0.45;
+  if(force===3||force===4)kind=0.85;
+  if(kind<0.55){
     const k=['s','m','l','c'][pickRarity([55,30,8,7])];const n={s:3,m:2,l:1,c:1}[k];S.mats[k]+=n;
     res={type:'mat',k,n,r:k==='s'?0:k==='m'?1:2,name:MATS[k].name+' ×'+n};
-  }else if(kind<0.9){
+  }else if(kind<0.8){
     let r=pickRarity([60,30,8,2]);if(force===1)r=Math.max(r,1);if(force===2)r=Math.max(r,2);
     const list=GEAR.filter(g=>g.r===r);const g=list[rnd(list.length)];
     let isNew=false;if(S.gear[g.id]){S.gear[g.id].ref=Math.min(5,S.gear[g.id].ref+1)}else{S.gear[g.id]={ref:0};isNew=true}
     res={type:'gear',g,r,isNew,name:g.name+(isNew?'':' ＋1')};
+  }else if(kind<0.9||force===3){
+    // キャラ：R 70%・SR 25%・SSR 5%。かぶりはR→参考書×3、SR以上→進化の結晶×1
+    let r=pickRarity([0,70,25,5]);if(force===2||force===4)r=Math.max(r,2);
+    const list=Object.keys(CHAR_R).filter(id=>CHAR_R[id]===r);const id=list[rnd(list.length)];const u=UNITS.find(x=>x.id===id);
+    const isNew=!S.units[id];if(isNew)S.units[id]={lv:1,xp:0,evo:0,eq:{},look:''};else if(r>=2)S.mats.c+=1;else S.mats.m+=3;
+    res={type:'char',u,r,isNew,name:u.name+(isNew?'が仲間に！':(r>=2?'（かぶり→進化の結晶×1）':'（かぶり→参考書×3）'))};
   }else{
     let r=pickRarity([0,70,25,5]);if(force===2)r=Math.max(r,2);
     const list=LOOKS.filter(l=>l.r===r);const l=list[rnd(list.length)];
@@ -556,21 +565,23 @@ function pullOne(force){
   return res;
 }
 function gacha(n){
-  const cost=n===10?1000:100;if(S.coins<cost)return;
-  S.coins-=cost;const out=[];
+  const free=n===10&&S.free10>0;const cost=free?0:n===10?1000:100;if(S.coins<cost)return;
+  S.coins-=cost;if(free)S.free10=0;const out=[];
   for(let i=0;i<n;i++){
-    let f=0;if(S.pity>=29)f=2;else if(n===10&&i===9&&!out.some(o=>o.type!=='mat'&&o.r>=1))f=1;
+    let f=0;if(S.pity>=29)f=2;
+    if(n===10&&i===9&&!out.some(o=>o.type==='char'))f=free?4:3;
+    else if(free&&i===9&&!out.some(o=>o.type==='char'&&o.r>=2))f=4;
     out.push(pullOne(f));
   }
   save();renderGacha(out);wallet();
 }
 $('g1').onclick=()=>gacha(1);$('g10').onclick=()=>gacha(10);
 function itemCard(o){
-  const pt=o.type==='look'?'<span data-pt="ken|'+o.l.id+'|56"></span>':'<span data-ic="'+(o.type==='mat'?o.k:o.g.slot)+'|'+o.r+'"></span>';
+  const pt=o.type==='char'?'<span data-pt="'+o.u.id+'||56"></span>':o.type==='look'?'<span data-pt="ken|'+o.l.id+'|56"></span>':'<span data-ic="'+(o.type==='mat'?o.k:o.g.slot)+'|'+o.r+'"></span>';
   return '<div class="item r-'+RAR[o.r]+'">'+(o.isNew?'<span class="new">NEW</span>':'')+pt+'<span class="tag">'+RAR[o.r]+'</span><br>'+esc(o.name)+'</div>';
 }
 function renderGacha(out){
-  $('g1').disabled=S.coins<100;$('g10').disabled=S.coins<1000;
+  $('g1').disabled=S.coins<100;const fr=S.free10>0;$('g10').disabled=!fr&&S.coins<1000;$('g10').textContent=fr?'10回　無料（はじめての10回・SR以上のキャラ確定）':'10回　1000コイン';
   $('gPity').textContent='あと'+(30-S.pity)+'回でSR以上が確定。これまでに'+S.pulls+'回引きました。';
   if(out){$('pulls').innerHTML=out.map(itemCard).join('');fillPortraits($('pulls'))}
   const gs=GEAR.filter(g=>S.gear[g.id]);
@@ -581,13 +592,13 @@ function renderGacha(out){
 
 // --- 育成 ---
 let selU='tate';
-function unlocked(u){return S.clear>=u.unlock}
-function ensureUnits(){UNITS.forEach(u=>{if(unlocked(u)&&!S.units[u.id])S.units[u.id]={lv:1,xp:0,evo:0,eq:{},look:''}})}
+const BASEU=['tate','ken','yumi'];
+function ensureUnits(){BASEU.forEach(id=>{if(!S.units[id])S.units[id]={lv:1,xp:0,evo:0,eq:{},look:''}})}
 function renderTrain(){
   ensureUnits();
   $('unitList').innerHTML=UNITS.map(u=>{const st=S.units[u.id];
     return st?'<button data-u="'+u.id+'" aria-pressed="'+(selU===u.id)+'"><span data-pt="'+u.id+'|'+(st.look||'')+'|64"></span>'+esc(u.name+EVO[st.evo])+'<br>Lv'+st.lv+'</button>'
-      :'<button disabled><span style="display:block;font-size:30px;line-height:64px">？</span>ステージ'+u.unlock+'をクリアで仲間に</button>'}).join('');
+      :'<button disabled><span style="display:block;font-size:30px;line-height:64px">？</span>ガチャで'+RAR[CHAR_R[u.id]]+'</button>'}).join('');
   fillPortraits($('unitList'));
   $('unitList').querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{selU=b.dataset.u;renderTrain()});
   renderDetail();
@@ -618,9 +629,9 @@ function renderDetail(){
 // --- バトル ---
 function renderStages(){
   $('stageList').innerHTML=STAGES.map(st=>{const open=st.s<=S.clear+1;const done=st.s<=S.clear;
-    const unl=UNITS.find(u=>u.unlock===st.s);const rs=1+Math.floor(st.s/6);
+    const rs=1+Math.floor(st.s/6);
     const head=(st.s-1)%6===0?'<h3>ワールド'+(st.w+1)+'　'+st.world+'</h3>':'';
-    return head+'<button data-s="'+st.s+'"'+(open?'':' disabled')+'><canvas class="thumb" data-th="'+st.s+'"></canvas><span><b>'+st.name+' '+st.place+(st.boss?'（ボス：'+ENEMY[st.bossT].name+'）':'')+'</b><br><span class="muted">'+(st.ace?'大物：'+ENEMY[st.ace.t].name+'（'+st.ace.at+'秒ごろ）<br>':'')+'敵：'+st.types.map(t=>ENEMY[t].name+(ENEMY[t].tag?'〈'+ENEMY[t].tag+'〉':'')).join('、')+'<br>'+(done?'クリアずみ・もう一度でしおり×'+rs:'初クリア：しおり×'+(3+Math.ceil(st.s/2))+(Math.floor(st.s/3)?'・参考書×'+Math.floor(st.s/3):'')+(st.boss?'・進化の結晶×'+(st.w+1):'')+(unl?'・'+unl.name+'が仲間に':''))+'</span></span><span class="tag">'+(done?'クリア':open?'挑戦':'まだ')+'</span></button>'}).join('');
+    return head+'<button data-s="'+st.s+'"'+(open?'':' disabled')+'><canvas class="thumb" data-th="'+st.s+'"></canvas><span><b>'+st.name+' '+st.place+(st.boss?'（ボス：'+ENEMY[st.bossT].name+'）':'')+'</b><br><span class="muted">'+(st.ace?'大物：'+ENEMY[st.ace.t].name+'（'+st.ace.at+'秒ごろ）<br>':'')+'敵：'+st.types.map(t=>ENEMY[t].name+(ENEMY[t].tag?'〈'+ENEMY[t].tag+'〉':'')).join('、')+'<br>'+(done?'クリアずみ・もう一度でしおり×'+rs:'初クリア：しおり×'+(3+Math.ceil(st.s/2))+(Math.floor(st.s/3)?'・参考書×'+Math.floor(st.s/3):'')+(st.boss?'・進化の結晶×'+(st.w+1):''))+'</span></span><span class="tag">'+(done?'クリア':open?'挑戦':'まだ')+'</span></button>'}).join('');
   $('stageList').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>startBattle(+b.dataset.s));
   $('stageList').querySelectorAll('canvas[data-th]').forEach(cv=>{const st=STAGES[+cv.dataset.th-1],dpr=Math.min(2,window.devicePixelRatio||1),tw=120,th=52;cv.width=tw*dpr;cv.height=th*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);c.scale(tw/360,th/156);drawBack(c,360,156,st,3);
     const show=st.boss?st.bossT:st.ace?st.ace.t:st.types.reduce((a,t)=>(ENEMY[t].big||1)>(ENEMY[a].big||1)?t:a,st.types[0]);drawEnemy(c,show,280,140,0.9,0,0)});
@@ -632,11 +643,20 @@ function renderZukan(){
   const el=$('zukan');if(!el)return;const unlockAt=n=>STAGES[n-1]?STAGES[n-1].name:'';
   el.innerHTML='<h3>味方</h3><div class="zk" id="zkU"></div><h3>敵</h3><div class="zk" id="zkE"></div>';
   UNITS.forEach(u=>{const R=ROLES[u.role],d=document.createElement('div');d.appendChild(zkCv((c,z,k)=>drawChar(c,u.id,'',z/2,z*0.95,k*0.9,0,1,0),BIG[u.role]||1));
-    const sp=document.createElement('span');sp.innerHTML='<b>'+esc(u.name)+'</b> <span class="tag">'+ROLEJ[u.role]+'</span><br>コスト '+R.cost+'<br>'+(S.units[u.id]?'仲間':esc(unlockAt(u.unlock))+' クリアで仲間に');d.appendChild(sp);$('zkU').appendChild(d)});
+    const sp=document.createElement('span');sp.innerHTML='<b>'+esc(u.name)+'</b> <span class="tag">'+ROLEJ[u.role]+'</span><br>コスト '+R.cost+'<br>'+(S.units[u.id]?'仲間':BASEU.includes(u.id)?'最初から':'ガチャで出る（'+RAR[CHAR_R[u.id]]+'）');d.appendChild(sp);$('zkU').appendChild(d)});
   Object.keys(ENEMY).forEach(t=>{const E=ENEMY[t],d=document.createElement('div');d.appendChild(zkCv((c,z,k)=>drawEnemy(c,t,z/2,z*0.95,k*0.85,0,0),E.big||(E.boss?1.8:1)));
     const sp=document.createElement('span');sp.innerHTML='<b>'+esc(E.name)+'</b>'+(E.boss?' <span class="tag">ボス</span>':'')+(E.boss?'':'<br>'+esc(E.tag||'ふつう'));d.appendChild(sp);$('zkE').appendChild(d)});
 }
 const W=1000,PB=50,EB=950;
+// 城（高さ約125px）より大きく見せるキャラ。hpx＝画面での高さ、bh＝絵の元の高さ
+const HUGE_E={kumo:{hpx:55,bh:27},jokumo:{hpx:100,bh:27},kyojin:{hpx:90,bh:52},oni:{hpx:80,bh:38},ryu:{hpx:95,bh:42},maou:{hpx:100,bh:48}};
+const HUGE_U={giant:{hpx:65,bh:48},titan:{hpx:100,bh:56}};
+// 攻撃の動き：lunge＝前に出て当てる、swing＝振りかぶってたたきつける、bite＝かみつく、shot＝飛び道具、bomb＝投げる
+const AK_U={tank:'lunge',melee:'swing',ranged:'shot',area:'bomb',healer:'lunge',heavy:'swing',wall:'lunge',fast:'lunge',giant:'swing',titan:'swing'};
+const AK_E={nemu:'lunge',sabo:'bite',suma:'shot',kabe:'lunge',oni:'swing',komori:'bite',jelly:'lunge',gamebot:'swing',akaten:'shot',ryu:'swing',maou:'swing',hachi:'bite',inoshi:'lunge',mukade:'bite',kame:'lunge',kumo:'bite',kyojin:'swing',jokumo:'bite'};
+const ANIM=0.35;
+function akOf(a){return a.side>0?AK_U[UNITS.find(u=>u.id===a.id).role]:AK_E[a.t]}
+function isHuge(a){return a.side>0?!!HUGE_U[UNITS.find(u=>u.id===a.id).role]:!!HUGE_E[a.t]}
 let B=null,raf=0;
 const cv=$('cv');
 function sizeCv(){const dpr=Math.min(2,window.devicePixelRatio||1);const w=cv.clientWidth||600;cv.width=w*dpr;cv.height=260*dpr;B&&(B.dpr=dpr)}
@@ -657,6 +677,13 @@ function spawnUnit(i){const r=B.roster[i];if(!B.on||B.paused||r.cd>0||B.en<r.s.c
 // 1つのステージの中で、時間がたつほどチャージが速くなる（60秒で2倍、90秒以降は2.5倍）
 function curRegen(){return B.regen*(1+Math.min(1.5,B.t/60))}
 function powCost(){return B&&B.pw<5?80*(B.pw+1):-1}
+function atkFx(a,tx,aoe){
+  const k=akOf(a),big=isHuge(a);
+  if(k==='shot'||k==='bomb'){B.fx.push({proj:k,x0:a.x+a.side*8,x1:tx,t:0.22,T:0.22,col:a.side>0?'#ffe066':'#ff6b6b',after:{hit:1,x:tx,t:0.3,T:0.3,r:aoe||10,big}})}
+  else B.fx.push({hit:1,x:tx,t:0.3,T:0.3,r:aoe||(big?26:12),big,claw:k==='bite',delay:k==='swing'?0.12:0.05});
+  if(big)B.shake=Math.max(B.shake||0,0.3);
+  if(B.fx.length>90)B.fx.splice(0,B.fx.length-90);
+}
 function spawnEnemy(t){const E=ENEMY[t],m=B.st.mul;B.es.push({side:-1,t,chg:E.charge?1:0,x:EB-10,hp:E.hp*m,hpm:E.hp*m,atk:E.atk*B.st.atkMul,range:E.range,spd:E.spd,rate:E.rate,aoe:E.aoe||0,at:0.5,anim:0,tm:Math.random()})}
 function step(dt){
   if(B.aceMsg>0)B.aceMsg-=dt;
@@ -670,19 +697,19 @@ function step(dt){
     for(const a of mine){
       a.tm+=dt;if(a.anim>0)a.anim-=dt;a.at-=dt;
       const dir=a.side;
-      if(a.heal){const hurt=mine.filter(o=>o!==a&&o.hp<o.hpm&&Math.abs(o.x-a.x)<=110).sort((p,q)=>p.hp/p.hpm-q.hp/q.hpm)[0];if(hurt&&a.at<=0){hurt.hp=Math.min(hurt.hpm,hurt.hp+a.heal);a.at=a.rate;a.anim=0.25;B.fx.push({x:hurt.x,y:-40,t:0.5,txt:'+'+a.heal,col:'#5cff9d'})}}
+      if(a.heal){const hurt=mine.filter(o=>o!==a&&o.hp<o.hpm&&Math.abs(o.x-a.x)<=110).sort((p,q)=>p.hp/p.hpm-q.hp/q.hpm)[0];if(hurt&&a.at<=0){hurt.hp=Math.min(hurt.hpm,hurt.hp+a.heal);a.at=a.rate;a.anim=ANIM;B.fx.push({x:hurt.x,y:-40,t:0.5,txt:'+'+a.heal,col:'#5cff9d'});B.fx.push({heal:1,x:hurt.x,t:0.4,T:0.4})}}
       let tgt=null,best=1e9;
       for(const f of foe){const d=(f.x-a.x)*dir;if(d>=-12&&d<=a.range&&d<best){best=d;tgt=f}}
       const bd=(baseX-a.x)*dir;
-      if(!tgt&&bd<=a.range){if(a.at<=0){B[bk]-=a.atk;a.at=a.rate;a.anim=0.25;B.fx.push({x:baseX,y:-60,t:0.5,txt:Math.round(a.atk),col:'#fff'})}}
-      else if(tgt){if(a.at<=0){const hits=a.aoe?foe.filter(f=>Math.abs(f.x-tgt.x)<=a.aoe):[tgt];const dmg=a.atk*(a.chg?3:1);a.chg=0;hits.forEach(h=>h.hp-=dmg);a.at=a.rate;a.anim=0.25;
-        if(a.range>60)B.fx.push({x:tgt.x,y:-20,t:0.25,boom:a.aoe?a.aoe:8});
+      if(!tgt&&bd<=a.range){if(a.at<=0){B[bk]-=a.atk;a.at=a.rate;a.anim=ANIM;atkFx(a,baseX,0);B.fx.push({x:baseX,y:-60,t:0.5,txt:Math.round(a.atk),col:'#fff'})}}
+      else if(tgt){if(a.at<=0){const hits=a.aoe?foe.filter(f=>Math.abs(f.x-tgt.x)<=a.aoe):[tgt];const dmg=a.atk*(a.chg?3:1);a.chg=0;hits.forEach(h=>h.hp-=dmg);a.at=a.rate;a.anim=ANIM;atkFx(a,tgt.x,a.aoe);
         B.fx.push({x:tgt.x,y:-50,t:0.5,txt:Math.round(dmg),col:dir>0?'#ffe066':'#ff8080'})}}
       else a.x+=a.spd*dir*dt;
     }
   }
   B.us=B.us.filter(u=>u.hp>0);B.es=B.es.filter(e=>e.hp>0);
-  B.fx.forEach(f=>f.t-=dt);B.fx=B.fx.filter(f=>f.t>0);
+  if(B.shake>0)B.shake-=dt;
+  B.fx.forEach(f=>{if(f.delay>0)f.delay-=dt;else f.t-=dt;if(f.t<=0&&f.after){B.fx.push(f.after);f.after=null}});B.fx=B.fx.filter(f=>f.t>0);
   if(B.eb<=0)return end(true);
   if(B.pb<=0)return end(false);
 }
@@ -743,14 +770,35 @@ function draw(){
   const castle=(x,col,hp,hpm,flip)=>{c.save();c.translate(sx(x),gy);c.fillStyle=col;c.fillRect(-26,-90,52,90);c.fillStyle=shade(col,-0.3);for(let i=0;i<4;i++)c.fillRect(-26+i*14,-100,9,10);c.fillStyle='#2a2a2a';rr(c,-9,-30,18,30,8);c.fill();c.fillStyle=flip?'#e2453c':'#ffc83a';c.fillRect(-1,-125,2,25);c.beginPath();c.moveTo(1,-125);c.lineTo(flip?-16:16,-118);c.lineTo(1,-111);c.fill();
     c.fillStyle='rgba(0,0,0,.45)';c.fillRect(-30,-112-24,60,8);c.fillStyle=flip?'#ff7b72':'#6ee7a0';c.fillRect(-30,-136,60*Math.max(0,hp/hpm),8);c.restore()};
   castle(PB-20,'#e9eef8',B.pb,B.pbm,0);castle(EB+20,Wd.castle,B.eb,B.ebm,1);
-  const ents=[...B.es.map(e=>({e,en:1})),...B.us.map(e=>({e,en:0}))].sort((a,b)=>a.e.x-b.e.x);
+  if(B.shake>0){const k=B.shake*10;c.translate((Math.random()-0.5)*k,(Math.random()-0.5)*k*0.6)}
+  const ents=[...B.es.map(e=>({e,en:1})),...B.us.map(e=>({e,en:0}))].map(o=>(o.h=isHuge(o.e),o)).sort((a,b)=>(a.h===b.h?a.e.x-b.e.x:a.h?-1:1));
   for(const{e,en}of ents){
-    if(en)drawEnemy(c,e.t,sx(e.x),gy,sc,e.tm,e.anim>0);else drawChar(c,e.id,e.look,sx(e.x),gy,sc*0.9,e.tm,1,e.anim>0);
+    // 攻撃の動き（0→1）
+    const p=e.anim>0?1-e.anim/ANIM:0,k=e.anim>0?akOf(e):'',f=e.side;let dx=0,rot=0,sqx=1,sqy=1;
+    if(k==='lunge'){dx=Math.sin(p*Math.PI)*12*f}
+    else if(k==='swing'){rot=(p<0.35?-0.35*p/0.35:-0.35+0.8*Math.min(1,(p-0.35)/0.25)-(p>0.6?0.45*(p-0.6)/0.4:0))*f;dx=(p>0.35?Math.sin((p-0.35)/0.65*Math.PI)*8*f:0)}
+    else if(k==='bite'){dx=Math.sin(p*Math.PI)*14*f;sqx=1+0.18*Math.sin(p*Math.PI);sqy=1-0.12*Math.sin(p*Math.PI)}
+    else if(k==='shot'||k==='bomb'){dx=-Math.sin(p*Math.PI)*5*f;rot=-Math.sin(p*Math.PI)*0.12*f}
+    let s1=en?sc:sc*0.9;const H=en?HUGE_E[e.t]:HUGE_U[UNITS.find(u=>u.id===e.id).role];
+    if(H){const b=en?(ENEMY[e.t].big||(ENEMY[e.t].boss?1.8:1)):(BIG[UNITS.find(u=>u.id===e.id).role]||1);s1=H.hpx/(H.bh*b);if(k){dx*=1.6}}
+    c.save();c.translate(sx(e.x)+dx,gy);if(rot)c.rotate(rot);if(sqx!==1)c.scale(sqx,sqy);
+    if(en)drawEnemy(c,e.t,0,0,s1,e.tm,e.anim>0);else drawChar(c,e.id,e.look,0,0,s1,e.tm,1,e.anim>0);
+    c.restore();
     const bw=22*sc;c.fillStyle='rgba(0,0,0,.4)';c.fillRect(sx(e.x)-bw/2,gy+4,bw,3);c.fillStyle=en?'#ff6b6b':'#5cff9d';c.fillRect(sx(e.x)-bw/2,gy+4,bw*Math.max(0,e.hp/e.hpm),3);
   }
   c.textAlign='center';c.font='bold 14px "M PLUS Rounded 1c",sans-serif';
   if(B.aceMsg>0){c.font='bold 18px "M PLUS Rounded 1c",sans-serif';c.fillStyle='#ffe066';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=4;const m='大物「'+ENEMY[B.st.ace.t].name+'」が来た！';c.strokeText(m,w/2,40);c.fillText(m,w/2,40);c.font='bold 14px "M PLUS Rounded 1c",sans-serif'}
-  for(const f of B.fx){if(f.boom){c.fillStyle='rgba(255,180,60,'+(f.t*2)+')';c.beginPath();c.arc(sx(f.x),gy-14,f.boom*w/W*(1.2-f.t*2),0,7);c.fill()}else{c.fillStyle=f.col;c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=3;const yy=gy+f.y-(0.5-f.t)*40;c.strokeText(f.txt,sx(f.x),yy);c.fillText(f.txt,sx(f.x),yy)}}
+  for(const f of B.fx){if(f.delay>0)continue;
+    if(f.proj){const q=1-f.t/f.T,x=sx(f.x0+(f.x1-f.x0)*q),y=gy-26-(f.proj==='bomb'?Math.sin(q*Math.PI)*50:0);
+      if(f.proj==='shot'){const d=f.x1>f.x0?1:-1;c.strokeStyle=f.col;c.lineWidth=3;c.beginPath();c.moveTo(x-12*d,y);c.lineTo(x,y);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(x,y,3,0,7);c.fill()}
+      else{c.fillStyle='#333';c.beginPath();c.arc(x,y,6,0,7);c.fill();c.fillStyle='#ffb020';c.beginPath();c.arc(x+3,y-5,2.5,0,7);c.fill()}continue}
+    if(f.hit){const q=1-f.t/f.T,x=sx(f.x),y=gy-(f.big?40:22),R=(f.big?1.6:1)*(8+q*Math.max(14,f.r*w/W));
+      c.strokeStyle='rgba(255,'+(f.big?150:240)+',90,'+(1-q)+')';c.lineWidth=(f.big?5:3)*(1-q)+1;c.beginPath();
+      if(f.claw){for(let i=-1;i<=1;i++){c.moveTo(x-R*0.6,y+i*7-R*0.4);c.lineTo(x+R*0.6,y+i*7+R*0.4)}}
+      else for(let i=0;i<6;i++){const a=i*Math.PI/3+0.3;c.moveTo(x+Math.cos(a)*R*0.45,y+Math.sin(a)*R*0.45);c.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}
+      c.stroke();if(f.big){c.fillStyle='rgba(255,220,120,'+(0.5*(1-q))+')';c.beginPath();c.arc(x,y,R*0.5,0,7);c.fill()}continue}
+    if(f.heal){const q=1-f.t/f.T,x=sx(f.x);c.fillStyle='rgba(92,255,157,'+(1-q)+')';for(let i=0;i<3;i++){c.beginPath();c.arc(x+(i-1)*8,gy-20-q*24-i*4,3,0,7);c.fill()}continue}
+    if(f.boom){c.fillStyle='rgba(255,180,60,'+(f.t*2)+')';c.beginPath();c.arc(sx(f.x),gy-14,f.boom*w/W*(1.2-f.t*2),0,7);c.fill()}else{c.fillStyle=f.col;c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=3;const yy=gy+f.y-(0.5-f.t)*40;c.strokeText(f.txt,sx(f.x),yy);c.fillText(f.txt,sx(f.x),yy)}}
 }
 function hud(){
   $('eFill').style.width=(B.en/B.emax*100)+'%';$('eTxt').textContent=Math.floor(B.en)+' / '+B.emax+'　+'+Math.round(curRegen())+'/秒'+(B.t>=5?'↑':'');
@@ -769,8 +817,8 @@ function end(win){
   if(win){
     if(st.s>S.clear){
       const s=3+Math.ceil(st.s/2),m=Math.floor(st.s/3),c=st.boss?st.w+1:0;S.mats.s+=s;S.mats.m+=m;S.mats.c+=c;S.clear=st.s;
-      const unl=UNITS.find(u=>u.unlock===st.s);ensureUnits();
-      msg='初クリア！ しおり×'+s+(m?'・参考書×'+m:'')+(c?'・進化の結晶×'+c:'')+(unl?'<br><b>'+esc(unl.name)+'が仲間になった！</b>':'');
+      ensureUnits();
+      msg='初クリア！ しおり×'+s+(m?'・参考書×'+m:'')+(c?'・進化の結晶×'+c:'')+'';
     }else{const r=1+Math.floor(st.s/6);S.mats.s+=r;msg='しおり×'+r}
   }else msg='城をこわされました。「育成」でレベルを上げたり、装備をつけたり、早めに「エネルギー強化」をしたりしてみよう。';
   save();
