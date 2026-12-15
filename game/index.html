@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>まなび城バトル（試作）</title>
 <meta name="claude:search" content="勉強ドリルで解いた問題でコインを集め、コインでガチャを引いて、ユニットを育てる育成ゲームの試作です。ゲームの中では問題は出ません。ガチャからは育成の素材、装備、100種類の着せ替えが出ます。育てたユニットで横一列のバトル（6ワールド・36ステージ）に挑みます。キャラと着せ替えはすべてオリジナルです。">
-<meta name="drill-build" content="20261215-1630">
+<meta name="drill-build" content="20261215-1650">
 <script>/* 新しい版が出ていたら自動で読みなおす（キャッシュ対策） */
 (function(){try{var m=document.querySelector('meta[name="drill-build"]');if(!m||!window.fetch)return;var cur=m.getAttribute('content');
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
@@ -307,8 +307,11 @@ for(let s=1;s<=36;s++){
   const k=Math.min(n,3+Math.floor(i/2));const types=[];for(let j=0;j<k;j++){const t=P[(i+j)%n];if(!types.includes(t))types.push(t)}
   if(i>=3&&!types.includes(P[n-1]))types.push(P[n-1]);
   const sp=types.map((t,q)=>({t,every:Math.max(2.5,0.8*EVERY[t]*(1-0.03*i)*(1-0.03*w)),first:2+q*5+(ENEMY[t].big>=1.7?10:0)}));
+  // 前のワールドのボスが、あとのステージで何体も出てくる（元ボス：体力25%・攻撃50%）
+  const exb=[];for(let v=0;v<w;v++){const b=WORLDS[v].boss;if(!exb.includes(b)&&b!==Wd.boss)exb.push(b)}
+  exb.forEach((t,q)=>sp.push({t,exb:1,every:Math.max(24,55-1.0*(s-7))*(1+0.3*q),first:30+q*12}));
   const boss=i===5,[nm,far,near]=Wd.st[i];const ace=boss?null:{t:ACE[w][i],at:ACE_AT[i]};
-  STAGES.push({s,w,i,name:(w+1)+'-'+(i+1),place:nm,far,near,world:Wd.name,types,sp,ace,boss,bossT:Wd.boss,mul:1+0.3*(s-1)+0.02*(s-1)**2+0.9*EARLY(s),atkMul:1+0.12*(s-1)+0.002*(s-1)**2+0.45*EARLY(s),baseHp:1000+300*(s-1),
+  STAGES.push({s,w,i,exb,name:(w+1)+'-'+(i+1),place:nm,far,near,world:Wd.name,types,sp,ace,boss,bossT:Wd.boss,mul:1+0.3*(s-1)+0.015*(s-1)**2+0.9*EARLY(s),atkMul:1+0.12*(s-1)+0.002*(s-1)**2+0.45*EARLY(s),baseHp:1000+300*(s-1),
     emax:500,regen:15});
 }
 const DAY=86400000;
@@ -640,7 +643,7 @@ function renderStages(){
   $('stageList').innerHTML=STAGES.map(st=>{const open=st.s<=S.clear+1;const done=st.s<=S.clear;
     const rs=1+Math.floor(st.s/6);
     const head=(st.s-1)%6===0?'<h3>ワールド'+(st.w+1)+'　'+st.world+'</h3>':'';
-    return head+'<button data-s="'+st.s+'"'+(open?'':' disabled')+'><canvas class="thumb" data-th="'+st.s+'"></canvas><span><b>'+st.name+' '+st.place+(st.boss?'（ボス：'+ENEMY[st.bossT].name+'）':'')+'</b><br><span class="muted">'+(st.ace?'大物：'+ENEMY[st.ace.t].name+'（'+st.ace.at+'秒ごろ）<br>':'')+'敵：'+st.types.map(t=>ENEMY[t].name+(ENEMY[t].tag?'〈'+ENEMY[t].tag+'〉':'')).join('、')+'<br>'+(done?'クリアずみ・もう一度でしおり×'+rs:'初クリア：しおり×'+(3+Math.ceil(st.s/2))+(Math.floor(st.s/3)?'・参考書×'+Math.floor(st.s/3):'')+(st.boss?'・進化の結晶×'+(st.w+1):''))+'</span></span><span class="tag">'+(done?'クリア':open?'挑戦':'まだ')+'</span></button>'}).join('');
+    return head+'<button data-s="'+st.s+'"'+(open?'':' disabled')+'><canvas class="thumb" data-th="'+st.s+'"></canvas><span><b>'+st.name+' '+st.place+(st.boss?'（ボス：'+ENEMY[st.bossT].name+'）':'')+'</b><br><span class="muted">'+(st.ace?'大物：'+ENEMY[st.ace.t].name+'（'+st.ace.at+'秒ごろ）<br>':'')+(st.exb.length?'元ボス：'+st.exb.map(t=>ENEMY[t].name).join('、')+'（30秒ごろから何体も）<br>':'')+'敵：'+st.types.map(t=>ENEMY[t].name+(ENEMY[t].tag?'〈'+ENEMY[t].tag+'〉':'')).join('、')+'<br>'+(done?'クリアずみ・もう一度でしおり×'+rs:'初クリア：しおり×'+(3+Math.ceil(st.s/2))+(Math.floor(st.s/3)?'・参考書×'+Math.floor(st.s/3):'')+(st.boss?'・進化の結晶×'+(st.w+1):''))+'</span></span><span class="tag">'+(done?'クリア':open?'挑戦':'まだ')+'</span></button>'}).join('');
   $('stageList').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>startBattle(+b.dataset.s));
   $('stageList').querySelectorAll('canvas[data-th]').forEach(cv=>{const st=STAGES[+cv.dataset.th-1],dpr=Math.min(2,window.devicePixelRatio||1),tw=120,th=52;cv.width=tw*dpr;cv.height=th*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);c.scale(tw/360,th/156);drawBack(c,360,156,st,3);
     const show=st.boss?st.bossT:st.ace?st.ace.t:st.types.reduce((a,t)=>(ENEMY[t].big||1)>(ENEMY[a].big||1)?t:a,st.types[0]);drawEnemy(c,show,280,140,0.9,0,0)});
@@ -693,12 +696,12 @@ function atkFx(a,tx,aoe){
   if(big)B.shake=Math.max(B.shake||0,0.3);
   if(B.fx.length>90)B.fx.splice(0,B.fx.length-90);
 }
-function spawnEnemy(t){const E=ENEMY[t],m=B.st.mul;B.es.push({side:-1,t,chg:E.charge?1:0,x:EB-10,hp:E.hp*m,hpm:E.hp*m,atk:E.atk*B.st.atkMul,range:E.range,spd:E.spd,rate:E.rate,aoe:E.aoe||0,at:0.5,anim:0,tm:Math.random()});const ne=B.es[B.es.length-1];if(t==='dot'&&Math.random()<0.2){ne.tank=1;ne.hp*=6;ne.hpm*=6;ne.spd=12;ne.atk*=0.8}}
+function spawnEnemy(t,exb){const E=ENEMY[t],m=B.st.mul;B.es.push({side:-1,t,chg:E.charge?1:0,x:EB-10,hp:E.hp*m,hpm:E.hp*m,atk:E.atk*B.st.atkMul,range:E.range,spd:E.spd,rate:E.rate,aoe:E.aoe||0,at:0.5,anim:0,tm:Math.random()});const ne=B.es[B.es.length-1];if(exb){ne.exb=1;ne.hp*=0.25;ne.hpm*=0.25;ne.atk*=0.5}if(t==='dot'&&Math.random()<0.2){ne.tank=1;ne.hp*=6;ne.hpm*=6;ne.spd=12;ne.atk*=0.8}}
 function step(dt){
   if(B.aceMsg>0)B.aceMsg-=dt;
   B.t+=dt;B.en=Math.min(B.emax,B.en+curRegen()*dt);
   B.roster.forEach(r=>{if(r.cd>0)r.cd-=dt});
-  B.st.sp.forEach((p,i)=>{B.spawnT[i]-=dt;if(B.spawnT[i]<=0){spawnEnemy(p.t);B.spawnT[i]=p.every*(B.eb<B.ebm*0.5?0.7:1)/(1+Math.min(1,B.t/120))}});
+  B.st.sp.forEach((p,i)=>{B.spawnT[i]-=dt;if(B.spawnT[i]<=0){spawnEnemy(p.t,p.exb);B.spawnT[i]=p.every*(B.eb<B.ebm*0.5?0.7:1)/(1+Math.min(1,B.t/120))}});
   if(B.st.ace&&!B.aceOut&&B.t>=B.st.ace.at){spawnEnemy(B.st.ace.t);B.aceOut=1;B.aceMsg=3}
   if(B.boss===0&&B.t>20){spawnEnemy(B.st.bossT);B.boss=1}
   const sides=[[B.us,B.es,EB,'eb'],[B.es,B.us,PB,'pb']];
