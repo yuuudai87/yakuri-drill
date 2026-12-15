@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>公衆衛生100点ドリル</title>
-<meta name="drill-build" content="20261215-2100">
+<meta name="drill-build" content="20261215-2200">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -1389,6 +1389,31 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
 .sv-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .sv-acts button { border: 1.5px solid var(--ink); background: var(--sheet); color: var(--ink); border-radius: 12px; min-height: 44px; padding: 4px 14px; font-weight: 700; font-size: 15px; }
 .sv-acts .sv-del { border-color: var(--rule); color: var(--ink-2); }
+
+/* ホームの並び（タブ）と記録 */
+.kiroku { border: 1.5px solid var(--rule); border-radius: 18px; background: var(--sheet); padding: 12px 14px; display: grid; gap: 8px; }
+.kr-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: center; }
+.kr-n { display: grid; gap: 0; }
+.kr-l { font-size: 13px; color: var(--ink-2); font-weight: 700; }
+.kr-v { font-size: 14px; color: var(--ink-2); }
+.kr-v b { font-family: var(--font-display); font-size: 26px; color: var(--ink); margin-right: 2px; }
+.kr-n.m .kr-v b { color: var(--red); }
+.kiroku .sbar { height: 12px; }
+.kr-note { margin: 0; font-size: 13px; color: var(--ink-2); }
+.kiroku .link { justify-self: start; }
+.home-tabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 5px; background: var(--paper); border: 1.5px solid var(--rule); border-radius: 16px; box-shadow: var(--shadow); }
+.htab { font: inherit; font-size: 16px; font-weight: 800; min-height: 46px; border: 0; border-radius: 12px; background: transparent; color: var(--ink-2); }
+.htab[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.etc-fold > summary { cursor: pointer; font-weight: 800; font-size: 15px; color: var(--ink-2); padding: 12px 14px; border: 1.5px dashed var(--rule); border-radius: 14px; }
+.etc-fold[open] > summary { margin-bottom: 8px; }
+.b-fix { --bc: var(--red); --bs: var(--red-soft); }
+.b-lec .lecs { grid-template-columns: 1fr; }
+@media (min-width: 640px) { .b-lec .lecs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.b-lec .lec { text-align: left; display: grid; gap: 3px; padding: 10px 12px; }
+.b-lec .lec b { display: inline; margin-right: 6px; }
+.lec-pr { display: grid; gap: 3px; margin-top: 3px; }
+.lec-pr .sbar { height: 7px; }
+.lec-pn { font-size: 13px; color: var(--ink-2); font-weight: 600; }
 </style>
 <main id="app" class="app">
   <p class="boot">読みこみ中…</p>
@@ -2254,11 +2279,118 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     return min ? '次の復習は' + md(min) + '（' + n + '問）。' : '';
   }
 
+
+  // ---------- ホームの並び（タブ）と記録 ----------
+  // 解く／見直す／テスト／回ごと の4つのタブにまとめる。記録は端末内の state.items だけで数える（AIなし）。
+  var HOME_TABS = [{ k: 'solve', name: '解く' }, { k: 'review', name: '見直す' }, { k: 'test', name: 'テスト' }, { k: 'lec', name: '回ごと' }];
+  var HT_KEY = 'drill-home-tab:' + (location.pathname || '');
+  function homeTab() {
+    if (ui.homeTab === undefined) { try { ui.homeTab = localStorage.getItem(HT_KEY) || ''; } catch (e) { ui.homeTab = ''; } }
+    return HOME_TABS.some(function (x) { return x.k === ui.homeTab; }) ? ui.homeTab : 'solve';
+  }
+  function setHomeTab(k) {
+    ui.homeTab = k;
+    try { localStorage.setItem(HT_KEY, k); } catch (e) { /* 保存できなくても動く */ }
+    render();
+    var tb = document.getElementById('home-tabs');
+    if (tb && tb.scrollIntoView) { var y = tb.getBoundingClientRect().top; if (y < 0 || y > (window.innerHeight || 600) * 0.6) tb.scrollIntoView(); }
+  }
+  // 覚えた気チェックに出ている問題（公衆衛生だけ）。ここに入る問題は「覚えた」に数えない
+  function homeFake() {
+    var fk = {};
+    if (typeof oboFlagged === 'function') { try { oboFlagged().forEach(function (f) { if (f && f.it) fk[f.it.id] = 1; }); } catch (e) { /* 無視 */ } }
+    return fk;
+  }
+  function homeCounts(filter, fk) {
+    var o = { total: 0, seen: 0, mastered: 0, fake: 0, due: 0 }, t = today();
+    ITEMS.forEach(function (it) {
+      if (filter && !filter(it)) return;
+      o.total++;
+      var r = state.items[it.id];
+      if (!r) return;
+      o.seen++;
+      if (S.isMastered(r)) { if (fk && fk[it.id]) o.fake++; else o.mastered++; }
+      if (S.isDue(r, t)) o.due++;
+    });
+    return o;
+  }
+  function kirokuBox(fk) {
+    var x = homeCounts(null, fk), lrn = x.seen - x.mastered;
+    function num(label, v, unit, cls) {
+      return h('div', { class: 'kr-n' + (cls ? ' ' + cls : '') }, h('span', { class: 'kr-l' }, label), h('span', { class: 'kr-v' }, h('b', null, String(v)), unit));
+    }
+    return h('section', { class: 'kiroku', 'aria-label': 'きろく' },
+      h('div', { class: 'kr-nums' },
+        num('解いた', x.seen, '／' + x.total + '問'),
+        num('覚えた', x.mastered, '問', 'm'),
+        num('まだ', x.total - x.seen, '問')),
+      sbar(x, 'ぜんぶの問題：'),
+      h('p', { class: 'kr-note' }, '覚えた＝別の日に3回続けて正解した問題' +
+        (x.fake ? '（覚えた気チェックに出ている' + x.fake + '問はのぞく）' : '') + '。学習中 ' + lrn + '問。'),
+      h('button', { class: 'link', type: 'button', onclick: function () { setHomeTab('lec'); } }, '回ごとの進み具合を見る'));
+  }
+  function lecProg(n, fk) {
+    var x = homeCounts(function (it) { return it.lec === n; }, fk);
+    if (!x.total) return null;
+    return h('span', { class: 'lec-pr' }, sbar(x, ''),
+      h('span', { class: 'lec-pn' }, '解いた ' + x.seen + '/' + x.total + '・覚えた ' + x.mastered + (x.due ? '・復習 ' + x.due : '')));
+  }
+  var REVIEW_FIRST = ['苦手だけ', '間違いノート', '保存した問題'];
+  function arrangeHome(out) {
+    var tab = homeTab(), keep = [], secs = {};
+    out.forEach(function (el) {
+      var m = el && el.className && /(^|\s)blk(\s|$)/.test(el.className) && /(?:^|\s)b-(hot|fresh|base|map|tool|test|etc|lec)(?:\s|$)/.exec(el.className);
+      if (m) secs[m[1]] = el; else if (el) keep.push(el);
+    });
+    function cardsOf(sec) { return sec ? Array.prototype.slice.call(sec.querySelectorAll('.blk-grid > *')) : []; }
+    function title(c) { var t = c.querySelector('.gc-t'); return t ? t.textContent : ''; }
+    function mk(cls, head, note, cards) {
+      cards = cards.filter(Boolean);
+      return cards.length ? h('section', { class: 'blk ' + cls },
+        h('div', { class: 'blk-head' }, h('h2', null, head), h('p', null, note)),
+        h('div', { class: 'blk-grid' }, cards)) : null;
+    }
+    var fix = [], read = [], tests = [];
+    cardsOf(secs.test).forEach(function (c) { (REVIEW_FIRST.indexOf(title(c)) >= 0 ? fix : tests).push(c); });
+    cardsOf(secs.tool).forEach(function (c) { (REVIEW_FIRST.indexOf(title(c)) >= 0 ? fix : read).push(c); });
+    var mapTools = cardsOf(secs.map).filter(function (c) { return /(^|\s)tool(\s|$)/.test(c.className); });
+    read = mapTools.concat(read);
+    fix.sort(function (a, b) { return REVIEW_FIRST.indexOf(title(a)) - REVIEW_FIRST.indexOf(title(b)); });
+    var pane = [];
+    if (tab === 'solve') {
+      var mapSec = null;
+      if (secs.map) {
+        mapTools.forEach(function (c) { if (c.parentNode) c.parentNode.removeChild(c); });
+        if (cardsOf(secs.map).length) mapSec = secs.map;
+      }
+      var etc = null;
+      if (secs.etc && cardsOf(secs.etc).length) {
+        etc = h('details', { class: 'etc-fold' }, h('summary', null, '一応（念のため）の問題をひらく'), secs.etc);
+        if (ui.etcOpen) etc.open = true;
+        etc.addEventListener('toggle', function () { ui.etcOpen = etc.open; });
+      }
+      pane = [secs.hot, secs.fresh, secs.base, mapSec, etc];
+    } else if (tab === 'review') {
+      pane = [mk('b-fix', 'まちがい・保存', 'まちがえた問題と保存した問題をもう一度', fix),
+        mk('b-tool', '読んで覚える・調べる', 'まとめ・暗記シート・用語・質問', read)];
+    } else if (tab === 'test') {
+      pane = [mk('b-test', '本番練習', '仕上げに。本番と同じ形で力だめし', tests)];
+    } else {
+      if (secs.lec) { var p = secs.lec.querySelector('.blk-head p'); if (p) p.textContent = '押すとその回の問題を全部まとめて出します。棒は 覚えた（濃い）・学習中（うすい）'; }
+      pane = [secs.lec];
+    }
+    var bar = h('nav', { class: 'home-tabs', id: 'home-tabs', 'aria-label': '問題のえらび方' }, HOME_TABS.map(function (x) {
+      return h('button', { type: 'button', class: 'htab', 'aria-pressed': x.k === tab ? 'true' : 'false', onclick: function () { setHomeTab(x.k); } }, x.name);
+    }));
+    return keep.concat([bar], pane.filter(Boolean));
+  }
+
   function viewHome() {
     var t = today();
     var st = S.stats(ITEMS, state, t);
     var dl = dleft();
     var out = [];
+    var fk = homeFake();
 
     out.push(h('header', { class: 'top' },
       h('h1', { class: 'brand' }, '公衆衛生 ', h('b', null, '100点'), 'ドリル'),
@@ -2287,6 +2419,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       h('div', { class: 'hero-btns' },
         h('button', { class: 'mini', type: 'button', onclick: function () { openPanel('steps'); } }, 'はじめての人へ'),
         h('button', { class: 'mini', type: 'button', onclick: function () { openPanel('progress'); } }, '進み具合'))));
+    out.push(kirokuBox(fk));
 
     var rb = recBox('home');
     if (rb) out.push(rb);
@@ -2410,7 +2543,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         var cnt = ITEMS.filter(function (it) { return it.lec === n; }).length;
         lecs.appendChild(h('button', { class: 'lec', type: 'button', disabled: !cnt,
           onclick: function () { startSession({ mode: 'lec', lec: n }, '第' + n + '回 ' + LEC[n]); } },
-          h('b', null, '第' + n + '回'), LEC[n]));
+          h('b', null, '第' + n + '回'), LEC[n], lecProg(n, fk)));
       })(n);
     }
     out.push(h('section', { class: 'blk b-lec' },
@@ -2418,9 +2551,11 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
 
 
 
+    out = arrangeHome(out);
     out.push(h('footer', { class: 'foot' },
       h('button', { class: 'link', type: 'button', onclick: function () { openPanel('science'); } }, 'なぜこのやり方で覚えられる？'),
       h('button', { class: 'link', type: 'button', onclick: function () { openPanel('settings'); } }, '設定'),
+      window.DrillSfx && window.DrillSfx.isOn ? h('button', { class: 'link', type: 'button', onclick: function () { window.DrillSfx.setOn(!window.DrillSfx.isOn()); render(); } }, '効果音：' + (window.DrillSfx.isOn() ? 'オン' : 'オフ')) : null,
       h('p', { class: 'sync', id: 'sync-line' }, syncText())));
     return out;
   }
