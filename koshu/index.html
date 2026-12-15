@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>公衆衛生100点ドリル</title>
-<meta name="drill-build" content="20261215-1215">
+<meta name="drill-build" content="20261215-1900">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -63,7 +63,9 @@ if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(
   jishu      J01〜J38   自習問題（五択）＝本番の形。模擬テストと「実力」の点数はこれだけで計算
   jishu_tf   J01-1…     自習問題の選択肢を1文ずつ○×
   hatten     D01〜D19   発展問題（本番そっくり五択。自習問題にない、出そうな所）
-  hokyo      T01〜T45   手薄な所の補強（2026/12/15、配布プリント9本とドリルを見くらべ、問題が少なかった所をプリントだけから作った五択＋並べかえ）
+  hokyo      T01〜T44, V01〜V14   手薄な所の補強（2026/12/15、配布プリントの赤文字が根拠の五択。V＝赤文字から足した分）
+  hokyo_kuro T（11問）  念のため（黒文字の補強。赤文字の説明につながる黒文字・表の要点。出なさそうな黒文字12問は hokyo_off.json に退避＝読みこまない）
+  oboeta     S01〜S90   覚えた気チェック（t:'direct'＝選択肢なしで一語〜短い語句を打って答える。k＝正解のキー［グループごとに別解｜区切り］、tg＝関係する語句。red:1＝赤文字）
   recall     R01〜R32   超重要 想起カード（ほぼ確定で出る語句・数字）
   ouyou      O01〜O38   応用問題（自習問題の問いの向きを逆にし、選択肢を作り変えた五択）
   map        M01〜M20   全体マップ（仕分け・並べかえ）
@@ -1369,7 +1371,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['jishu', 'recall', 'map', 'hatten', 'hokyo', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'akaao', 'kijutsu', 'hosoku'];
+  var GROUP_ORDER = ['jishu', 'recall', 'oboeta', 'map', 'hatten', 'hokyo', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'hokyo_kuro', 'akaao', 'kijutsu', 'hosoku'];
   var TIER_ORDER = { daiji: 0, ichiou: 1 };
   var DAY = 86400000;
 
@@ -1660,7 +1662,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     return out;
   }
 
-  var SECONDS = { mcq: 60, tf: 15, cloze: 15, essay: 120, sort: 60, order: 45, recall: 40 };
+  var SECONDS = { mcq: 60, tf: 15, cloze: 15, essay: 120, sort: 60, order: 45, recall: 40, direct: 25 };
   function estimateMinutes(qs) {
     var sum = 0;
     qs.forEach(function (q) { sum += SECONDS[q.t] || 30; });
@@ -1721,13 +1723,15 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     { tier: 'daiji', label: '超重要 想起カード', sub: 'ほぼ確定で出る語句・数字。思い出す→答え', groups: ['recall'], hot: 1 },
     { tier: 'daiji', label: '自習問題（五択）', sub: '本番と同じ形。ここが土台', groups: ['jishu'], hot: 1 },
     { tier: 'daiji', label: '発展問題（本番そっくり）', sub: '自習問題にない出そうな所を五択で', groups: ['hatten'], hot: 1 },
-    { tier: 'daiji', label: '手薄な所の補強', sub: 'プリントにあるのに問題が少なかった所を五択で', groups: ['hokyo'], hot: 1 },
+    { tier: 'daiji', label: '手薄な所の補強（赤文字）', sub: 'プリントの赤文字なのに問題が少なかった所を五択で', groups: ['hokyo'], hot: 1 },
+    { tier: 'daiji', label: '覚えた気チェック（選択肢なし）', sub: '自分で思い出せるかを、一語〜短い語句を打って確かめる', groups: ['oboeta'], hot: 1 },
     { tier: 'daiji', label: '全体マップ', sub: '仕分け・並べかえで全体をつかむ', groups: ['map'] },
     { tier: 'daiji', label: '選択肢を1つずつ ○×', sub: '自習問題の選択肢を1文ずつ確認', groups: ['jishu_tf'] },
     { tier: 'daiji', label: '応用問題', sub: '自習問題の選択肢を作り変えた五択', groups: ['ouyou'] },
     { tier: 'daiji', label: '人名・場所・年代', sub: '人物・地名・年号のカードと仕分け', groups: ['koyu'] },
     { tier: 'daiji', label: '昨年の試験問題', sub: '昨年そのまま出た形', groups: ['kakomon', 'kakomon_tf'] },
     { tier: 'daiji', label: 'やさしい入門問題', sub: '3択で土台づくり。最初の1歩に', groups: ['kiso'] },
+    { tier: 'ichiou', label: '念のため（黒文字の補強）', sub: '赤文字の説明につながる黒文字・表の要点', groups: ['hokyo_kuro'] },
     { tier: 'ichiou', label: 'スライドの赤字・青字', sub: '穴うめ', groups: ['akaao'] },
     { tier: 'ichiou', label: '記述の練習', sub: '模範解答とキーワードで自己採点', groups: ['kijutsu'] },
     { tier: 'ichiou', label: '補足説明', sub: '穴うめ', groups: ['hosoku'] },
@@ -1885,6 +1889,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     }
     else if (it.t === 'essay') { t = [it.q]; if (q.revealed) t.push(it.a); }
     else if (it.t === 'recall') { t = [it.q]; if (q.revealed) t = t.concat([it.a, it.e]); }
+    else if (it.t === 'direct') { t = [it.q]; if (q.answered) t = t.concat([it.a, it.e]); }
     else if (it.t === 'sort' || it.t === 'order') {
       t = [it.q].concat(it.items.map(function (x) { return x.s; }), it.bins || []);
       if (q.answered) t.push(it.point);
@@ -2170,6 +2175,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     else if (ui.view === 'memo') v = viewMemo();
     else if (ui.view === 'advice') v = viewAdvice();
     else if (ui.view === 'rikai') v = viewRikai();
+    else if (ui.view === 'oboeta') v = viewOboeta();
     else v = viewHome();
     root.replaceChildren.apply(root, [].concat(v).filter(Boolean));
     applyZoom(root);
@@ -2299,7 +2305,11 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       gcard('自習問題（五択）', ['jishu'], '38問・本番の形'),
       gcard('超重要 想起カード', ['recall'], '思い出す→自信度→答え'),
       gcard('発展問題（本番そっくり）', ['hatten'], '自習問題にない出そうな所'),
-      gcard('手薄な所の補強', ['hokyo'], 'NEW・環境/災害/少子化/医療経済など'),
+      h('button', { class: 'gc advice-card', type: 'button', onclick: function () { ui.view = 'oboeta'; render(); top(); } },
+        h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ITEMS.filter(function (x) { return x.group === 'oboeta'; }).length + '問'), h('span', { class: 'gc-st' }, oboFlagged().length ? '覚えた気 ' + oboFlagged().length : 'NEW')),
+        h('span', { class: 'gc-t' }, '覚えた気チェック（選択肢なし）'),
+        h('span', { class: 'gc-s' }, 'あなたの解答記録から「覚えた気」の問題を見つけて、選択肢なしで直接聞く')),
+      gcard('手薄な所の補強（赤文字）', ['hokyo'], 'NEW・赤文字なのに問題が少なかった所'),
       gcard('昨年の試験問題', ['kakomon', 'kakomon_tf'], '昨年そのまま出た形'),
       h('button', { class: 'gc advice-card', type: 'button', onclick: function () { ui.view = 'advice'; render(); top(); } },
         h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ADVICE.length + 'セット'), h('span', { class: 'gc-st' }, 'えらぶ')),
@@ -2353,6 +2363,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       tcard('苦手だけ', weak ? weak + '問をもう一度' : '間違いなし', function () { startSession({ mode: 'weak' }, '苦手だけ'); }, !weak),
     ]));
     out.push(block('b-etc', '一応', '念のため。大事が終わってから', [
+      gcard('念のため（黒文字の補強）', ['hokyo_kuro'], '赤文字の説明につながる黒文字'),
       gcard('スライドの赤字・青字', ['akaao'], '穴うめ'),
       gcard('補足説明', ['hosoku'], '穴うめ'),
       gcard('記述の練習', ['kijutsu'], '模範解答で自己採点'),
@@ -2408,6 +2419,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   function freshQ() { return { answered: false, correct: false, choice: null, revealed: false, lucky: false, essay: '', kw: {}, picks: {}, seq: [], shuf: null, conf: null, t0: Date.now() }; }
 
   function startSession(opts, label) {
+    if (opts && opts.mode === 'oboeta') { startOboeta(); return; }
     var o = { size: size(), seed: seedNow() };
     for (var k in opts) o[k] = opts[k];
     var ids = S.buildSession(ITEMS, state, today(), o);
@@ -2444,6 +2456,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     else if (it.t === 'sort') fillSort(card, it, q);
     else if (it.t === 'order') fillOrder(card, it, q);
     else if (it.t === 'recall') fillRecall(card, it, q);
+    else if (it.t === 'direct') fillDirect(card, it, q);
     else fillEssay(card, it, q);
     var tw = termsIn(cardTexts(it, q));
     if (tw.length) {
@@ -2466,9 +2479,11 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
 
   function tags(it) {
     var kind;
-    if (it.t === 'recall') kind = '★超重要 想起カード';
+    if (it.t === 'direct') kind = '覚えた気チェック（選択肢なし）' + (it.red ? '・赤文字' : '・黒文字');
+    else if (it.t === 'recall') kind = '★超重要 想起カード';
     else if (it.t === 'mcq' && it.group === 'hatten') kind = '発展（本番そっくり）';
-    else if (it.group === 'hokyo') kind = '手薄な所の補強';
+    else if (it.group === 'hokyo') kind = '手薄な所の補強（赤文字）';
+    else if (it.group === 'hokyo_kuro') kind = '念のため（黒文字）';
     else if (it.group === 'rikai') kind = '理解度チェック・' + it.axis;
     else if (it.t === 'mcq' && it.group === 'kiso') kind = 'やさしい入門問題';
     else if (it.t === 'mcq') kind = it.group === 'kakomon' ? '昨年の試験 問' + it.no : it.group === 'ouyou' ? '応用（自習 No.' + it.no + 'を改変）' : '自習問題 No.' + it.no;
@@ -2770,6 +2785,185 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     advance();
   }
 
+  // ---------- 覚えた気チェック（選択肢なしで直接聞く。AIは使わず、この端末の解答記録だけで判定） ----------
+  // 五択や○×は、選択肢を「見て選ぶ（再認）」ので、自分で「思い出す（再生）」力がなくても正解できる。
+  // これが「覚えた気」（流暢性の錯覚）。記録から次の点数を足して、3点以上を「覚えた気」とする。
+  //   一度正解したのに、あとで間違えた … 1回3点（lp）
+  //   「たまたま正解」・自信なしで正解     … 1回2点（lk）
+  //   前と同じまちがいの選択肢をまた選んだ … 1回2点（rx）
+  //   正解まで時間がかかった（目安の6割以上）… 1回1点（sl）
+  //   いま「覚えた」になっている問題は半分の点にする
+  var OBO_T = { mcq: 1, tf: 1, cloze: 1, sort: 1, order: 1, recall: 1 };
+  var OBO_SEC = { mcq: 60, tf: 15, cloze: 15, sort: 60, order: 45, recall: 40, direct: 25 }; // 目安の秒数（ドリルの所要時間と同じ）
+  function oboTrack(it, before, nr, result, st) {
+    if (result === 'again' && before && before.r === 1) nr.lp = (before.lp || 0) + 1;
+    if (result === 'lucky') nr.lk = ((before && before.lk) || 0) + 1;
+    if (result === 'good') {
+      nr.gd = ((before && before.gd) || 0) + 1;
+      var el = (st.ta || 0) - (st.t0 || 0);
+      if (st.ta && OBO_SEC[it.t] && el > OBO_SEC[it.t] * 600 && el < 600000) nr.sl = ((before && before.sl) || 0) + 1;
+    }
+    if (result === 'again' && before && before.x !== undefined && before.x !== null && (it.t === 'mcq' || it.t === 'tf') && st.choice !== null && before.x === st.choice) nr.rx = ((before && before.rx) || 0) + 1;
+  }
+  function oboInfo(it) {
+    var r = state.items[it.id];
+    if (!r || !r.n || !OBO_T[it.t] || it.group === 'oboeta') return null;
+    var right = r.n - (r.w || 0);
+    if (right <= 0) return null; // 一度も正解していない＝覚えた気ではなく、まだ覚えていない
+    var lp = r.lp !== undefined ? r.lp : (r.r === 0 && (r.w || 0) > 0 ? 1 : 0); // 前の版の記録は「最後が×で、前に○がある」で1回と数える
+    var lk = r.lk || 0, rx = r.rx || 0, sl = r.sl || 0;
+    var sc = lp * 3 + lk * 2 + rx * 2 + sl;
+    if (S.isMastered(r)) sc = Math.floor(sc / 2);
+    if (sc < 3) return null;
+    var why = [];
+    if (lp) why.push('一度正解したのに、あとで間違えた（' + lp + '回）');
+    if (lk) why.push('たまたま・自信なしで正解（' + lk + '回）');
+    if (rx) why.push('同じまちがいの選択肢をまた選んだ（' + rx + '回）');
+    if (sl) why.push('正解まで時間がかかった（' + sl + '回）');
+    return { it: it, sc: sc, why: why };
+  }
+  function oboFlagged() {
+    var out = [];
+    ITEMS.forEach(function (it) { var f = oboInfo(it); if (f) out.push(f); });
+    out.sort(function (a, b) { return b.sc - a.sc; });
+    return out;
+  }
+  function oboText(it) {
+    var t = [it.q, it.s, it.a, it.point, it.e];
+    if (it.o) t = t.concat(it.o);
+    if (it.items) t = t.concat(it.items.map(function (x) { return x.s; }));
+    return t.filter(Boolean).join(' ');
+  }
+  function oboShort(it) {
+    var t = it.t === 'cloze' ? clozePlain(it.s) : (it.q || it.s || '');
+    t = String(t).replace(/\s+/g, ' ');
+    return t.length > 48 ? t.slice(0, 48) + '…' : t;
+  }
+  // 出す順：①覚えた気の問題に関係する直接問題（点の高い順）②前に間違えた直接問題 ③まだ解いていない直接問題（赤文字が先）
+  function oboPlan() {
+    var D = ITEMS.filter(function (x) { return x.t === 'direct'; });
+    var td = today(), q = [], why = {}, seen = {};
+    function add(d, reason) {
+      if (seen[d.id]) return;
+      var r = state.items[d.id];
+      if (r && r.cd === td && r.r === 1) return; // 今日もう正解したものは出さない
+      seen[d.id] = 1; q.push(d.id); if (reason) why[d.id] = reason;
+    }
+    oboFlagged().forEach(function (f) {
+      var txt = oboText(f.it);
+      D.forEach(function (d) {
+        if ((d.tg || []).some(function (w) { return w && txt.indexOf(w) >= 0; })) add(d, '「' + oboShort(f.it) + '」で ' + f.why.join('・'));
+      });
+    });
+    D.forEach(function (d) { var r = state.items[d.id]; if (r && r.r === 0 && S.isDue(r, td)) add(d, '前にこの問題で答えられなかった'); });
+    D.filter(function (d) { return d.red; }).concat(D.filter(function (d) { return !d.red; })).forEach(function (d) {
+      var r = state.items[d.id];
+      if (!r || S.isDue(r, td)) add(d, null);
+    });
+    return { ids: q, why: why };
+  }
+  function startOboeta() {
+    var p = oboPlan(), n = size();
+    var ids = p.ids.slice(0, n);
+    if (!ids.length) { goHome(); return; }
+    ui.session = { label: '覚えた気チェック', opts: { mode: 'oboeta' }, queue: ids, pos: 0, counts: {}, first: {}, newlyMastered: 0, combo: 0, st: freshQ(), why: p.why };
+    ui.result = null;
+    ui.view = 'quiz';
+    render();
+    top();
+  }
+  function viewOboeta() {
+    var out = [h('div', { class: 'qbar' },
+      h('button', { class: 'close', type: 'button', 'aria-label': 'ホームへ戻る', onclick: goHome }, '←'),
+      h('h1', { class: 'note-h1' }, '覚えた気チェック'))];
+    var fl = oboFlagged(), p = oboPlan(), linked = Object.keys(p.why).length;
+    var recs = 0;
+    ITEMS.forEach(function (it) { if (OBO_T[it.t] && it.group !== 'oboeta' && state.items[it.id] && state.items[it.id].n) recs++; });
+    out.push(h('p', { class: 'note' }, '五択や○×は、選択肢を見て「これだ」と選べば正解できます（再認）。でも本番で自分で思い出せる（再生）とは限りません。この差が「覚えた気」です。'));
+    out.push(h('p', { class: 'note' }, 'あなたの解答記録（この端末に残っている分）から、次の点数を足して3点以上の問題を「覚えた気」としています。AIは使わず、このページの中だけで計算しています。'));
+    out.push(h('ul', { class: 'rc-list' },
+      h('li', null, '一度正解したのに、あとで間違えた … 3点'),
+      h('li', null, '「たまたま正解」や自信なしで正解 … 2点'),
+      h('li', null, '前と同じまちがいの選択肢をまた選んだ … 2点'),
+      h('li', null, '正解まで時間がかかった（目安の6割以上） … 1点')));
+    out.push(h('p', { class: 'note' }, '記録がある問題 ' + recs + '問のうち、覚えた気は ' + fl.length + '問。関係する直接問題が ' + linked + '問あります。' +
+      (fl.length ? '' : 'まだ記録が少ないので、プリントの赤文字から作った直接問題を先に出します。')));
+    out.push(h('div', { class: 'actions' }, h('button', { class: 'primary red', type: 'button', onclick: startOboeta },
+      '選択肢なしで解く（' + Math.min(size(), p.ids.length) + '問）')));
+    if (fl.length) {
+      out.push(h('h3', { class: 'sec-title' }, '覚えた気の問題（点の高い順）'));
+      out.push(h('ul', { class: 'misses' }, fl.slice(0, 40).map(function (f) {
+        return h('li', null, h('b', null, f.sc + '点　'), oboShort(f.it), h('br'), h('small', null, f.why.join('・')));
+      })));
+      out.push(h('div', { class: 'actions' }, h('button', { class: 'primary ghost', type: 'button', onclick: function () {
+        startSession({ mode: 'ids', ids: fl.map(function (f) { return f.it.id; }) }, '覚えた気の問題（元の形）');
+      } }, '元の問題も解きなおす')));
+    }
+    out.push(h('div', { class: 'actions' }, h('button', { class: 'primary ghost', type: 'button', onclick: goHome }, 'ホームへ')));
+    return out;
+  }
+  // 答え合わせ（表記ゆれ：全角/半角・大文字/小文字・カタカナ/ひらがな・空白や記号のちがいは同じとみなす）
+  function dnorm(x) {
+    var t = String(x || '');
+    try { t = t.normalize('NFKC'); } catch (e) {}
+    t = t.toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+    return t.replace(/[\s・、。，,（）()「」『』【】〜~ー―‐\-－:：;；!！?？]/g, '');
+  }
+  function directOk(it, ans) {
+    var a = dnorm(ans);
+    if (!a) return false;
+    var raw = String(ans || '');
+    try { raw = raw.normalize('NFKC'); } catch (e) {}
+    var nums = raw.match(/\d+(?:\.\d+)?/g) || [];
+    return (it.k || []).every(function (grp) {
+      return grp.some(function (key) {
+        var k = dnorm(key);
+        if (!k) return false;
+        if (/^\d+(?:\.\d+)?$/.test(k)) return nums.indexOf(k) >= 0;
+        return a.indexOf(k) >= 0;
+      });
+    });
+  }
+  function directCheck(giveUp) {
+    var q = ui.session.st, it = cur();
+    if (q.answered) return;
+    if (!giveUp && !String(q.essay || '').trim()) return;
+    q.ta = Date.now();
+    q.answered = true;
+    q.giveup = !!giveUp;
+    q.correct = !giveUp && directOk(it, q.essay);
+    render();
+  }
+  function fillDirect(card, it, q) {
+    var why = ui.session && ui.session.why && ui.session.why[it.id];
+    if (why) card.appendChild(h('p', { class: 'note' }, 'この問題を出した理由：' + why));
+    card.appendChild(h('p', { class: 'qtext' }, linkify(it.q)));
+    if (!q.answered) {
+      var inp = h('input', { type: 'text', class: 'essay-input direct-in', id: 'direct-input', 'aria-label': '答えを打つ欄', placeholder: '一語〜短い語句で（ひらがなでもOK）', autocomplete: 'off' });
+      inp.value = q.essay || '';
+      inp.addEventListener('input', function () { q.essay = inp.value; });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); directCheck(false); } });
+      card.appendChild(inp);
+      card.appendChild(h('p', { class: 'note' }, '選択肢はありません。自分で思い出して打ちます。思い出せないときは「わからない」。'));
+      return;
+    }
+    card.appendChild(h('p', { class: 'verdict' }, penMark(q.correct),
+      h('span', null, q.correct ? (q.override ? '正解にしました' : '思い出せた！') : q.giveup ? 'ここで覚えよう' : 'おしい！')));
+    var box = h('div', { class: 'rc-ans' });
+    if (!q.giveup) box.appendChild(h('div', { class: 'rc me' }, h('b', null, 'あなたの答え'), q.essay));
+    box.appendChild(h('div', { class: 'rc a' }, h('b', null, '正解'), h('p', { class: 'atext' }, it.a)));
+    var alts = [];
+    (it.k || []).forEach(function (g) { g.forEach(function (x) { if (dnorm(it.a).indexOf(dnorm(x)) < 0 && alts.indexOf(x) < 0) alts.push(x); }); });
+    if (alts.length) box.appendChild(h('p', { class: 'note' }, 'これでも正解：' + alts.join('、')));
+    if (it.e) box.appendChild(h('div', { class: 'rc e' }, h('b', null, '解説'), h('p', null, linkify(it.e))));
+    box.appendChild(h('p', { class: 'ref' }, '根拠：' + it.ref));
+    card.appendChild(box);
+    if (!q.correct && !q.giveup) {
+      card.appendChild(h('button', { class: 'link', type: 'button', onclick: function () { q.correct = true; q.override = true; render(); } },
+        '言い方がちがうだけで合っていた → 正解にする'));
+    }
+  }
+
   function fillEssay(card, it, q) {
     card.appendChild(h('p', { class: 'qtext' }, linkify(it.q)));
     var ta = h('textarea', { class: 'essay-input', id: 'essay-input', 'aria-label': '答えを書く欄', placeholder: 'ここに書いてみる（頭の中で答えるだけでもOK）' });
@@ -2794,6 +2988,11 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   function quizActions(it, q) {
     var s = ui.session;
     var self = it.t === 'cloze' || it.t === 'essay';
+    if (it.t === 'direct' && !q.answered) {
+      return h('div', { class: 'actions two' },
+        h('button', { class: 'primary ghost', type: 'button', onclick: function () { directCheck(true); } }, 'わからない'),
+        h('button', { class: 'primary red', type: 'button', onclick: function () { directCheck(false); } }, '答え合わせ', kbd('Enter')));
+    }
     if (it.t === 'recall') {
       if (!q.revealed) {
         return h('div', { class: 'actions' },
@@ -2860,6 +3059,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var before = state.items[it.id];
     var was = S.isMastered(before);
     state.items[it.id] = S.grade(before, result, today(), dleft(), Date.now());
+    oboTrack(it, before, state.items[it.id], result, s.st);
     if (result === 'again' && (it.t === 'mcq' || it.t === 'tf') && s.st.choice !== null) state.items[it.id].x = s.st.choice;
     if (!was && S.isMastered(state.items[it.id])) s.newlyMastered++;
     if (!(it.id in s.first)) s.first[it.id] = result === 'good';
@@ -2990,7 +3190,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     if (!it) return null;
     var sum, body = [];
     if (it.t === 'mcq') {
-      sum = (it.group === 'kakomon' ? '昨年 問' : it.group === 'ouyou' ? '応用 No.' : it.group === 'hatten' ? '発展 ' : it.group === 'hokyo' ? '補強 ' : it.group === 'rikai' ? '理解度 ' : 'No.') + it.no + '　' + it.q;
+      sum = (it.group === 'kakomon' ? '昨年 問' : it.group === 'ouyou' ? '応用 No.' : it.group === 'hatten' ? '発展 ' : /^hokyo/.test(it.group) ? '補強 ' : it.group === 'rikai' ? '理解度 ' : 'No.') + it.no + '　' + it.q;
       if (mine !== null && mine !== undefined) body.push(h('p', null, 'あなたの答え：' + (mine === -1 ? '未回答' : CIRCLED[mine])));
       body.push(h('p', null, '正解：' + CIRCLED[it.a] + ' ' + it.o[it.a]));
       body.push(h('p', null, exText(it.ex[it.a])));
@@ -3000,6 +3200,10 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       body.push(h('p', null, (it.v ? '○ 正しい。' : '× まちがい。') + exText(it.e)));
     } else if (it.t === 'cloze') {
       sum = clozePlain(it.s);
+    } else if (it.t === 'direct') {
+      sum = it.q;
+      body.push(h('p', null, '正解：' + it.a));
+      if (it.e) body.push(h('p', null, it.e));
     } else if (it.t === 'recall') {
       sum = it.q;
       body.push(h('p', null, '正解：' + it.a));
@@ -3077,7 +3281,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       if (it.point) c.push({ text: it.point, ref: it.ref, kind: 'p', lec: it.lec });
       if (it.t === 'mcq') it.ex.forEach(function (x) { c.push({ text: exText(x), ref: it.ref, kind: 'e', lec: it.lec }); });
       if (it.t === 'cloze') c.push({ text: clozePlain(it.s).replace(/[【】]/g, ''), ref: it.ref, kind: 'c', lec: it.lec });
-      if (it.t === 'recall') c.push({ text: it.q + ' → ' + it.a, ref: it.ref, kind: 'r', lec: it.lec });
+      if (it.t === 'recall' || it.t === 'direct') c.push({ text: it.q + ' → ' + it.a, ref: it.ref, kind: 'r', lec: it.lec });
     });
     corpus.c = c;
     return c;
@@ -3496,7 +3700,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   }
   function noteTitle(g) {
     var b = g.base;
-    if (b.t === 'mcq') return (b.group === 'kakomon' ? '昨年 問' : b.group === 'ouyou' ? '応用 No.' : b.group === 'hatten' ? '発展 ' : b.group === 'hokyo' ? '補強 ' : b.group === 'rikai' ? '理解度 ' : '自習 No.') + b.no + '　' + b.q;
+    if (b.t === 'mcq') return (b.group === 'kakomon' ? '昨年 問' : b.group === 'ouyou' ? '応用 No.' : b.group === 'hatten' ? '発展 ' : /^hokyo/.test(b.group) ? '補強 ' : b.group === 'rikai' ? '理解度 ' : '自習 No.') + b.no + '　' + b.q;
     if (b.t === 'cloze') return clozePlain(b.s);
     if (b.t === 'tf') return b.s;
     return b.q;
@@ -3546,6 +3750,9 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     } else if (b.t === 'essay') {
       line('キーワード', b.kw.join('・'), b.kw.join('・'));
       line('模範解答', b.a, b.a);
+    } else if (b.t === 'direct') {
+      line('答え', h('span', { class: 'why' }, b.a), b.a);
+      if (b.e) line('解説', b.e, b.e);
     } else if (b.t === 'recall') {
       line('正解', h('span', { class: 'why' }, b.a), b.a);
       line('理由', b.e, b.e.replace(/\n/g, ' '));
@@ -4578,7 +4785,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         fn ? h('button', { class: 'link', type: 'button', onclick: function () { closePanel(); fn(); } }, 'これを解く') : null);
     }
     var groups = [
-      ['全体マップ', ['map']], ['超重要 想起カード', ['recall']], ['自習問題（五択）', ['jishu']], ['発展問題', ['hatten']], ['手薄な所の補強', ['hokyo']],
+      ['全体マップ', ['map']], ['超重要 想起カード', ['recall']], ['自習問題（五択）', ['jishu']], ['発展問題', ['hatten']], ['覚えた気チェック', ['oboeta']], ['手薄な所の補強（赤文字）', ['hokyo']], ['念のため（黒文字の補強）', ['hokyo_kuro']],
       ['選択肢を1つずつ ○×', ['jishu_tf']], ['応用問題', ['ouyou']], ['人名・場所・年代', ['koyu']], ['昨年の試験問題', ['kakomon', 'kakomon_tf']],
       ['スライドの赤字・青字（一応）', ['akaao']], ['補足説明（一応）', ['hosoku']], ['記述の練習（一応）', ['kijutsu']],
     ];
