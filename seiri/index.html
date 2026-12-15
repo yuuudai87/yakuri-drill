@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>生理学100点ドリル</title>
-<meta name="drill-build" content="20261215-1510">
+<meta name="drill-build" content="20261215-1620">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -1715,7 +1715,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   document.body.appendChild(panelHost);
 
   var LEC = {
-    16: '消化の概要', 17: '嚥下・胃・膵・胆', 18: '吸収・排便反射', 19: '腎臓 ネフロン・GFR', 20: '再吸収・分泌',
+    16: '消化の概要・唾液', 17: '嚥下・胃・膵・胆', 18: '消化管ホルモン・吸収・排便', 19: '腎臓 ネフロン・GFR', 20: '再吸収・分泌',
     21: '体液量・濃度の調節', 22: 'pH・緩衝作用', 23: '酸塩基異常・内分泌の概要', 24: '下垂体・甲状腺', 25: '副腎・膵臓・性腺',
     26: '末梢神経系・大脳皮質', 27: '基底核・脊髄反射・脳波', 28: '体温の調節', 29: '体性感覚・嗅覚・味覚', 30: '視覚・聴覚・平衡覚',
   };
@@ -4927,7 +4927,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   // ---------- 起動 ----------
   function loadQuestions() {
     if (window.__QUESTIONS__) return Promise.resolve(window.__QUESTIONS__);
-    return fetch('questions.json').then(function (r) {
+    return fetch('questions.json?v=' + encodeURIComponent((document.querySelector('meta[name="drill-build"]') || {}).content || '')).then(function (r) {
       if (!r.ok) throw new Error('questions.json: HTTP ' + r.status);
       return r.json();
     });
@@ -4940,7 +4940,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   }
   function boot(data) {
     state = S.merge(S.emptyState(), loadLocal());
-    var gl = fetch('glossary.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+    var gl = fetch('glossary.json?v=' + encodeURIComponent((document.querySelector('meta[name="drill-build"]') || {}).content || '')).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
     Promise.all([loadQuestions(), gl]).then(function (res) {
       var qs = res[0];
       setupGloss(res[1]);
