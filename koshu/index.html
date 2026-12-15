@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>公衆衛生100点ドリル</title>
-<meta name="drill-build" content="20261215-1935">
+<meta name="drill-build" content="20261215-1945">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -2311,7 +2311,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       h('button', { class: 'gc advice-card', type: 'button', onclick: function () { ui.view = 'oboeta'; render(); top(); } },
         h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ITEMS.filter(function (x) { return x.group === 'oboeta'; }).length + '問'), h('span', { class: 'gc-st' }, oboFlagged().length ? '覚えた気 ' + oboFlagged().length : 'NEW')),
         h('span', { class: 'gc-t' }, '覚えた気チェック（選択肢なし）'),
-        h('span', { class: 'gc-s' }, '解答記録から覚えた気の問題を見つけて、選択肢なしで思い出す（打たなくてOK）')),
+        h('span', { class: 'gc-s' }, '解答記録から覚えた気の問題を見つけて、選択肢なしで思い出す（自分で○×）')),
       gcard('手薄な所の補強（赤文字）', ['hokyo'], 'NEW・赤文字なのに問題が少なかった所'),
       gcard('昨年の試験問題', ['kakomon', 'kakomon_tf'], '昨年そのまま出た形'),
       h('button', { class: 'gc advice-card', type: 'button', onclick: function () { ui.view = 'advice'; render(); top(); } },
@@ -2935,9 +2935,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     q.ta = Date.now();
     q.answered = true;
     q.giveup = !!giveUp;
-    var typed = !giveUp && !!String(q.essay || '').trim();
-    q.self = !giveUp && !typed; // 打たずに「答えを見る」→ 言えた／言えなかったを自分で押す
-    q.correct = typed && directOk(it, q.essay);
+    q.self = !giveUp; // 「答えを見る」→ 正解／不正解を自分で選ぶ（自動の答え合わせはしない）
+    q.correct = false;
     render();
   }
   function fillDirect(card, it, q) {
@@ -2945,22 +2944,11 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     if (why) card.appendChild(h('p', { class: 'note' }, 'この問題を出した理由：' + why));
     card.appendChild(h('p', { class: 'qtext' }, linkify(it.q)));
     if (!q.answered) {
-      var inp = h('input', { type: 'text', class: 'essay-input direct-in', id: 'direct-input', 'aria-label': '答えを打つ欄（打たなくてもよい）', placeholder: '打たなくてもOK（打つと自動で答え合わせ）', autocomplete: 'off', enterkeyhint: 'done' });
-      inp.value = q.essay || '';
-      function keep() { q.essay = inp.value; if (q.warn && inp.value.trim()) { q.warn = false; var w = document.getElementById('direct-warn'); if (w) w.remove(); } }
-      inp.addEventListener('input', keep);
-      inp.addEventListener('change', keep);
-      inp.addEventListener('compositionend', keep);
-      // 入力欄のすぐ下にも「答え合わせ」を置く（キーボードで画面下のボタンが隠れても押せるように）
-      var form = h('form', { class: 'direct-form', action: '#', onsubmit: function (e) { e.preventDefault(); keep(); directCheck(false); } },
-        inp,
-        h('button', { class: 'primary red direct-go', type: 'submit' }, '答えを見る'));
-      card.appendChild(form);
-      card.appendChild(h('p', { class: 'note' }, '選択肢はありません。頭の中で答えを思い出してから「答えを見る」を押し、言えたかどうかを自分で押します。打った場合は自動で答え合わせします。'))
+      card.appendChild(h('p', { class: 'note' }, '選択肢はありません。頭の中で答えを思い出してから「答えを見る」を押し、正解か不正解かを自分で選びます。'));
       return;
     }
     card.appendChild(h('p', { class: 'verdict' }, penMark(q.correct),
-      h('span', null, q.self ? '答えと同じことが言えた？' : q.correct ? (q.override ? '正解にしました' : '思い出せた！') : q.giveup ? 'ここで覚えよう' : 'おしい！')));
+      h('span', null, q.self ? '思い出した答えは合ってた？' : q.correct ? (q.override ? '正解にしました' : '思い出せた！') : q.giveup ? 'ここで覚えよう' : 'おしい！')));
     var box = h('div', { class: 'rc-ans' });
     if (!q.giveup && !q.self) box.appendChild(h('div', { class: 'rc me' }, h('b', null, 'あなたの答え'), q.essay));
     box.appendChild(h('div', { class: 'rc a' }, h('b', null, '正解'), h('p', { class: 'atext' }, it.a)));
@@ -3001,14 +2989,13 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var s = ui.session;
     var self = it.t === 'cloze' || it.t === 'essay';
     if (it.t === 'direct' && !q.answered) {
-      return h('div', { class: 'actions two' },
-        h('button', { class: 'primary ghost', type: 'button', onclick: function () { directCheck(true); } }, 'わからない'),
+      return h('div', { class: 'actions' },
         h('button', { class: 'primary red', type: 'button', onclick: function () { directCheck(false); } }, '答えを見る', kbd('Enter')));
     }
     if (it.t === 'direct' && q.self) {
       return h('div', { class: 'actions two' },
-        h('button', { class: 'primary ghost', type: 'button', onclick: function () { selfGrade(false); } }, '✕ 言えなかった', kbd('X')),
-        h('button', { class: 'primary ok', type: 'button', onclick: function () { selfGrade(true); } }, '○ 言えた', kbd('O')));
+        h('button', { class: 'primary ghost', type: 'button', onclick: function () { selfGrade(false); } }, '✕ 不正解', kbd('X')),
+        h('button', { class: 'primary ok', type: 'button', onclick: function () { selfGrade(true); } }, '○ 正解', kbd('O')));
     }
     if (it.t === 'recall') {
       if (!q.revealed) {
@@ -5150,6 +5137,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       else if (self && q.revealed && (k === 'o' || k === '1')) { e.preventDefault(); selfGrade(true); }
       else if (self && q.revealed && (k === 'x' || k === '2')) { e.preventDefault(); selfGrade(false); }
       else if ((it.t === 'sort' || it.t === 'order') && !q.answered && k === 'enter') { e.preventDefault(); checkMap(); }
+      else if (it.t === 'direct' && !q.answered && (k === 'enter' || k === ' ')) { e.preventDefault(); directCheck(false); }
       else if (it.t === 'direct' && q.answered && q.self && (k === 'o' || k === 'x')) { e.preventDefault(); selfGrade(k === 'o'); }
       else if (!self && q.answered && !q.self && (k === 'enter' || k === ' ')) { e.preventDefault(); next(); }
     } else if (ui.view === 'mock' && ui.mock) {
