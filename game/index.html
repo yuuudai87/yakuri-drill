@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>まなび城バトル（試作）</title>
 <meta name="claude:search" content="勉強ドリルで解いた問題でコインを集め、コインでガチャを引いて、ユニットを育てる育成ゲームの試作です。ゲームの中では問題は出ません。ガチャからは育成の素材、装備、100種類の着せ替えが出ます。育てたユニットで横一列のバトル（6ワールド・36ステージ）に挑みます。キャラと着せ替えはすべてオリジナルです。">
-<meta name="drill-build" content="20261215-1610">
+<meta name="drill-build" content="20261215-1630">
 <script>/* 新しい版が出ていたら自動で読みなおす（キャッシュ対策） */
 (function(){try{var m=document.querySelector('meta[name="drill-build"]');if(!m||!window.fetch)return;var cur=m.getAttribute('content');
 fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
@@ -275,16 +275,17 @@ const ENEMY={
   kame:{name:'ガンコ甲羅',hp:1600,atk:6,range:20,spd:9,rate:2.0,col:'#5e7f4a',big:1.4,tag:'壁'},
   kumo:{name:'よなべ大グモ',hp:1300,atk:30,range:34,spd:15,rate:1.6,col:'#3b2f3f',aoe:40,big:1.7,tag:'大型'},
   kyojin:{name:'ねころび巨人',hp:3200,atk:58,range:44,spd:10,rate:2.6,col:'#8c6b9e',aoe:60,big:2.1,tag:'超大型'},
+  dot:{name:'カクカクン',hp:70,atk:11,range:20,spd:40,rate:1.0,col:'#4fa3d9',tag:'ふだんは雑魚、2割でかたい壁'},
   jokumo:{name:'よなべの女王グモ',hp:3800,atk:66,range:60,spd:13,rate:2.0,col:'#2a1f2e',aoe:80,boss:1,big:2.2}
 };
 ENEMY.kabe.big=1.3;ENEMY.kabe.tag='壁';ENEMY.gamebot.big=1.2;ENEMY.gamebot.tag='大型';ENEMY.sabo.tag='速い';ENEMY.komori.tag='速い';ENEMY.suma.tag='遠くから攻撃';ENEMY.akaten.tag='遠くから攻撃';ENEMY.jelly.tag='かたい';
 // ワールド（背景・敵の顔ぶれ・ボス）
 const WORLDS=[
-  {name:'放課後の校庭',sky:['#8fd0ff','#d8f0ff'],night:'#ff9a62',gr:['#7cc56a','#4f9a45'],deco:'cloud',castle:'#5b4a66',pool:['nemu','sabo','hachi','suma','kabe'],boss:'oni',
+  {name:'放課後の校庭',sky:['#8fd0ff','#d8f0ff'],night:'#ff9a62',gr:['#7cc56a','#4f9a45'],deco:'cloud',castle:'#5b4a66',pool:['nemu','sabo','hachi','suma','kabe','dot'],boss:'oni',
    st:[['校門','trees','fence'],['花だん','trees','flowers'],['体育館うら','city','fence'],['プールサイド','hills','pool'],['屋上','city','rail'],['校庭の決戦','hills','flag']]},
-  {name:'夕やけの商店街',sky:['#ff9a62','#ffd9a8'],night:'#5a3a7a',gr:['#b98a5a','#8a6238'],deco:'sun',castle:'#7a3b2e',pool:['sabo','komori','inoshi','kabe','suma','gamebot'],boss:'oni',
+  {name:'夕やけの商店街',sky:['#ff9a62','#ffd9a8'],night:'#5a3a7a',gr:['#b98a5a','#8a6238'],deco:'sun',castle:'#7a3b2e',pool:['sabo','komori','inoshi','kabe','suma','gamebot','dot'],boss:'oni',
    st:[['パン屋の前','city','stalls'],['ゲームセンター','city','lamps'],['路地うら','city','boxes'],['駅前ロータリー','towers','lamps'],['屋台通り','city','lanterns'],['商店街の決戦','towers','lanterns']]},
-  {name:'夜の図書館',sky:['#1a2350','#3b3f7a'],night:'#0a0d24',gr:['#6b4a3a','#4a3226'],deco:'star',castle:'#2e2a4a',pool:['komori','suma','jelly','mukade','akaten','kumo'],boss:'ryu',
+  {name:'夜の図書館',sky:['#1a2350','#3b3f7a'],night:'#0a0d24',gr:['#6b4a3a','#4a3226'],deco:'star',castle:'#2e2a4a',pool:['komori','suma','jelly','mukade','akaten','kumo','dot'],boss:'ryu',
    st:[['入口カウンター','shelves','lamps'],['文学のたな','shelves','books'],['地下書庫','shelves','candles'],['閲覧室','pillars','books'],['古文書の部屋','shelves','candles'],['図書館の決戦','pillars','candles']]},
   {name:'雪の山道',sky:['#a9bde6','#eef4ff'],night:'#5a6a9a',gr:['#ffffff','#c9d6ea'],deco:'snow',castle:'#46607f',pool:['inoshi','kame','komori','gamebot','akaten','kumo','kyojin'],boss:'ryu',
    st:[['ふもと','mountains','pine'],['凍った滝','mountains','crystals'],['つり橋','mountains','rocks'],['吹雪の峠','mountains','pine'],['山小屋','trees','lamps'],['山頂の決戦','mountains','crystals']]},
@@ -296,7 +297,7 @@ const WORLDS=[
 // 大物：各ステージで1体、決まった時間に出る大型の敵（ボスのステージは除く）
 const ACE=[['kabe','inoshi','kumo','kabe','kumo'],['gamebot','inoshi','kumo','gamebot','kyojin'],['kumo','mukade','kumo','kyojin','kumo'],['kame','kyojin','kumo','kyojin','kame'],['kumo','kyojin','kame','kyojin','kumo'],['kyojin','kumo','kyojin','kame','kyojin']];
 const ACE_AT=[25,22,30,28,26];
-const EVERY={nemu:6,sabo:9,suma:10,kabe:16,komori:7,jelly:12,gamebot:20,akaten:13,hachi:6,inoshi:11,mukade:14,kame:22,kumo:24,kyojin:40};
+const EVERY={dot:7,nemu:6,sabo:9,suma:10,kabe:16,komori:7,jelly:12,gamebot:20,akaten:13,hachi:6,inoshi:11,mukade:14,kame:22,kumo:24,kyojin:40};
 // 序盤の上乗せ：1-1は練習でやさしめ、1-2から手ごたえを出し、ワールド3の途中で消える
 const EARLY=s=>s===1?0.3:s===2?0.75:Math.max(0,1-(s-3)/10);
 const STAGES=[];
@@ -442,7 +443,15 @@ function drawChar(c,uid,lookId,x,y,s,tm,dir,atk){
   }
   c.restore();
 }
-function drawEnemy(c,t,x,y,s,tm,atk){
+const DOT_PAT=['..XXXX..','.XXXXXX.','XWWXXWWX','XWBXXWBX','XXXXXXXX','XXMMMMXX','.XXXXXX.','.XX..XX.'];
+const DOT_TANK=['.HHHHHH.','HHHHHHHH','XWWXXWWX','XWBXXWBX','XXXXXXXX','XXMMMMXX','HXXXXXXH','.XX..XX.'];
+function drawDot(c,s,tm,tank){const P=tank?DOT_TANK:DOT_PAT,u=2.6*s,col=tank?'#2f6f9e':'#4fa3d9',bob=Math.round(Math.sin(tm*8))*u*0.5;
+  const C={X:col,W:'#ffffff',B:'#1a1a2a',M:'#16324a',H:'#8a96a8'};
+  c.fillStyle='rgba(0,0,0,.18)';c.fillRect(-4*u,-u*0.4,8*u,u*0.8);
+  for(let r=0;r<8;r++)for(let k=0;k<8;k++){const ch=P[r][k];if(ch==='.')continue;c.fillStyle=C[ch];c.fillRect(Math.round((k-4)*u),Math.round((r-8)*u+(r<7?bob:0)),Math.ceil(u),Math.ceil(u))}
+  if(tank){c.fillStyle='#c9d2de';c.fillRect(-u,-8*u+bob,2*u,u)}}
+function drawEnemy(c,t,x,y,s,tm,atk,tank){
+  if(t==='dot'){c.save();c.translate(x,y);drawDot(c,s*(tank?1.6:1),tm,tank);c.restore();return}
   const E=ENEMY[t];s*=E.big||(E.boss?1.8:1);const bob=Math.sin(tm*6)*1.5*s;
   c.save();c.translate(x,y);
   c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(0,0,12*s,3*s,0,0,7);c.fill();
@@ -684,7 +693,7 @@ function atkFx(a,tx,aoe){
   if(big)B.shake=Math.max(B.shake||0,0.3);
   if(B.fx.length>90)B.fx.splice(0,B.fx.length-90);
 }
-function spawnEnemy(t){const E=ENEMY[t],m=B.st.mul;B.es.push({side:-1,t,chg:E.charge?1:0,x:EB-10,hp:E.hp*m,hpm:E.hp*m,atk:E.atk*B.st.atkMul,range:E.range,spd:E.spd,rate:E.rate,aoe:E.aoe||0,at:0.5,anim:0,tm:Math.random()})}
+function spawnEnemy(t){const E=ENEMY[t],m=B.st.mul;B.es.push({side:-1,t,chg:E.charge?1:0,x:EB-10,hp:E.hp*m,hpm:E.hp*m,atk:E.atk*B.st.atkMul,range:E.range,spd:E.spd,rate:E.rate,aoe:E.aoe||0,at:0.5,anim:0,tm:Math.random()});const ne=B.es[B.es.length-1];if(t==='dot'&&Math.random()<0.2){ne.tank=1;ne.hp*=6;ne.hpm*=6;ne.spd=12;ne.atk*=0.8}}
 function step(dt){
   if(B.aceMsg>0)B.aceMsg-=dt;
   B.t+=dt;B.en=Math.min(B.emax,B.en+curRegen()*dt);
@@ -782,7 +791,7 @@ function draw(){
     let s1=en?sc:sc*0.9;const H=en?HUGE_E[e.t]:HUGE_U[UNITS.find(u=>u.id===e.id).role];
     if(H){const b=en?(ENEMY[e.t].big||(ENEMY[e.t].boss?1.8:1)):(BIG[UNITS.find(u=>u.id===e.id).role]||1);s1=H.hpx/(H.bh*b);if(k){dx*=1.6}}
     c.save();c.translate(sx(e.x)+dx,gy);if(rot)c.rotate(rot);if(sqx!==1)c.scale(sqx,sqy);
-    if(en)drawEnemy(c,e.t,0,0,s1,e.tm,e.anim>0);else drawChar(c,e.id,e.look,0,0,s1,e.tm,1,e.anim>0);
+    if(en)drawEnemy(c,e.t,0,0,s1,e.tm,e.anim>0,e.tank);else drawChar(c,e.id,e.look,0,0,s1,e.tm,1,e.anim>0);
     c.restore();
     const bw=22*sc;c.fillStyle='rgba(0,0,0,.4)';c.fillRect(sx(e.x)-bw/2,gy+4,bw,3);c.fillStyle=en?'#ff6b6b':'#5cff9d';c.fillRect(sx(e.x)-bw/2,gy+4,bw*Math.max(0,e.hp/e.hpm),3);
   }
