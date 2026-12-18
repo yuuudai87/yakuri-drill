@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>公衆衛生看護ドリル</title>
-<meta name="drill-build" content="20261219-0230">
+<meta name="drill-build" content="20261219-0400">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -29,6 +29,7 @@ if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(
  作り方メモ — 公衆衛生看護ドリル（seiri/ 生理学ドリルを元に作った。2026-12-18）
  ・中身は厚生労働省が公開している保健師国家試験の過去問だけ（ゆうさんの講義資料は後から別の区分で足す）。
  ・1つ選ぶ問題は group 'jishu'（実力・模擬テストの計算に使う）、2つ選ぶ問題は group 'kokushi'（it.aa に正解の番号）。
+   ・授業の課題1（公衆衛生看護学概論）の問題は group 'kadai1'（重要、国試より上。lec なし）。
  ・lec は試験の回（112＝第112回）。LEC に回と年月を書き、LEC_FIRST/LEC_LAST を合わせる。
  ・各問の ref は「出典：第◯回保健師国家試験 午前◯（厚生労働省ホームページの問題を加工して作成）」。解説は Claude が作成。
  ・保存キーは kk100-、クラウドは progress-kangokoshu、コインの教科キーは kangokoshu。
@@ -1322,7 +1323,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['jishu', 'recall', 'map', 'hatten', 'print', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kokushi', 'kiso', 'akaao', 'kijutsu', 'hosoku'];
+  var GROUP_ORDER = ['kadai1', 'jishu', 'recall', 'map', 'hatten', 'print', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kokushi', 'kiso', 'akaao', 'kijutsu', 'hosoku'];
   var TIER_ORDER = { daiji: 0, ichiou: 1 };
   var DAY = 86400000;
 
@@ -1680,6 +1681,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   };
   var LEC_FIRST = 103, LEC_LAST = 112;
   var ROWS = [
+    { tier: 'daiji', label: '課題1（授業の小テスト）', sub: '公衆衛生看護学概論の課題1で出た問題（重要）', groups: ['kadai1'], hot: 1 },
     { tier: 'daiji', label: '保健師国試（1つ選ぶ）', sub: '厚生労働省の保健師国家試験から（出典つき）', groups: ['jishu'], hot: 1 },
     { tier: 'daiji', label: '保健師国試（2つ選ぶ）', sub: '正解を2つとも選ぶ問題', groups: ['kokushi'], hot: 1 },
   ];
@@ -2355,7 +2357,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         h('div', { class: 'blk-grid' }, cards.filter(Boolean)));
     }
     var hotAt = out.length;
-    out.push(block('b-hot', '保健師国家試験の過去問', '厚生労働省が公開している問題と正答（出典つき）', [
+    out.push(block('b-hot', '重要', '授業の課題1で出た問題と、厚生労働省が公開している保健師国試の過去問（出典つき）', [
+      gcard('課題1（授業の小テスト）', ['kadai1'], 'テストに出そうな問題。まずはここから'),
       gcard('保健師国試（1つ選ぶ）', ['jishu'], '状況設定問題も入っています'),
       gcard('保健師国試（2つ選ぶ）', ['kokushi'], '正解を2つとも選ぶと答え合わせ'),
     ]));
@@ -2583,6 +2586,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     else if (it.t === 'mcq' && it.group === 'hatten') kind = 'プリント重点 No.' + it.no;
     else if (it.group === 'rikai') kind = '理解度チェック・' + it.axis;
     else if (it.t === 'mcq' && it.group === 'kiso') kind = 'やさしい入門問題';
+    else if (it.t === 'mcq' && it.group === 'kadai1') kind = '課題1 ' + it.no + (it.aa ? '（2つ選ぶ）' : '');
     else if (it.t === 'mcq' && it.group === 'kokushi') kind = '国試 ' + it.no + (it.aa ? '（2つ選ぶ）' : '');
     else if (it.t === 'mcq') kind = '国試 ' + it.no;
     else if (it.t === 'tf') kind = '○×' + fromLabel(it);
@@ -3120,7 +3124,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     if (!it) return null;
     var sum, body = [];
     if (it.t === 'mcq') {
-      sum = (it.group === 'kokushi' ? '国試 ' : it.group === 'kakomon' ? '昨年 問' : it.group === 'ouyou' ? '応用 No.' : it.group === 'hatten' ? '発展 ' : it.group === 'rikai' ? '理解度 ' : 'No.') + it.no + '　' + it.q;
+      sum = (it.group === 'kadai1' ? '課題1 ' : it.group === 'kokushi' ? '国試 ' : it.group === 'kakomon' ? '昨年 問' : it.group === 'ouyou' ? '応用 No.' : it.group === 'hatten' ? '発展 ' : it.group === 'rikai' ? '理解度 ' : 'No.') + it.no + '　' + it.q;
       if (mine !== null && mine !== undefined) body.push(h('p', null, 'あなたの答え：' + (mine === -1 ? '未回答' : CIRCLED[mine])));
       body.push(h('p', null, '正解：' + (it.aa ? it.aa.map(function (k) { return CIRCLED[k] + ' ' + it.o[k]; }).join('、') : CIRCLED[it.a] + ' ' + it.o[it.a])));
       body.push(h('p', null, exText(it.ex[it.a])));
@@ -4615,6 +4619,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var out = [];
     // ---- はじめての人はこの順で ----
     var STEPS = [
+      { t: '課題1（授業の小テスト）', g: ['kadai1'], why: 'テストに出そうな課題1の問題を先に固める' },
       { t: '保健師国試（1つ選ぶ）', g: ['jishu'], why: 'まずは1つ選ぶ問題で出題のされ方に慣れる' },
       { t: '保健師国試（2つ選ぶ）', g: ['kokushi'], why: '正解を2つとも選ぶ問題で仕上げる' },
     ];
@@ -4657,7 +4662,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         fn ? h('button', { class: 'link', type: 'button', onclick: function () { closePanel(); fn(); } }, 'これを解く') : null);
     }
     var groups = [
-      ['保健師国試（1つ選ぶ）', ['jishu']], ['保健師国試（2つ選ぶ）', ['kokushi']],
+      ['課題1（授業の小テスト）', ['kadai1']], ['保健師国試（1つ選ぶ）', ['jishu']], ['保健師国試（2つ選ぶ）', ['kokushi']],
     ];
     var mocks = state.mocks || [];
     return h('section', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': '進み具合' },
