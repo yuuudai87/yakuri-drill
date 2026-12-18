@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>栄養学100点ドリル</title>
-<meta name="drill-build" content="20261219-0520">
+<meta name="drill-build" content="20261219-0530">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -28,7 +28,7 @@ if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(
 <!--
  作り方メモ — 栄養学ドリル（seiri/ 生理学ドリルを元に作った。2026-12-18）
  ・中身はゆうさんが指定した3つだけ。優先順に：授業のテスト（group jugyo、届いたら入れる）→ 過去のテスト（第2回小テスト、group kakomon）
-   → 看護師国試（group kokushi、厚生労働省の問題、出典つき）→ 配布資料 第1〜10回（五択 hatten・穴うめ print・○× shiryo_tf・仕分け map・記述 kijutsu）。
+   → 配布資料 第1〜10回（五択 hatten・穴うめ print・○× shiryo_tf・仕分け map・記述 kijutsu）。
  ・教科書の一般知識から問題を作らない（ゆうさんのルール）。第11・12回の資料はまだ読めていない。
  ・lec は講義の回（1〜12）。実力・模擬テストは五択（jugyo/kakomon/kokushi/hatten）から計算。
  ・保存キーは ey100-、クラウドは progress-eiyo、コインの教科キーは eiyo。
@@ -1674,7 +1674,6 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   var ROWS = [
     { tier: 'daiji', label: '授業で配られたテスト', sub: '授業のテストから', groups: ['jugyo'], hot: 1 },
     { tier: 'daiji', label: '過去のテスト（第2回小テスト）', sub: '授業の小テストで出た問題', groups: ['kakomon'], hot: 1 },
-    { tier: 'daiji', label: '看護師国試の過去問', sub: '厚生労働省の国家試験から（出典つき）', groups: ['kokushi'], hot: 1 },
     { tier: 'daiji', label: '資料の五択', sub: '配布資料から', groups: ['hatten'] },
     { tier: 'daiji', label: '資料の穴うめ', sub: '配布資料を1行ずつ', groups: ['print'] },
     { tier: 'daiji', label: '全体マップ', sub: '仕分け・並べかえ', groups: ['map'] },
@@ -2354,11 +2353,10 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     }
     var hotAt = out.length;
     var jugyoN = ITEMS.filter(function (it) { return it.group === 'jugyo'; }).length;
-    out.push(block('b-hot', '重要', '出る順：授業のテスト → 過去のテスト → 国試 → 資料', [
+    out.push(block('b-hot', '重要', '出る順：授業のテスト → 過去のテスト → 資料', [
       jugyoN ? gcard('授業で配られたテスト', ['jugyo'], '授業のテストから') :
         tcard('授業で配られたテスト', 'まだ届いていません。届いたらここに一番上で入れます', null, true),
       gcard('過去のテスト（第2回小テスト）', ['kakomon'], '授業の小テストで実際に出た20問'),
-      gcard('看護師国試の過去問', ['kokushi'], '厚生労働省の国家試験から、配布資料の範囲に合う問題だけ（出典つき）'),
       gcard('資料の五択', ['hatten'], '配布資料 第1〜10回から'),
       gcard('資料の穴うめ', ['print'], '配布資料 第1〜10回を1行ずつ'),
     ]));
@@ -4572,7 +4570,6 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     // ---- はじめての人はこの順で ----
     var STEPS = [
       { t: '過去のテスト（第2回小テスト）', g: ['kakomon'], why: '授業の小テストで出た形にまず慣れる' },
-      { t: '看護師国試の過去問', g: ['kokushi'], why: '国試で出た問題のうち、配布資料の範囲に合うもの' },
       { t: '資料の穴うめ', g: ['print'], why: '配布資料を1行ずつ覚える' },
       { t: '全体マップ', g: ['map'], why: '仕分け・並べかえで、範囲全体の地図をつくる' },
     ];
@@ -4615,7 +4612,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         fn ? h('button', { class: 'link', type: 'button', onclick: function () { closePanel(); fn(); } }, 'これを解く') : null);
     }
     var groups = [
-      ['授業で配られたテスト', ['jugyo']], ['過去のテスト（第2回小テスト）', ['kakomon']], ['看護師国試の過去問', ['kokushi']],
+      ['授業で配られたテスト', ['jugyo']], ['過去のテスト（第2回小テスト）', ['kakomon']],
       ['資料の五択', ['hatten']], ['資料の穴うめ', ['print']], ['全体マップ', ['map']], ['資料の○×', ['shiryo_tf']], ['記述の練習（一応）', ['kijutsu']],
     ];
     var mocks = state.mocks || [];
