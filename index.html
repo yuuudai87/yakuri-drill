@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>薬理学 国試ドリル</title>
-<meta name="drill-build" content="20261215-2250">
+<meta name="drill-build" content="20261219-0700">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -940,6 +940,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
 @media (max-width: 560px) { .blk-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .b-hot { --bc: var(--red); --bs: var(--red-soft); border-color: var(--red); border-width: 2px; }
 .b-base { --bc: var(--ink); }
+.b-kokushi { --bc: var(--ink); }
 .b-map { --bc: var(--blue); --bs: var(--blue-soft); }
 .b-tool { --bc: var(--ok); --bs: var(--ok-soft); }
 .b-test { --bc: var(--sun); --bs: var(--sun-soft); }
@@ -1199,7 +1200,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['jishu', 'recall', 'hatten', 'recall2', 'map', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'akaao', 'kijutsu', 'hosoku'];
+  var GROUP_ORDER = ['jishu', 'recall', 'hatten', 'recall2', 'kokushi', 'map', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'akaao', 'kijutsu', 'hosoku'];
   var TIER_ORDER = { daiji: 0, ichiou: 1 };
   var DAY = 86400000;
 
@@ -1537,6 +1538,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     { tier: 'daiji', label: '超重要 想起カード', sub: '授業で「国試」と言われた所', groups: ['recall'], hot: 1 },
     { tier: 'daiji', label: '授業の選択問題', sub: '国試形式の四択', groups: ['hatten'] },
     { tier: 'daiji', label: '想起カード（その他）', sub: '授業の全範囲', groups: ['recall2'] },
+    { tier: 'daiji', label: '看護師国試（厚生労働省）', sub: '第109〜105回の薬の問題（出典つき）', groups: ['kokushi'] },
   ];
   var CIRCLED = ['①', '②', '③', '④', '⑤'];
   var GLOSS = [];
@@ -1595,8 +1597,9 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   }
   function ansLabel(it) { return ansList(it).map(function (i) { return CIRCLED[i] + ' ' + it.o[i]; }).join('　'); }
   function ansEx(it) { return ansList(it).map(function (i) { return exText(it.ex[i]); }).filter(Boolean).join(' '); }
-  function kakoNo(it) { var p = String(it.no).split('-'); return '第' + p[0] + '回 ' + p[1]; }
-  function mcqName(it) { return it.group === 'jishu' ? '国試 ' + kakoNo(it) : '授業 No.' + it.no; }
+  function kakoNo(it) { if (it.group === 'kokushi') return it.no; var p = String(it.no).split('-'); return '第' + p[0] + '回 ' + p[1]; }
+  function mcqName(it) { return it.group === 'jishu' ? '国試 ' + kakoNo(it) : it.group === 'kokushi' ? '国試 ' + it.no : '授業 No.' + it.no; }
+  function refLbl(it) { return (it.group === 'kokushi' ? '出典：' : '根拠：') + it.ref; }
   function chipTags(it) {
     return (it.tags || []).filter(function (t) { return t !== '過去問'; }).map(function (t) {
       return h('span', { class: 'ytag ' + (t === '国試' ? 'k' : 'g') }, t);
@@ -2091,7 +2094,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   function arrangeHome(out) {
     var tab = homeTab(), keep = [], secs = {};
     out.forEach(function (el) {
-      var m = el && el.className && /(^|\s)blk(\s|$)/.test(el.className) && /(?:^|\s)b-(hot|fresh|base|map|tool|test|etc|lec)(?:\s|$)/.exec(el.className);
+      var m = el && el.className && /(^|\s)blk(\s|$)/.test(el.className) && /(?:^|\s)b-(hot|kokushi|fresh|base|map|tool|test|etc|lec)(?:\s|$)/.exec(el.className);
       if (m) secs[m[1]] = el; else if (el) keep.push(el);
     });
     function cardsOf(sec) { return sec ? Array.prototype.slice.call(sec.querySelectorAll('.blk-grid > *')) : []; }
@@ -2121,7 +2124,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
         if (ui.etcOpen) etc.open = true;
         etc.addEventListener('toggle', function () { ui.etcOpen = etc.open; });
       }
-      pane = [secs.hot, secs.fresh, secs.base, mapSec, etc];
+      pane = [secs.hot, secs.kokushi, secs.fresh, secs.base, mapSec, etc];
     } else if (tab === 'review') {
       pane = [mk('b-fix', 'まちがい・保存', 'まちがえた問題と保存した問題をもう一度', fix),
         mk('b-tool', '読んで覚える・調べる', 'まとめ・暗記シート・用語・質問', read)];
@@ -2224,6 +2227,9 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       gcard('授業の選択問題', ['hatten'], '国試形式の四択'),
     ]));
     out.splice(heroAt, 0, out.splice(hotAt, 1)[0]);
+    out.push(block('b-kokushi', '看護師国試の過去問', '厚生労働省が公開している国家試験から、薬の問題（出典つき）', [
+      gcard('看護師国試（厚生労働省）', ['kokushi'], '第109〜105回・' + ITEMS.filter(function (it) { return it.group === 'kokushi'; }).length + '問'),
+    ]));
     out.push(block('b-base', '基本：授業の全範囲', '復習ノートの残りの所', [
       gcard('想起カード（その他）', ['recall2'], '思い出す→自信度→答え'),
     ]));
@@ -2467,7 +2473,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
         it.links.map(function (id) { return BYID[id] ? 'No.' + BYID[id].no : ''; }).filter(Boolean).join('・')));
     }
     if (it.why) box.appendChild(h('p', { class: 'why-line' }, h('b', null, '出そうな理由'), it.why));
-    box.appendChild(h('p', { class: 'ref' }, '根拠：' + it.ref));
+    box.appendChild(h('p', { class: 'ref' }, refLbl(it)));
     if (it.sec && NBYID[it.sec]) box.appendChild(noteBtn(it.sec));
     if (q.correct) {
       box.appendChild(h('button', { class: 'lucky', type: 'button', 'aria-pressed': q.lucky ? 'true' : 'false', onclick: toggleLucky },
@@ -2522,7 +2528,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     });
     card.appendChild(p);
     if (it.note) card.appendChild(h('p', { class: 'note' }, it.note));
-    if (q.revealed) card.appendChild(h('p', { class: 'ref' }, '根拠：' + it.ref));
+    if (q.revealed) card.appendChild(h('p', { class: 'ref' }, refLbl(it)));
   }
 
   // ---------- 全体マップ（仕分け・並べかえ） ----------
@@ -2722,7 +2728,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     if (it.o) box.appendChild(h('div', { class: 'rc o' }, h('b', null, '一言で言うと'), h('p', null, it.o)));
     if (pieces(it.e).length) box.appendChild(h('div', { class: 'rc e' }, h('b', null, '理由・解説'),
       h('ul', { class: 'rc-list' }, pieces(it.e).map(function (x) { return h('li', null, linkify(x)); }))));
-    box.appendChild(h('p', { class: 'ref' }, '根拠：' + it.ref));
+    box.appendChild(h('p', { class: 'ref' }, refLbl(it)));
     if (it.sec && NBYID[it.sec]) box.appendChild(noteBtn(it.sec));
     card.appendChild(box);
   }
@@ -2756,7 +2762,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       ul.appendChild(h('li', null, h('label', { for: 'kw-' + i }, cb, k)));
     });
     card.appendChild(ul);
-    card.appendChild(h('p', { class: 'ref' }, '根拠：' + it.ref));
+    card.appendChild(h('p', { class: 'ref' }, refLbl(it)));
   }
 
   function quizActions(it, q) {
@@ -2954,7 +2960,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       sum = it.q;
       body.push(h('p', null, it.a));
     }
-    body.push(h('p', { class: 'ref' }, '根拠：' + it.ref));
+    body.push(h('p', { class: 'ref' }, refLbl(it)));
     return h('li', null, h('details', { class: 'miss' }, h('summary', null, sum), body));
   }
 
