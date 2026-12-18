@@ -2358,7 +2358,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       jugyoN ? gcard('授業で配られたテスト', ['jugyo'], '授業のテストから') :
         tcard('授業で配られたテスト', 'まだ届いていません。届いたらここに一番上で入れます', null, true),
       gcard('過去のテスト（第2回小テスト）', ['kakomon'], '授業の小テストで実際に出た20問'),
-      gcard('看護師国試の過去問', ['kokushi'], '厚生労働省の国家試験から、栄養・代謝の問題（出典つき）'),
+      gcard('看護師国試の過去問', ['kokushi'], '厚生労働省の国家試験から、配布資料の範囲に合う問題だけ（出典つき）'),
       gcard('資料の五択', ['hatten'], '配布資料 第1〜10回から'),
       gcard('資料の穴うめ', ['print'], '配布資料 第1〜10回を1行ずつ'),
     ]));
@@ -3133,7 +3133,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     if (!it) return null;
     var sum, body = [];
     if (it.t === 'mcq') {
-      sum = (it.group === 'kokushi' ? '国試 ' : it.group === 'kakomon' ? '昨年 問' : it.group === 'ouyou' ? '応用 No.' : it.group === 'hatten' ? '発展 ' : it.group === 'rikai' ? '理解度 ' : 'No.') + it.no + '　' + it.q;
+      sum = (it.group === 'kokushi' ? '国試 ' : it.group === 'kakomon' ? '小テスト 問' : it.group === 'ouyou' ? '応用 No.' : it.group === 'hatten' ? '発展 ' : it.group === 'rikai' ? '理解度 ' : 'No.') + it.no + '　' + it.q;
       if (mine !== null && mine !== undefined) body.push(h('p', null, 'あなたの答え：' + (mine === -1 ? '未回答' : CIRCLED[mine])));
       body.push(h('p', null, '正解：' + (it.aa ? it.aa.map(function (k) { return CIRCLED[k] + ' ' + it.o[k]; }).join('、') : CIRCLED[it.a] + ' ' + it.o[it.a])));
       body.push(h('p', null, exText(it.ex[it.a])));
@@ -4572,7 +4572,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     // ---- はじめての人はこの順で ----
     var STEPS = [
       { t: '過去のテスト（第2回小テスト）', g: ['kakomon'], why: '授業の小テストで出た形にまず慣れる' },
-      { t: '看護師国試の過去問', g: ['kokushi'], why: '国試で出た栄養・代謝の問題' },
+      { t: '看護師国試の過去問', g: ['kokushi'], why: '国試で出た問題のうち、配布資料の範囲に合うもの' },
       { t: '資料の穴うめ', g: ['print'], why: '配布資料を1行ずつ覚える' },
       { t: '全体マップ', g: ['map'], why: '仕分け・並べかえで、範囲全体の地図をつくる' },
     ];
