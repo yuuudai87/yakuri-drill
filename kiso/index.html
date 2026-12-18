@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>基礎看護学方法論Ⅲ 100点ドリル</title>
-<meta name="drill-build" content="20261215-2250">
+<meta name="drill-build" content="20261218-1130">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -319,7 +319,7 @@ body::before {
 .tag { border-radius: 6px; padding: 1px 8px; font-weight: 700; font-size: 14px; border: 1.5px solid currentColor; }
 .tag.daiji { color: var(--red); }
 .tag.ichiou { color: var(--blue); }
-.qtext { margin: 0; font-size: 20px; line-height: 1.75; font-weight: 700; }
+.qtext { margin: 0; font-size: 20px; line-height: 1.75; font-weight: 700; white-space: pre-line; }
 
 .opts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .opt {
@@ -1169,7 +1169,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['jishu', 'recall', 'map', 'hatten', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'akaao', 'kijutsu', 'hosoku'];
+  var GROUP_ORDER = ['jishu', 'recall', 'map', 'hatten', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kokushi', 'kiso', 'akaao', 'kijutsu', 'hosoku'];
   var TIER_ORDER = { daiji: 0, ichiou: 1 };
   var DAY = 86400000;
 
@@ -1511,6 +1511,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     { tier: 'daiji', label: '人名・場所・年代', sub: '人物・地名・年号のカードと仕分け', groups: ['koyu'] },
     { tier: 'daiji', label: '昨年の試験問題', sub: '昨年そのまま出た形', groups: ['kakomon', 'kakomon_tf'] },
     { tier: 'daiji', label: 'やさしい入門問題', sub: '3択で土台づくり。最初の1歩に', groups: ['kiso'] },
+    { tier: 'daiji', label: '看護師国試の過去問', sub: '厚生労働省の国家試験から（出典つき）', groups: ['kokushi'] },
     { tier: 'ichiou', label: 'スライドの穴うめ', sub: '穴うめ', groups: ['akaao'] },
     { tier: 'ichiou', label: '記述の練習', sub: '模範解答とキーワードで自己採点', groups: ['kijutsu'] },
     { tier: 'ichiou', label: '補足説明', sub: '穴うめ', groups: ['hosoku'] },
@@ -2185,6 +2186,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       gcard('超重要 想起カード', ['recall'], '思い出す→自信度→答え'),
       gcard('発展問題（本番そっくり）', ['hatten'], '基本問題にない出そうな所'),
       gcard('昨年の試験問題', ['kakomon', 'kakomon_tf'], '昨年そのまま出た形'),
+      gcard('看護師国試の過去問', ['kokushi'], '厚生労働省の国家試験から、この教科に合う問題（出典つき）'),
       h('button', { class: 'gc advice-card', type: 'button', onclick: function () { ui.view = 'advice'; render(); top(); } },
         h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ADVICE.length + 'セット'), h('span', { class: 'gc-st' }, 'えらぶ')),
         h('span', { class: 'gc-t' }, '助言から作った問題'),
@@ -2404,6 +2406,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     if (it.t === 'recall') kind = '★超重要 想起カード';
     else if (it.t === 'mcq' && it.group === 'hatten') kind = '発展（本番そっくり）';
     else if (it.t === 'mcq' && it.group === 'kiso') kind = 'やさしい入門問題';
+    else if (it.t === 'mcq' && it.group === 'kokushi') kind = '国試 ' + it.no + (it.aa ? '（2つ選ぶ）' : '');
     else if (it.t === 'mcq') kind = it.group === 'kakomon' ? '昨年の試験 問' + it.no : it.group === 'ouyou' ? '応用（基本 No.' + it.no + 'を改変）' : '基本問題 No.' + it.no;
     else if (it.t === 'tf') kind = '○×' + fromLabel(it);
     else if (it.t === 'cloze') kind = it.group === 'koyu' ? (it.moved ? '覚えるべき語句（スライドより）' : '年代・固有名詞カード') : it.c === 'R' ? '赤字の穴うめ' : it.c === 'B' ? '青字の穴うめ' : '補足説明の穴うめ';
@@ -2424,7 +2427,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   }
 
   function verdict(it, q) {
-    var right = it.t === 'mcq' ? '答えは' + CIRCLED[it.a] : (it.v ? 'この文は ○（正しい）' : 'この文は ×（まちがい）');
+    var right = it.t === 'mcq' ? '答えは' + (it.aa ? it.aa.map(function (k) { return CIRCLED[k]; }).join('と') : CIRCLED[it.a]) : (it.v ? 'この文は ○（正しい）' : 'この文は ×（まちがい）');
     return h('p', { class: 'verdict' }, penMark(q.correct), h('span', null, q.correct ? '正解！' : 'ざんねん…'), h('small', null, right));
   }
   function extras(it, q) {
@@ -2441,7 +2444,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
         it.links.map(function (id) { return BYID[id] ? 'No.' + BYID[id].no : ''; }).filter(Boolean).join('・')));
     }
     if (it.why) box.appendChild(h('p', { class: 'why-line' }, h('b', null, '出そうな理由'), it.why));
-    box.appendChild(h('p', { class: 'ref' }, '根拠：' + it.ref));
+    box.appendChild(h('p', { class: 'ref' }, (/^出典/.test(it.ref) ? '' : '根拠：') + it.ref));
     if (q.correct) {
       box.appendChild(h('button', { class: 'lucky', type: 'button', 'aria-pressed': q.lucky ? 'true' : 'false', onclick: toggleLucky },
         q.lucky ? '勘で当たった（あとでもう一度出します）' : '勘で当たった'));
@@ -2452,16 +2455,19 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   function fillMcq(card, it, q) {
     card.appendChild(h('p', { class: 'qtext' }, linkify(it.q)));
     if (q.answered) card.appendChild(verdict(it, q));
+    else if (it.aa) card.appendChild(h('p', { class: 'note' }, it.aa.length + 'つ選ぶ問題。' + it.aa.length + 'つ押すと答え合わせ（押しなおすと取り消し）。'));
     var list = h('ol', { class: 'opts' });
     it.o.forEach(function (text, i) {
       var cls = 'opt';
-      if (q.choice === i) cls += ' picked';
-      if (q.answered && i === it.a) cls += ' right';
-      if (q.answered && q.choice === i && i !== it.a) cls += ' wrong';
+      var isA = it.aa ? it.aa.indexOf(i) >= 0 : i === it.a;
+      var isP = it.aa ? (q.mp || []).indexOf(i) >= 0 : q.choice === i;
+      if (isP) cls += ' picked';
+      if (q.answered && isA) cls += ' right';
+      if (q.answered && isP && !isA) cls += ' wrong';
       var body = h('span', { class: 'opt-body' }, h('span', { class: 'opt-text' }, text));
       if (q.answered) body.appendChild(exLine(it.ex[i]));
       list.appendChild(h('li', null, h('button', {
-        class: cls, type: 'button', disabled: q.answered, 'aria-pressed': q.choice === i ? 'true' : 'false',
+        class: cls, type: 'button', disabled: q.answered, 'aria-pressed': isP ? 'true' : 'false',
         'aria-label': CIRCLED[i] + ' ' + text,
         onclick: function () { answer(i); },
       }, h('span', { class: 'bubble', 'aria-hidden': 'true' }, String(i + 1)), body)));
@@ -2493,7 +2499,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     });
     card.appendChild(p);
     if (it.note) card.appendChild(h('p', { class: 'note' }, it.note));
-    if (q.revealed) card.appendChild(h('p', { class: 'ref' }, '根拠：' + it.ref));
+    if (q.revealed) card.appendChild(h('p', { class: 'ref' }, (/^出典/.test(it.ref) ? '' : '根拠：') + it.ref));
   }
 
   // ---------- 全体マップ（仕分け・並べかえ） ----------
@@ -2688,7 +2694,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     if (it.o) box.appendChild(h('div', { class: 'rc o' }, h('b', null, '一言で言うと'), h('p', null, it.o)));
     box.appendChild(h('div', { class: 'rc e' }, h('b', null, '理由・解説'),
       h('ul', { class: 'rc-list' }, pieces(it.e).map(function (x) { return h('li', null, linkify(x)); }))));
-    box.appendChild(h('p', { class: 'ref' }, '根拠：' + it.ref));
+    box.appendChild(h('p', { class: 'ref' }, (/^出典/.test(it.ref) ? '' : '根拠：') + it.ref));
     card.appendChild(box);
   }
   function pickConf(c) {
@@ -2721,7 +2727,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       ul.appendChild(h('li', null, h('label', { for: 'kw-' + i }, cb, k)));
     });
     card.appendChild(ul);
-    card.appendChild(h('p', { class: 'ref' }, '根拠：' + it.ref));
+    card.appendChild(h('p', { class: 'ref' }, (/^出典/.test(it.ref) ? '' : '根拠：') + it.ref));
   }
 
   function quizActions(it, q) {
@@ -2770,6 +2776,19 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     var it = cur();
     var q = s.st;
     if (q.answered) return;
+    if (it.t === 'mcq' && it.aa) {
+      q.mp = Array.isArray(q.mp) ? q.mp : [];
+      var pi = q.mp.indexOf(v);
+      if (pi >= 0) q.mp.splice(pi, 1); else q.mp.push(v);
+      if (q.mp.length < it.aa.length) { render(); return; }
+      if (!q.ta) q.ta = Date.now();
+      var bad = q.mp.filter(function (k) { return it.aa.indexOf(k) < 0; });
+      q.choice = bad.length ? bad[0] : it.aa[0];
+      q.answered = true;
+      q.correct = !bad.length;
+      render();
+      return;
+    }
     if (!q.ta) q.ta = Date.now();
     q.choice = v;
     q.answered = true;
@@ -2923,9 +2942,9 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     if (!it) return null;
     var sum, body = [];
     if (it.t === 'mcq') {
-      sum = (it.group === 'kakomon' ? '昨年 問' : it.group === 'ouyou' ? '応用 No.' : it.group === 'hatten' ? '発展 ' : 'No.') + it.no + '　' + it.q;
+      sum = (it.group === 'kokushi' ? '国試 ' : it.group === 'kakomon' ? '昨年 問' : it.group === 'ouyou' ? '応用 No.' : it.group === 'hatten' ? '発展 ' : 'No.') + it.no + '　' + it.q;
       if (mine !== null && mine !== undefined) body.push(h('p', null, 'あなたの答え：' + (mine === -1 ? '未回答' : CIRCLED[mine])));
-      body.push(h('p', null, '正解：' + CIRCLED[it.a] + ' ' + it.o[it.a]));
+      body.push(h('p', null, '正解：' + (it.aa ? it.aa.map(function (k) { return CIRCLED[k] + ' ' + it.o[k]; }).join('、') : CIRCLED[it.a] + ' ' + it.o[it.a])));
       body.push(h('p', null, exText(it.ex[it.a])));
       if (it.point) body.push(h('p', null, 'ポイント：' + it.point));
     } else if (it.t === 'tf') {
@@ -2949,7 +2968,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       sum = it.q;
       body.push(h('p', null, it.a));
     }
-    body.push(h('p', { class: 'ref' }, '根拠：' + it.ref));
+    body.push(h('p', { class: 'ref' }, (/^出典/.test(it.ref) ? '' : '根拠：') + it.ref));
     return h('li', null, h('details', { class: 'miss' }, h('summary', null, sum), body));
   }
 
