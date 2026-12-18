@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>成人看護学概論 100点ドリル</title>
-<meta name="drill-build" content="20261219-0300">
+<meta name="drill-build" content="20261219-0310">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -1172,7 +1172,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['kakomon', 'jishu', 'recall', 'map', 'hatten', 'kakomon_tf', 'kokushi', 'jishu_tf', 'ouyou', 'koyu', 'kiso', 'akaao', 'kijutsu', 'hosoku'];
+  var GROUP_ORDER = ['kakomon', 'jishu', 'recall', 'map', 'hatten', 'kakomon_tf', 'jishu_tf', 'ouyou', 'koyu', 'kiso', 'kokushi', 'akaao', 'kijutsu', 'hosoku'];
   var TIER_ORDER = { daiji: 0, ichiou: 1 };
   var DAY = 86400000;
 
@@ -2190,11 +2190,11 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       gcard('基本問題（五択）', ['jishu'], st.mcqTotal + '問・国試の形'),
       gcard('超重要 想起カード', ['recall'], '思い出す→自信度→答え'),
       gcard('国試形式の問題', ['hatten'], '国試に出る印の所を別の角度から'),
-      gcard('看護師国試の過去問', ['kokushi'], '厚生労働省の国家試験から、この教科に合う問題（出典つき）'),
       h('button', { class: 'gc advice-card', type: 'button', onclick: function () { ui.view = 'advice'; render(); top(); } },
         h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ADVICE.length + 'セット'), h('span', { class: 'gc-st' }, 'えらぶ')),
         h('span', { class: 'gc-t' }, '「国試に出る」から作った問題'),
         h('span', { class: 'gc-s' }, '資料の「国試に出る」の書き込みごとにまとめた')),
+      gcard('看護師国試の過去問', ['kokushi'], '厚生労働省の国家試験から、この教科に合う問題（出典つき）'),
     ]));
     out.splice(heroAt, 0, out.splice(hotAt, 1)[0]);
     out.push(block('b-base', '基本：土台づくり', '入門問題と基本問題の○×', [
