@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>公衆衛生看護ドリル</title>
-<meta name="drill-build" content="20261219-0520">
+<meta name="drill-build" content="20261219-2300">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -1720,7 +1720,10 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     else el.appendChild(kid);
   }
   function today() { return S.dayKey(new Date()); }
-  function dleft() { return S.daysLeft(state.settings.testDate || null, today()); }
+  // 期末試験（2026年度秋学期 学期末試験期間予定表より）。設定でテストの日を入れていなければこの日を使う
+  var EXAM = { date: '2027-01-29', label: '1月29日（金）3限・B101' };
+  function examDate() { return state.settings.testDate || (EXAM.date >= today() ? EXAM.date : null); }
+  function dleft() { return S.daysLeft(examDate(), today()); }
   function size() { var n = +state.settings.size; return n === 10 || n === 30 ? n : 20; }
   var ZOOMS = { 1: 1, 2: 1.12, 3: 1.25 };
   function fontLv() { var n = +state.settings.font; return n === 2 || n === 3 ? n : 1; }
@@ -2289,6 +2292,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         h('button', { class: 'chip', type: 'button', 'aria-label': '文字の大きさを変える（いま：' + ['標準', '大', '特大'][fontLv() - 1] + '）',
           onclick: function () { setSetting('font', fontLv() % 3 + 1); } }, 'あ 文字 ' + ['標準', '大', '特大'][fontLv() - 1]),
         h('button', { class: 'chip', type: 'button', onclick: function () { openPanel('settings'); } }, countdown(dl)))));
+    if (EXAM.date >= today()) out.push(h('p', { class: 'exam-line', style: 'margin:-4px 2px 10px;font-size:.9em;opacity:.8' }, '期末試験：' + EXAM.label));
 
     var jishu = sumStats(st, ['jishu']);
     var score = S.mockScore(st.mcqKnown, st.mcqTotal);
@@ -4945,12 +4949,13 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   }
   function panelSettings() {
     var p = h('section', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': '設定' }, h('h2', null, '設定'));
-    var date = h('input', { type: 'date', id: 'test-date', value: state.settings.testDate || '' });
+    var date = h('input', { type: 'date', id: 'test-date', value: examDate() || '' });
     date.addEventListener('change', function () { setSetting('testDate', date.value || null); });
     p.appendChild(h('div', { class: 'field' },
       h('label', { for: 'test-date' }, 'テストの日'),
       date,
       h('p', { class: 'note' }, '入れると、テストの日までに間に合うように復習の間隔を縮めます。'),
+      h('p', { class: 'note' }, '期末試験：' + EXAM.label + '（予定表より）。自分で日を入れていないときは、この日を使います。'),
       state.settings.testDate ? h('button', { class: 'link', type: 'button', onclick: function () { setSetting('testDate', null); } }, 'テストの日を消す') : null));
     p.appendChild(h('div', { class: 'field' },
       h('span', null, '文字の大きさ'),
