@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>実習要項 100点ドリル</title>
-<meta name="drill-build" content="20261223-2350">
+<meta name="drill-build" content="20261223-2358">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -1716,7 +1716,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   }
   function today() { return S.dayKey(new Date()); }
   // 期末試験（2026年度秋学期 学期末試験期間予定表より）。設定でテストの日を入れていなければこの日を使う
-  var EXAM = { date: '2027-01-15', label: '1月15日（金）4限・B101' };
+  var EXAM = { date: '2026-12-24', label: '12月24日（木）実習オリエンテーションの小テスト' };
   function examDate() { return state.settings.testDate || (EXAM.date >= today() ? EXAM.date : null); }
   function dleft() { return S.daysLeft(examDate(), today()); }
   function size() { var n = +state.settings.size; return n === 10 || n === 30 ? n : 20; }
@@ -2171,7 +2171,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
 
   // ---------- ホームの並び（タブ）と記録 ----------
   // 解く／見直す／テスト／回ごと の4つのタブにまとめる。記録は端末内の state.items だけで数える（AIなし）。
-  var HOME_TABS = [{ k: 'solve', name: '解く' }, { k: 'review', name: '見直す' }, { k: 'test', name: 'テスト' }, { k: 'lec', name: '回ごと' }];
+  var HOME_TABS = [{ k: 'solve', name: '解く' }, { k: 'review', name: '見直す' }, { k: 'test', name: 'テスト' }, { k: 'lec', name: '分野ごと' }];
   var HT_KEY = 'drill-home-tab:' + (location.pathname || '');
   function homeTab() {
     if (ui.homeTab === undefined) { try { ui.homeTab = localStorage.getItem(HT_KEY) || ''; } catch (e) { ui.homeTab = ''; } }
@@ -2216,7 +2216,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       sbar(x, 'ぜんぶの問題：'),
       h('p', { class: 'kr-note' }, '覚えた＝別の日に3回続けて正解した問題' +
         (x.fake ? '（覚えた気チェックに出ている' + x.fake + '問はのぞく）' : '') + '。学習中 ' + lrn + '問。'),
-      h('button', { class: 'link', type: 'button', onclick: function () { setHomeTab('lec'); } }, '回ごとの進み具合を見る'));
+      h('button', { class: 'link', type: 'button', onclick: function () { setHomeTab('lec'); } }, '分野ごとの進み具合を見る'));
   }
   function lecProg(n, fk) {
     var x = homeCounts(function (it) { return it.lec === n; }, fk);
@@ -2287,7 +2287,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         h('button', { class: 'chip', type: 'button', 'aria-label': '文字の大きさを変える（いま：' + ['標準', '大', '特大'][fontLv() - 1] + '）',
           onclick: function () { setSetting('font', fontLv() % 3 + 1); } }, 'あ 文字 ' + ['標準', '大', '特大'][fontLv() - 1]),
         h('button', { class: 'chip', type: 'button', onclick: function () { openPanel('settings'); } }, countdown(dl)))));
-    if (EXAM.date >= today()) out.push(h('p', { class: 'exam-line', style: 'margin:-4px 2px 10px;font-size:.9em;opacity:.8' }, '期末試験：' + EXAM.label));
+    if (EXAM.date >= today()) out.push(h('p', { class: 'exam-line', style: 'margin:-4px 2px 10px;font-size:.9em;opacity:.8' }, 'テスト：' + EXAM.label));
 
     var jishu = sumStats(st, ['jishu']);
     var score = S.mockScore(st.mcqKnown, st.mcqTotal);
@@ -2299,7 +2299,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       h('div', { class: 'hero-top' },
         ring(tc / goal, tc >= goal ? '達成！' : String(tc), tc >= goal ? '今日の目標' : '／' + goal + '問 今日', '今日は' + tc + '問、目標は' + goal + '問'),
         h('div', { class: 'hero-main' },
-          h('p', { class: 'hero-label' }, 'いまの実力（五択の問題から計算）'),
+          h('p', { class: 'hero-label' }, 'いまの実力（四択の問題から計算）'),
           h('p', { class: 'score' }, h('span', { class: 'score-num' }, String(score)), h('span', { class: 'score-unit' }, '点')),
           h('span', { class: 'title-badge' }, ttl.name))),
       h('p', { class: 'next-goal' }, ttl.next
@@ -2365,7 +2365,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     ]));
     out.splice(heroAt, 0, out.splice(hotAt, 1)[0]);
     // ---- まだ解いていない問題：形式をえらんで、のこさず全部 ----
-    var FT = [{ k: 'all', name: '全部' }, { k: 'mcq', name: '五択' }, { k: 'tf', name: '○×' }, { k: 'cloze', name: '穴うめ' },
+    var FT = [{ k: 'all', name: '全部' }, { k: 'mcq', name: '四択' }, { k: 'tf', name: '○×' }, { k: 'cloze', name: '穴うめ' },
       { k: 'recall', name: '想起カード' }, { k: 'map', name: '仕分け・並べかえ' }, { k: 'essay', name: '記述' }];
     var ftTypes = function (k) { return k === 'all' ? null : k === 'map' ? ['sort', 'order'] : [k]; };
     var freshN = function (k) { var ts = ftTypes(k); return ITEMS.filter(function (it) { return !state.items[it.id] && (!ts || ts.indexOf(it.t) >= 0); }).length; };
@@ -2404,7 +2404,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         h('span', { class: 'gc-top' }, h('span', { class: 'rk-mark' }, 'NEW'), h('span', { class: 'gc-n' }, rkItems.length + '問')),
         h('span', { class: 'gc-t' }, '理解度チェック'),
         h('span', { class: 'gc-s' }, rkDone ? rkDone + '問 解いた・結果を分析' : '本当に理解できているかを分析')) : null,
-      tcard('模擬テスト', mocks.length ? '前回' + mocks[mocks.length - 1].score + '点・最高' + best + '点' : '五択' + st.mcqTotal + '問・100点満点', startMock, !st.mcqTotal),
+      tcard('模擬テスト', mocks.length ? '前回' + mocks[mocks.length - 1].score + '点・最高' + best + '点' : '四択' + st.mcqTotal + '問・100点満点', startMock, !st.mcqTotal),
       tcard('間違いから作る模擬テスト', weak ? '間違いを分析して五択を50問以上作る' + (genQs().length ? '・作った' + genQs().length + '問' : '') : 'まだ間違いなし', openGen, !genWeak().length),
       tcard('苦手だけ', weak ? weak + '問をもう一度' : '間違いなし', function () { startSession({ mode: 'weak' }, '苦手だけ'); }, !weak),
     ]));
@@ -2509,7 +2509,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     return s.length > 90 ? s.slice(0, 90) + '…' : s;
   }
   function savedKind(it) {
-    var k = { mcq: '五択', tf: '○×', cloze: '穴うめ', recall: '想起カード', essay: '記述', sort: '仕分け', order: '並べかえ' };
+    var k = { mcq: '四択', tf: '○×', cloze: '穴うめ', recall: '想起カード', essay: '記述', sort: '仕分け', order: '並べかえ' };
     return k[it.t] || '';
   }
   function lecName(n) { return n && LEC[n] ? LEC[n] : 'その他'; }
@@ -3533,7 +3533,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     if (i >= 0) l.splice(i, 1); else l.push(key);
     setSetting('noted', l);
   }
-  var KIND = { mcq: '五択', tf: '○×', cloze: '穴うめ', essay: '記述', sort: '全体マップ', order: '全体マップ' };
+  var KIND = { mcq: '四択', tf: '○×', cloze: '穴うめ', essay: '記述', sort: '全体マップ', order: '全体マップ' };
 
   // 間違えた問題を「ノートに書く1行」ごとにまとめる（○×は元の五択とひとまとめ）
   function buildNotes() {
@@ -4902,7 +4902,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       h('label', { for: 'test-date' }, 'テストの日'),
       date,
       h('p', { class: 'note' }, '入れると、テストの日までに間に合うように復習の間隔を縮めます。'),
-      h('p', { class: 'note' }, '期末試験：' + EXAM.label + '（予定表より）。自分で日を入れていないときは、この日を使います。'),
+      h('p', { class: 'note' }, 'テスト：' + EXAM.label + '。自分で日を入れていないときは、この日を使います。'),
       state.settings.testDate ? h('button', { class: 'link', type: 'button', onclick: function () { setSetting('testDate', null); } }, 'テストの日を消す') : null));
     p.appendChild(h('div', { class: 'field' },
       h('span', null, '文字の大きさ'),
