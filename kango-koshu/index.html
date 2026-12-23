@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>公衆衛生看護ドリル</title>
-<meta name="drill-build" content="20261219-2300">
+<meta name="drill-build" content="20261223-1100">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -27,10 +27,11 @@ if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(
 <meta name="claude:search" content="公衆衛生看護の勉強ドリル。厚生労働省が公開している保健師国家試験の過去問（出典つき）を、間隔反復で解いて覚える。">
 <!--
  作り方メモ — 公衆衛生看護ドリル（seiri/ 生理学ドリルを元に作った。2026-12-18）
- ・中身は厚生労働省が公開している保健師国家試験の過去問だけ（ゆうさんの講義資料は後から別の区分で足す）。
+ ・中身は厚生労働省が公開している保健師国家試験の過去問と、公衆衛生看護学概論の授業プリント（2026-12-23 に追加）。
  ・1つ選ぶ問題は group 'jishu'（実力・模擬テストの計算に使う）、2つ選ぶ問題は group 'kokushi'（it.aa に正解の番号）。
    ・授業の課題1（公衆衛生看護学概論）の問題は group 'kadai1'（重要、国試より上。lec なし）。
- ・lec は試験の回（112＝第112回）。LEC に回と年月を書き、LEC_FIRST/LEC_LAST を合わせる。
+ ・授業プリントの問題は group 'print'（穴うめ）、'map'（仕分け・並べかえ）、'deru'（プリントに「試験に出る」とメモがあった所）。lec は授業の回（1〜11）。tip は答えを見たあとに出す注意書き。
+ ・国試の lec は試験の回（112＝第112回）。LEC に回と年月を書き、LEC_FIRST/LEC_LAST を合わせる。
  ・各問の ref は「出典：第◯回保健師国家試験 午前◯（厚生労働省ホームページの問題を加工して作成）」。解説は Claude が作成。
  ・保存キーは kk100-、クラウドは progress-kangokoshu、コインの教科キーは kangokoshu。
 -->
@@ -1323,7 +1324,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['kadai1', 'jishu', 'recall', 'map', 'hatten', 'print', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kokushi', 'kiso', 'akaao', 'kijutsu', 'hosoku'];
+  var GROUP_ORDER = ['deru', 'kadai1', 'print', 'map', 'jishu', 'recall', 'hatten', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kokushi', 'kiso', 'akaao', 'kijutsu', 'hosoku'];
   var TIER_ORDER = { daiji: 0, ichiou: 1 };
   var DAY = 86400000;
 
@@ -1668,6 +1669,16 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   document.body.appendChild(panelHost);
 
   var LEC = {
+    1: '授業 公衆衛生・公衆衛生看護とは',
+    2: '授業 公衆衛生看護の基盤理念',
+    4: '授業 歴史(1) 英国と米国',
+    5: '授業 歴史(2) 日本',
+    6: '授業 人口・疾病・社会の変化',
+    7: '授業 社会情勢と環境の変化',
+    8: '授業 公衆衛生看護の対象',
+    9: '授業 活動の場(1) 行政機関',
+    10: '授業 活動の場(2) 職域・学校',
+    11: '授業 活動の場(3) 医療・福祉施設',
     112: '令和8年2月',
     111: '令和7年2月',
     110: '令和6年2月',
@@ -1681,8 +1692,13 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     105: '平成31年2月',
     106: '令和2年2月',
   };
-  var LEC_FIRST = 101, LEC_LAST = 112;
+  var LEC_FIRST = 1, LEC_LAST = 112;
+  // 回の並び：授業（1〜11回）を先に、そのあと国試を新しい順に
+  var LEC_ORDER = Object.keys(LEC).map(Number).sort(function (a, b) { var x = a > 100, y = b > 100; return x !== y ? (x ? 1 : -1) : x ? b - a : a - b; });
   var ROWS = [
+    { tier: 'daiji', label: '「試験に出る」とメモした所', sub: 'プリントに「試験に出る」「覚える」と書いてあった所', groups: ['deru'], hot: 1 },
+    { tier: 'daiji', label: '授業プリントの穴うめ', sub: '第1〜11回のマーカーと手書きの穴うめから（第3回はなし）', groups: ['print'], hot: 1 },
+    { tier: 'daiji', label: '授業プリントの仕分け・並べかえ', sub: '年代の順番や、まぎらわしい言葉の区別', groups: ['map'], hot: 1 },
     { tier: 'daiji', label: '課題1（授業の小テスト）', sub: '公衆衛生看護学概論の課題1で出た問題（重要）', groups: ['kadai1'], hot: 1 },
     { tier: 'daiji', label: '保健師国試（1つ選ぶ）', sub: '厚生労働省の保健師国家試験から（出典つき）', groups: ['jishu'], hot: 1 },
     { tier: 'daiji', label: '保健師国試（2つ選ぶ）', sub: '正解を2つとも選ぶ問題', groups: ['kokushi'], hot: 1 },
@@ -2363,8 +2379,11 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         h('div', { class: 'blk-grid' }, cards.filter(Boolean)));
     }
     var hotAt = out.length;
-    out.push(block('b-hot', '重要', '授業の課題1で出た問題と、厚生労働省が公開している保健師国試の過去問（出典つき）', [
-      gcard('課題1（授業の小テスト）', ['kadai1'], 'テストに出そうな問題。まずはここから'),
+    out.push(block('b-hot', '重要', '授業プリントと課題1、厚生労働省が公開している保健師国試の過去問（出典つき）', [
+      gcard('「試験に出る」とメモした所', ['deru'], 'プリントに「試験に出る」「覚える」と書いてあった所'),
+      gcard('授業プリントの穴うめ', ['print'], '第1〜11回のマーカーと穴うめから（第3回はなし）'),
+      gcard('授業プリントの仕分け・並べかえ', ['map'], '年代の順番・まぎらわしい言葉の区別'),
+      gcard('課題1（授業の小テスト）', ['kadai1'], '授業の小テスト。テストに出そうな問題'),
       gcard('保健師国試（1つ選ぶ）', ['jishu'], '状況設定問題も入っています'),
       gcard('保健師国試（2つ選ぶ）', ['kokushi'], '正解を2つとも選ぶと答え合わせ'),
     ]));
@@ -2404,14 +2423,14 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       tcard('苦手だけ', weak ? weak + '問をもう一度' : '間違いなし', function () { startSession({ mode: 'weak' }, '苦手だけ'); }, !weak),
     ]));
     var lecs = h('div', { class: 'lecs' });
-    for (var n = LEC_LAST; n >= LEC_FIRST; n--) {
+    LEC_ORDER.forEach(function (n) {
       (function (n) {
         var cnt = ITEMS.filter(function (it) { return it.lec === n; }).length;
         lecs.appendChild(h('button', { class: 'lec', type: 'button', disabled: !cnt,
           onclick: function () { startSession({ mode: 'lec', lec: n }, '第' + n + '回 ' + LEC[n]); } },
           h('b', null, '第' + n + '回'), LEC[n], lecProg(n, fk)));
       })(n);
-    }
+    });
     out.push(h('section', { class: 'blk b-lec' },
       h('div', { class: 'blk-head' }, h('h2', null, '回ごと'), h('p', null, 'その回の問題を全部まとめて')), lecs));
 
@@ -2596,7 +2615,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     else if (it.t === 'mcq' && it.group === 'kokushi') kind = '国試 ' + it.no + (it.aa ? '（2つ選ぶ）' : '');
     else if (it.t === 'mcq') kind = '国試 ' + it.no;
     else if (it.t === 'tf') kind = '○×' + fromLabel(it);
-    else if (it.t === 'cloze') kind = it.group === 'print' ? (it.pr === 'sense' ? '感覚の生理プリントの穴うめ' : '内分泌まとめプリントの穴うめ') : '講義の要点の穴うめ';
+    else if (it.t === 'cloze') kind = it.group === 'deru' ? '試験に出るメモの穴うめ' : it.group === 'print' ? '授業プリントの穴うめ' : '講義の要点の穴うめ';
     else if (it.t === 'sort') kind = '全体マップ・仕分け';
     else if (it.t === 'order') kind = '全体マップ・並べかえ';
     else kind = '記述の練習';
@@ -2686,6 +2705,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     });
     card.appendChild(p);
     if (it.note) card.appendChild(h('p', { class: 'note' }, it.note));
+    if (q.revealed && it.tip) card.appendChild(h('p', { class: 'note' }, '※ ' + it.tip));
     if (q.revealed) card.appendChild(h('p', { class: 'ref' }, (/^出典/.test(it.ref) ? '' : '根拠：') + it.ref));
   }
 
@@ -3076,7 +3096,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       if (ui.recHide || !r || r.total < 5 || r.ok / r.total >= 0.5) return null;
       if (r.opts && r.opts.groups && (r.opts.groups.indexOf('kiso') >= 0 || r.opts.groups.indexOf('map') >= 0)) return null;
       head = '今回は解けた問題が少なめでした';
-      body = 'やさしい入門問題か全体マップから始めるのがおすすめです。';
+      body = '授業プリントの仕分け・並べかえで、言葉を整理してから解くのがおすすめです。';
     }
     function go(g, label) { return function () { startSession({ mode: 'group', groups: [g] }, label); }; }
     return h('section', { class: 'rec-box', 'aria-label': 'おすすめ' },
@@ -3085,8 +3105,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       h('div', { class: 'rec-btns' },
         kx.total ? h('button', { class: 'rec-yes', type: 'button', onclick: go('kiso', 'やさしい入門問題') },
           'はい、やさしい問題から', h('small', null, kx.total + '問・3択')) : null,
-        mx.total ? h('button', { class: 'rec-yes alt', type: 'button', onclick: go('map', '全体マップ') },
-          '全体マップから', h('small', null, '仕分けで全体をつかむ')) : null,
+        mx.total ? h('button', { class: 'rec-yes alt', type: 'button', onclick: go('map', '授業プリントの仕分け・並べかえ') },
+          '仕分け・並べかえから', h('small', null, 'まぎらわしい言葉を整理')) : null,
         h('button', { class: 'rec-no', type: 'button', onclick: function () {
           if (where === 'home') setSetting('recNo', S.addDays(today(), 7)); else { ui.recHide = true; render(); }
         } }, where === 'home' ? 'いいえ、このまま進める' : 'いいえ、このままでいい')));
@@ -3976,7 +3996,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
 
     // ---- ここから下は必要なときだけ ----
     var lecStat = {};
-    for (var n = LEC_FIRST; n <= LEC_LAST; n++) lecStat[n] = { miss: 0, open: 0, total: 0 };
+    for (var n = LEC_FIRST; n <= LEC_LAST; n++) if (LEC[n]) lecStat[n] = { miss: 0, open: 0, total: 0 };
     ITEMS.forEach(function (it) { if (lecStat[it.lec]) lecStat[it.lec].total++; });
     var kinds = {};
     all.forEach(function (o) {
@@ -4625,6 +4645,9 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var out = [];
     // ---- はじめての人はこの順で ----
     var STEPS = [
+      { t: '「試験に出る」とメモした所', g: ['deru'], why: '数が少なくて、いちばん出そうな所から' },
+      { t: '授業プリントの穴うめ', g: ['print'], why: '授業の言葉を思い出せるようにする' },
+      { t: '授業プリントの仕分け・並べかえ', g: ['map'], why: '年代の順番と、似た言葉の区別をつける' },
       { t: '課題1（授業の小テスト）', g: ['kadai1'], why: 'テストに出そうな課題1の問題を先に固める' },
       { t: '保健師国試（1つ選ぶ）', g: ['jishu'], why: 'まずは1つ選ぶ問題で出題のされ方に慣れる' },
       { t: '保健師国試（2つ選ぶ）', g: ['kokushi'], why: '正解を2つとも選ぶ問題で仕上げる' },
@@ -4668,6 +4691,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         fn ? h('button', { class: 'link', type: 'button', onclick: function () { closePanel(); fn(); } }, 'これを解く') : null);
     }
     var groups = [
+      ['「試験に出る」とメモした所', ['deru']], ['授業プリントの穴うめ', ['print']], ['授業プリントの仕分け・並べかえ', ['map']],
       ['課題1（授業の小テスト）', ['kadai1']], ['保健師国試（1つ選ぶ）', ['jishu']], ['保健師国試（2つ選ぶ）', ['kokushi']],
     ];
     var mocks = state.mocks || [];
@@ -4691,7 +4715,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         return x.total ? row(g[0], x, function () { startSession({ mode: 'group', groups: g[1] }, g[0]); }) : null;
       })),
       h('h3', null, '回ごと'),
-      h('ul', { class: 'pr-list' }, Object.keys(LEC).map(function (k) {
+      h('ul', { class: 'pr-list' }, LEC_ORDER.map(function (k) {
         var n = +k;
         var x = allStats(st, function (it) { return it.lec === n && it.tier === 'daiji'; });
         return x.total ? row('第' + n + '回 ' + LEC[n], x, function () { startSession({ mode: 'lec', lec: n }, '第' + n + '回 ' + LEC[n]); }) : null;
