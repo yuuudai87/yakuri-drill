@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>臨地実習要項 小テスト対策ドリル</title>
+<meta name="drill-build" content="20261223-2330">
+<script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策） */
+(function () { try {
+  var m = document.querySelector('meta[name="drill-build"]'); if (!m || !window.fetch) return;
+  var cur = m.getAttribute('content');
+  fetch(location.pathname + '?nc=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.text() : ''; })
+    .then(function (t) {
+      var x = t.match(/<meta name="drill-build" content="([^"]+)"/);
+      if (!x || x[1] === cur) return;
+      var k = 'drill_reload_' + location.pathname + '_' + x[1];
+      try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+      location.replace(location.pathname + '?v=' + encodeURIComponent(x[1]) + location.hash);
+    }).catch(function () {});
+} catch (e) {} })();
+</script>
+<script src="../sfx.js?v=3"></script>
+<script src="data.js?v=20261223-2330"></script>
+<style>
+:root{--ink:#1d2330;--sub:#5b6474;--blue:#1f5fbf;--ok:#1d8a4a;--ng:#c0392b;--bg:#f5f7fb;--card:#fff;--line:#dfe4ec;--sun:#fff6dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:640px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:20px;margin:6px 0 4px}
+.lead{color:var(--sub);font-size:14px;margin:0 0 14px}
+.btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;margin:0 0 8px;font:inherit;color:inherit;cursor:pointer}
+.btn b{display:block}
+.btn small{color:var(--sub)}
+.btn.main{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.main small{color:#dce8ff}
+.btn:disabled{opacity:.45}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin-bottom:8px}
+.top a{color:var(--blue);text-decoration:none}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--blue)}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tag{display:inline-block;font-size:12px;color:var(--blue);background:#e8f0fd;border-radius:6px;padding:1px 8px;margin-bottom:6px}
+.q{font-weight:700;margin:0 0 12px;font-size:17px}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;margin:0 0 8px;font:inherit;color:inherit;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:#eaf7ef}
+.opt.ng{border-color:var(--ng);background:#fdecea}
+.opt .why{display:block;font-size:14px;margin-top:4px;color:var(--sub)}
+.opt.ok .why{color:var(--ok)}
+.opt.ng .why,.opt.wrong .why{color:var(--ng)}
+.mark{font-weight:700;margin-right:6px}
+.res{font-weight:700;font-size:18px;margin:4px 0 10px}
+.res.ok{color:var(--ok)}.res.ng{color:var(--ng)}
+.next{margin-top:10px}
+.big{font-size:40px;font-weight:800;margin:8px 0}
+.small{font-size:13px;color:var(--sub)}
+.sfx{font-size:13px;color:var(--sub);margin-top:16px}
+.list li{margin-bottom:6px}
+</style>
+</head><body><main id="app"></main>
+<script>
+(function () {
+var app = document.getElementById('app');
+var KEY = 'jisshu_drill_v1';
+var st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+st.wrong = st.wrong || {}; st.seen = st.seen || {};
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+Q.forEach(function (q, i) { q.id = i; });
+function h(tag, attrs, kids) {
+  var e = document.createElement(tag);
+  if (attrs) for (var k in attrs) { if (k === 'class') e.className = attrs[k]; else if (k === 'on') e.onclick = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  [].concat(kids || []).forEach(function (c) { if (c == null) return; e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function catName(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i].name; return id; }
+function wrongList() { return Q.filter(function (q) { return st.wrong[q.id]; }); }
+
+function home() {
+  app.innerHTML = '';
+  var seen = Object.keys(st.seen).length, w = wrongList().length;
+  app.appendChild(h('h1', null, '臨地実習要項 小テスト対策'));
+  app.appendChild(h('p', { class: 'lead' }, '実習要項 1〜20ページから' + Q.length + '問。まちがえた選択肢にも「なぜちがうか」が出ます。解いた問題 ' + seen + '／' + Q.length));
+  app.appendChild(h('button', { class: 'btn main', on: function () { start(Q.slice()); } }, [h('b', null, '全部とく（★数字・基準値から順に）'), h('small', null, Q.length + '問')]));
+  app.appendChild(h('button', { class: 'btn main', on: function () { start(shuffle(Q).slice(0, 20)); } }, [h('b', null, 'ランダム20問'), h('small', null, '全範囲からまぜて出題')]));
+  var wb = h('button', { class: 'btn', on: function () { start(shuffle(wrongList())); } }, [h('b', null, 'まちがえた問題だけ'), h('small', null, w + '問（正解すると消えます）')]);
+  if (!w) wb.disabled = true;
+  app.appendChild(wb);
+  app.appendChild(h('p', { class: 'small' }, '分野ごとに解く'));
+  CATS.forEach(function (c) {
+    var qs = Q.filter(function (q) { return q[0] === c.id; });
+    var cw = qs.filter(function (q) { return st.wrong[q.id]; }).length;
+    app.appendChild(h('button', { class: 'btn', on: function () { start(qs.slice()); } }, [h('b', null, c.name), h('small', null, qs.length + '問' + (cw ? '・まちがい ' + cw : ''))]));
+  });
+  if (window.DrillSfx) {
+    var cb = h('input', { type: 'checkbox' }); cb.checked = DrillSfx.isOn();
+    cb.onchange = function () { DrillSfx.setOn(cb.checked); };
+    app.appendChild(h('label', { class: 'sfx' }, [cb, ' 結果の効果音を鳴らす']));
+  }
+  app.appendChild(h('p', { class: 'small' }, '出典：目白大学看護学部 臨地実習要項（学生が配布された冊子）。問題は要項の文章だけから作っています。'));
+}
+
+var run;
+function start(list) { if (!list.length) return; run = { list: list, i: 0, ok: 0 }; ask(); window.scrollTo(0, 0); }
+function ask() {
+  var q = run.list[run.i];
+  app.innerHTML = '';
+  app.appendChild(h('div', { class: 'top' }, [h('a', { href: '#', on: function (e) { e.preventDefault(); home(); } }, '‹ もどる'), h('span', null, (run.i + 1) + ' / ' + run.list.length + '　正解 ' + run.ok)]));
+  var bar = h('div', { class: 'bar' }, h('i', { style: 'width:' + (run.i / run.list.length * 100) + '%' }));
+  app.appendChild(bar);
+  var card = h('div', { class: 'qcard' });
+  card.appendChild(h('span', { class: 'tag' }, catName(q[0]) + '　要項' + q[1]));
+  card.appendChild(h('p', { class: 'q' }, q[2]));
+  var opts = shuffle([0, 1, 2, 3]);
+  var btns = [];
+  var done = false;
+  opts.forEach(function (k) {
+    var b = h('button', { class: 'opt' }, [h('span', { class: 'mark' }), q[3 + k][0]]);
+    b.onclick = function () {
+      if (done) return; done = true;
+      var right = k === 0;
+      if (right) { run.ok++; delete st.wrong[q.id]; } else { st.wrong[q.id] = 1; }
+      st.seen[q.id] = 1; save();
+      btns.forEach(function (o) {
+        var kk = o.k, el = o.b;
+        el.querySelector('.mark').textContent = kk === 0 ? '○' : '×';
+        if (kk === 0) el.classList.add('ok'); else if (el === b) el.classList.add('ng'); else el.classList.add('wrong');
+        el.appendChild(h('span', { class: 'why' }, (kk === 0 ? '正解：' : 'ちがう：') + q[3 + kk][1]));
+      });
+      card.insertBefore(h('p', { class: 'res ' + (right ? 'ok' : 'ng') }, right ? '○ 正解！' : '× ざんねん'), card.children[1]);
+      var nx = h('button', { class: 'btn main next', on: next }, h('b', null, run.i + 1 < run.list.length ? '次の問題へ' : '結果を見る'));
+      app.appendChild(nx);
+    };
+    btns.push({ k: k, b: b });
+    card.appendChild(b);
+  });
+  app.appendChild(card);
+}
+function next() { run.i++; if (run.i < run.list.length) { ask(); window.scrollTo(0, 0); } else finish(); }
+function finish() {
+  app.innerHTML = '';
+  var n = run.list.length, rate = Math.round(run.ok / n * 100);
+  app.appendChild(h('h1', null, '結果'));
+  app.appendChild(h('p', { class: 'big' }, run.ok + ' / ' + n + '（' + rate + '%）'));
+  var w = run.list.filter(function (q) { return st.wrong[q.id]; });
+  if (w.length) {
+    app.appendChild(h('p', { class: 'small' }, 'まちがえた問題'));
+    var ul = h('ul', { class: 'list' });
+    w.forEach(function (q) { ul.appendChild(h('li', null, q[2] + ' → ' + q[3][0])); });
+    app.appendChild(ul);
+    app.appendChild(h('button', { class: 'btn main', on: function () { start(shuffle(w)); } }, h('b', null, 'まちがえた問題をもう一度')));
+  }
+  app.appendChild(h('button', { class: 'btn', on: home }, h('b', null, 'メニューにもどる')));
+  try { if (window.DrillSfx) DrillSfx.result(run.ok, n); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+home();
+})();
+</script>
+</body></html>
