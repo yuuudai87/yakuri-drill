@@ -8,13 +8,13 @@
 <meta name="drill-build" content="20261215-1720">
 <script>/* 新しい版が出ていたら自動で読みなおす（キャッシュ対策） */
 (function(){try{var m=document.querySelector('meta[name="drill-build"]');if(!m||!window.fetch)return;var cur=m.getAttribute('content');
-fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+fetch(location.pathname,{cache:'no-cache'}).then(function(r){return r.ok?r.text():''}).then(function(t){
 var x=t.match(/<meta name="drill-build" content="([^"]+)"/);if(!x||x[1]===cur)return;var k='drill_reload_'+location.pathname+'_'+x[1];
 try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(x[1])+location.hash)}).catch(function(){})}catch(e){}})();
 </script>
 <script src="../coins.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap"></noscript>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef3ff,#0d1430);--card:light-dark(#ffffff,#18224a);--ink:light-dark(#16204a,#eef2ff);--sub:light-dark(#55608a,#aab4dd);--blue:#2457d6;--deep:#142a6e;--gold:#ffc83a;--red:#e2453c;--green:#1f9d63;--line:light-dark(#d6def5,#2c3a70)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}

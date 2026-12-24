@@ -1,4 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preload" href="questions.json" as="fetch" crossorigin>
 <title>薬理学 国試ドリル</title>
 <meta name="drill-build" content="20261224-1400">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
@@ -6,7 +7,7 @@
 (function () { try {
   var m = document.querySelector('meta[name="drill-build"]'); if (!m || !window.fetch) return;
   var cur = m.getAttribute('content');
-  fetch(location.pathname + '?nc=' + Date.now(), { cache: 'no-store' })
+  fetch(location.pathname, { cache: 'no-cache' })
     .then(function (r) { return r.ok ? r.text() : ''; })
     .then(function (t) {
       var x = t.match(/<meta name="drill-build" content="([^"]+)"/);
@@ -44,7 +45,7 @@ if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap"></noscript>
 <style>
 /* layout: 1列の答案用紙。カード＝用紙の区画、出題中の操作は画面の下に固定 */
 :root {
@@ -3916,14 +3917,17 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   }
   function boot(data) {
     state = S.merge(S.emptyState(), loadLocal());
-    var gl = fetch('glossary.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
-    var nt = fetch('notes.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
-    Promise.all([loadQuestions(), gl, nt]).then(function (res) {
-      var qs = res[0];
-      setupGloss(res[1]);
-      NOTES = res[2] || [];
-      NBYID = {};
-      NOTES.forEach(function (n) { NBYID[n.id] = n; });
+    // 問題がそろったらすぐ表示する。ノート・用語集はあとから届いたら反映（読みこみを速くするため）
+    var ready = false;
+    function later() { if (ready && (ui.view === 'home' || ui.view === 'notes' || ui.view === 'note')) render(); }
+    function extras() { // 問題を先に読みこみ、表示してからノート・用語集を取りにいく（回線を問題にゆずる）
+      fetch('glossary.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+        .then(function (g) { setupGloss(g); later(); });
+      fetch('notes.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+        .then(function (ns) { NOTES = ns || []; NBYID = {}; NOTES.forEach(function (n) { NBYID[n.id] = n; }); later(); });
+    }
+    loadQuestions().then(function (qs) {
+      ready = true; setTimeout(extras, 0);
       ITEMS = qs;
       BYID = {};
       qs.forEach(function (q) { BYID[q.id] = q; });

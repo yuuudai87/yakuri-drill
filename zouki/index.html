@@ -7,7 +7,7 @@
 (function () { try {
   var m = document.querySelector('meta[name="drill-build"]'); if (!m || !window.fetch) return;
   var cur = m.getAttribute('content');
-  fetch(location.pathname + '?nc=' + Date.now(), { cache: 'no-store' })
+  fetch(location.pathname, { cache: 'no-cache' })
     .then(function (r) { return r.ok ? r.text() : ''; })
     .then(function (t) {
       var x = t.match(/<meta name="drill-build" content="([^"]+)"/);
@@ -25,7 +25,7 @@
 <title>臓器名 漢字ドリル</title>
 <meta name="claude:search" content="臓器や骨の名前を漢字で書けるようにする学習ドリル。図の印の場所の名前を紙に書いて答え合わせするカードと、漢字を入力するテスト、間違えた語だけの復習がある。体のイラストをタップすると、その部位の名前の一覧が出る全体マップ付き。解剖図の名称暗記、単語カードに似たアプリ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap"></noscript>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#141618);--ink:light-dark(#151515,#f1efec);--sub:light-dark(#5b5f63,#a9adb1);--line:light-dark(#e2e4e6,#2c3034);--panel:light-dark(#f4f1ee,#1d2023);--red:light-dark(#c4132b,#ff5a6a);--teal:light-dark(#1f6f78,#5cc3cc);--ok:light-dark(#1f7a3a,#5fd07f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
