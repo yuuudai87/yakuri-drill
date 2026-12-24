@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>薬理学 国試ドリル</title>
-<meta name="drill-build" content="20261219-2300">
+<meta name="drill-build" content="20261224-1400">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -1530,7 +1530,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
 
   var LEC = {
     1: '総論・作用点', 2: '薬物動態・管理', 3: '自律神経', 4: '副交感・麻酔',
-    5: '中枢神経・精神', 6: 'パーキンソン・鎮痛', 7: '循環器', 8: '利尿・血液・呼吸', 9: '消化器',
+    5: '中枢神経・精神', 6: 'パーキンソン・鎮痛', 7: '循環器', 8: '利尿・血液・呼吸', 9: '消化器', 13: '抗がん薬・免疫',
   };
   var NOTES = [], NBYID = {};
   var ROWS = [
@@ -1768,7 +1768,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     var groups = [];
     var mine = GLOSS.filter(function (e) { return st.indexOf(e.w) >= 0; });
     if (mine.length) groups.push(h('section', { class: 'dict-group' }, h('h3', null, '★ 苦手な語句（' + mine.length + '）'), mine.map(item)));
-    for (var n = 1; n <= 8; n++) {
+    for (var n = 1; n <= 14; n++) {
       var list = GLOSS.filter(function (e) { return e.lec === n; });
       if (list.length) groups.push(h('section', { class: 'dict-group' }, h('h3', null, '第' + n + '回 ' + LEC[n]), list.map(item)));
     }
@@ -2252,7 +2252,8 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       tcard('苦手だけ', weak ? weak + '問をもう一度' : '間違いなし', function () { startSession({ mode: 'weak' }, '苦手だけ'); }, !weak),
     ]));
     var lecs = h('div', { class: 'lecs' });
-    for (var n = 1; n <= 9; n++) {
+    for (var n = 1; n <= 14; n++) {
+      if (!LEC[n]) continue;
       (function (n) {
         var cnt = ITEMS.filter(function (it) { return it.lec === n; }).length;
         lecs.appendChild(h('button', { class: 'lec', type: 'button', disabled: !cnt,
@@ -3224,7 +3225,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       h('button', { class: 'close', type: 'button', 'aria-label': 'ホームへ戻る', onclick: goHome }, '←'),
       h('h1', { class: 'note-h1' }, ui.konly ? '国試だけのノート' : 'まとめノート'))];
     var tab = ui.ntab || 0, q = ui.nq || '';
-    var tabs = h('div', { class: 'ntabs', role: 'group', 'aria-label': '講義をえらぶ' }, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (L) {
+    var tabs = h('div', { class: 'ntabs', role: 'group', 'aria-label': '講義をえらぶ' }, [0].concat(Object.keys(LEC).map(Number)).map(function (L) {
       if (L && !NOTES.some(function (s) { return s.lec === L; })) return null;
       return h('button', { class: 'ntab' + (tab === L ? ' on' : ''), type: 'button', 'aria-pressed': tab === L ? 'true' : 'false',
         onclick: function () { ui.ntab = L; render(); } }, L ? '講義' + L : '全部');
@@ -3463,7 +3464,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
 
     // ---- 分析 ----
     var lecStat = {};
-    for (var n = 1; n <= 8; n++) lecStat[n] = { miss: 0, open: 0, total: 0 };
+    Object.keys(LEC).forEach(function (n) { lecStat[n] = { miss: 0, open: 0, total: 0 }; });
     ITEMS.forEach(function (it) { if (lecStat[it.lec]) lecStat[it.lec].total++; });
     var kinds = {};
     list.forEach(function (g) {
