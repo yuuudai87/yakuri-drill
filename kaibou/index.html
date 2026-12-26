@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>解剖学100点ドリル</title>
-<meta name="drill-build" content="20261226-1930">
+<meta name="drill-build" content="20261226-1940">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -27,7 +27,7 @@ if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(
 <meta name="claude:search" content="解剖学の試験対策ドリル。秋学期の補充問題（期末試験に出題予定）と類題、授業スライド（感覚器系）、看護師国家試験の過去問から、間隔反復で解いて覚える。">
 <!--
  作り方メモ — 解剖学ドリル（fukushi/ 解剖学ドリルを元に作った。2026-12-24）
- ・重要の順：秋学期前半の補充問題20問（group hojyu、先生が「期末試験に全て出題予定・そのまま出さない」と配布）→ その類題（hojyu_r）→ 補充問題その2（hojyu2）→ 類題（hojyu2_r）→ 秋の感覚器の想起カード（recall）→ 国試（kokushi）。
+ ・重要の順：補充問題40問（前半 S1- とその2 S2- をまぜて group hojyu、先生が「期末試験に全て出題予定・そのまま出さない」と配布）→ 類題60問（hojyu_r）→ 秋の感覚器の想起カード（recall）→ 国試（kokushi）。
  ・補充問題の正答はプリントに無いので Claude が確かめて決めた（PTOT第56回は厚労省の正答で確認）。図は写真から切り出して img/ に置き、it.img で表示する。
  ・春学期（haru・haru_k・haru_t）はゆうさん曰く「ほとんど出ない」ので tier ichiou にして後ろへ回した。補充問題と同じ国試（107B26・105B26・106A27・111B77）は国試グループから外した。
  ・保存キーは kb100-、クラウドは progress-kaibou、コインの教科キーは kaibou。
@@ -1323,7 +1323,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['hojyu', 'hojyu_r', 'hojyu2', 'hojyu2_r', 'recall', 'kokushi', 'haru_t', 'haru_k', 'haru', 'jugyo', 'kaito', 'kakomon', 'kokushi', 'hatten', 'print', 'map', 'shiryo_tf', 'jishu', 'recall', 'map', 'hatten', 'print', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'akaao', 'kokushi', 'kijutsu', 'hosoku'];
+  var GROUP_ORDER = ['hojyu', 'hojyu_r', 'recall', 'kokushi', 'haru_t', 'haru_k', 'haru', 'jugyo', 'kaito', 'kakomon', 'kokushi', 'hatten', 'print', 'map', 'shiryo_tf', 'jishu', 'recall', 'map', 'hatten', 'print', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'akaao', 'kokushi', 'kijutsu', 'hosoku'];
   var TIER_ORDER = { daiji: 0, ichiou: 1 };
   var DAY = 86400000;
 
@@ -1673,10 +1673,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   };
   var LEC_FIRST = 1, LEC_LAST = 2;
   var ROWS = [
-    { tier: 'daiji', label: '秋学期前半の補充問題', sub: '期末試験に出題予定（プリント）', groups: ['hojyu'], hot: 1 },
+    { tier: 'daiji', label: '補充問題（期末に出題予定）', sub: '前半とその2をまぜた40問', groups: ['hojyu'], hot: 1 },
     { tier: 'daiji', label: '補充問題の類題', sub: '言い回しを変えた問題', groups: ['hojyu_r'], hot: 1 },
-    { tier: 'daiji', label: '補充問題（その2）', sub: '期末試験に出題予定（プリント）', groups: ['hojyu2'], hot: 1 },
-    { tier: 'daiji', label: '補充問題（その2）の類題', sub: '言い回しを変えた問題', groups: ['hojyu2_r'], hot: 1 },
     { tier: 'daiji', label: '秋の授業：感覚器の想起カード', sub: 'スライドの赤字・青字・囲み枠から', groups: ['recall'], hot: 1 },
     { tier: 'daiji', label: '国試の過去問', sub: '看護師国家試験から（出典つき）', groups: ['kokushi'], hot: 1 },
     { tier: 'daiji', label: '春学期の小テスト', sub: '春学期（ほとんど出ない）', groups: ['haru_t'], hot: 1 },
@@ -2361,10 +2359,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var hotAt = out.length;
     var jugyoN = ITEMS.filter(function (it) { return it.group === 'jugyo'; }).length;
     out.push(block('b-hot', '重要', '出る順：補充問題（期末試験に出題予定）→ 類題 → 秋の授業スライド → 国試', [
-      gcard('秋学期前半の補充問題', ['hojyu'], '感覚器・神経系の20問。期末試験に全問出題予定（そのままではない）'),
-      gcard('補充問題の類題', ['hojyu_r'], '言い回しや問い方を変えた31問'),
-      gcard('補充問題（その2）', ['hojyu2'], '認知症・脳神経・自律神経・筋・骨・関節の20問'),
-      gcard('補充問題（その2）の類題', ['hojyu2_r'], '言い回しや問い方を変えた29問'),
+      gcard('補充問題（期末に出題予定）', ['hojyu'], '前半（感覚器・神経系）とその2（認知症・脳神経・自律神経・筋・骨・関節）をまぜた40問'),
+      gcard('補充問題の類題', ['hojyu_r'], '言い回しや問い方を変えた60問（まぜて出題）'),
       gcard('秋の授業：感覚器の想起カード', ['recall'], '感覚器系1・2のスライドから193問'),
       gcard('国試の過去問', ['kokushi'], '看護師国試から感覚器・神経・筋・骨・関節の40問・出典つき'),
     ]));
@@ -2602,10 +2598,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   function tags(it) {
     var kind;
     if (it.group === 'jugyo') kind = '授業のテスト' + (it.no ? ' 問' + it.no : '');
-    else if (it.group === 'hojyu') kind = '秋学期前半の補充問題';
+    else if (it.group === 'hojyu') kind = '補充問題（期末に出題予定）';
     else if (it.group === 'hojyu_r') kind = '補充問題の類題';
-    else if (it.group === 'hojyu2') kind = '補充問題（その2）';
-    else if (it.group === 'hojyu2_r') kind = '補充問題（その2）の類題';
     else if (it.group === 'recall') kind = '秋の授業スライド・想起カード';
     else if (it.group === 'haru_t') kind = '春学期の小テスト';
     else if (it.group === 'haru_k') kind = '春学期の問題演習';
@@ -4592,9 +4586,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var out = [];
     // ---- はじめての人はこの順で ----
     var STEPS = [
-      { t: '秋学期前半の補充問題', g: ['hojyu'], why: '期末試験に出ると予告された問題' },
-      { t: '補充問題（その2）', g: ['hojyu2'], why: 'こちらも予告された問題' },
-      { t: '補充問題の類題', g: ['hojyu_r', 'hojyu2_r'], why: '問い方が変わっても解けるか確認' },
+      { t: '補充問題（期末に出題予定）', g: ['hojyu'], why: '期末試験に出ると予告された40問' },
+      { t: '補充問題の類題', g: ['hojyu_r'], why: '問い方が変わっても解けるか確認' },
       { t: '秋の授業：感覚器の想起カード', g: ['recall'], why: 'スライドで強調された所' },
     ];
     var nextStep = -1;
@@ -4636,7 +4629,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         fn ? h('button', { class: 'link', type: 'button', onclick: function () { closePanel(); fn(); } }, 'これを解く') : null);
     }
     var groups = [
-      ['秋学期前半の補充問題', ['hojyu']], ['補充問題の類題', ['hojyu_r']], ['補充問題（その2）', ['hojyu2']], ['補充問題（その2）の類題', ['hojyu2_r']], ['秋の授業：感覚器の想起カード', ['recall']], ['国試の過去問', ['kokushi']], ['春学期の小テスト', ['haru_t']], ['春学期の問題演習', ['haru_k']], ['春学期の復習', ['haru']],
+      ['補充問題（期末に出題予定）', ['hojyu']], ['補充問題の類題', ['hojyu_r']], ['秋の授業：感覚器の想起カード', ['recall']], ['国試の過去問', ['kokushi']], ['春学期の小テスト', ['haru_t']], ['春学期の問題演習', ['haru_k']], ['春学期の復習', ['haru']],
     ];
     var mocks = state.mocks || [];
     return h('section', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': '進み具合' },

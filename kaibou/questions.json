@@ -1290,7 +1290,7 @@
 {
 "id": "S2-01",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問1",
 "q": "Alzheimer型認知症について正しいのはどれか。",
@@ -1314,7 +1314,7 @@
 {
 "id": "S2-02",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問2",
 "q": "大脳の領野と部位の組合せで正しいのはどれか。",
@@ -1338,7 +1338,7 @@
 {
 "id": "S2-03",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問3",
 "q": "脳脊髄液の流路において、第三脳室と第四脳室の間に位置するのはどれか。",
@@ -1364,7 +1364,7 @@
 {
 "id": "S2-04",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問4",
 "q": "副交感神経線維を含むのはどれか。2つ選べ。",
@@ -1394,7 +1394,7 @@
 {
 "id": "S2-05",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問5",
 "q": "神経核が橋に位置するのはどれか。",
@@ -1418,7 +1418,7 @@
 {
 "id": "S2-06",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問6",
 "q": "運動神経線維のみの脳神経はどれか。2つ選べ。",
@@ -1448,7 +1448,7 @@
 {
 "id": "S2-07",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問7",
 "q": "頭部CTを右に示す。論理的思考を制御する領域はどれか。",
@@ -1475,7 +1475,7 @@
 {
 "id": "S2-08",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問8",
 "q": "副交感神経の作用はどれか。2つ選べ。",
@@ -1505,7 +1505,7 @@
 {
 "id": "S2-09",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問9",
 "q": "交感神経系の緊張で弛緩するのはどれか。",
@@ -1529,7 +1529,7 @@
 {
 "id": "S2-10",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問10",
 "q": "平滑筋はどれか。",
@@ -1555,7 +1555,7 @@
 {
 "id": "S2-11",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問11",
 "q": "肩峰があるのはどれか。",
@@ -1581,7 +1581,7 @@
 {
 "id": "S2-12",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問12",
 "q": "右大腿骨前面を図に示す。大腿骨頸部（頚部）はどれか。",
@@ -1606,7 +1606,7 @@
 {
 "id": "S2-13",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問13",
 "q": "78歳の女性。自宅玄関で転倒してから起立歩行不能となり救急搬送された。来院時の単純エックス線画像を右に示す。最も考えられるのはどれか。",
@@ -1633,7 +1633,7 @@
 {
 "id": "S2-14",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問14",
 "q": "筋と支配神経の組合せで正しいのはどれか。",
@@ -1659,7 +1659,7 @@
 {
 "id": "S2-15",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問15",
 "q": "肋骨に付着する筋はどれか。",
@@ -1685,7 +1685,7 @@
 {
 "id": "S2-16",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問16",
 "q": "回旋筋腱板を構成する筋はどれか。2つ選べ。",
@@ -1715,7 +1715,7 @@
 {
 "id": "S2-17",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問17",
 "q": "右下腿後面を図に示す。ヒラメ筋の触知部位で最も適切なのはどれか。",
@@ -1742,7 +1742,7 @@
 {
 "id": "S2-18",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問18",
 "q": "咀嚼筋はどれか。2つ選べ。",
@@ -1772,7 +1772,7 @@
 {
 "id": "S2-19",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問19",
 "q": "関節とその形状の組合せについて正しいのはどれか。",
@@ -1798,7 +1798,7 @@
 {
 "id": "S2-20",
 "tier": "daiji",
-"group": "hojyu2",
+"group": "hojyu",
 "t": "mcq",
 "no": "問20",
 "q": "つま先を引きずって歩行しているとき、障害されているのはどれか。",
@@ -1822,7 +1822,7 @@
 {
 "id": "S2-01-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問1の類題",
 "q": "見当識障害で最も早く障害されやすいのはどれか。",
@@ -1846,7 +1846,7 @@
 {
 "id": "S2-01-R2",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問1の類題",
 "q": "階段状に症状が悪くなる認知症はどれか。",
@@ -1870,7 +1870,7 @@
 {
 "id": "S2-02-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問2の類題",
 "q": "中心前回にあるのはどれか。",
@@ -1894,7 +1894,7 @@
 {
 "id": "S2-02-R2",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問2の類題",
 "q": "一次聴覚野があるのはどれか。",
@@ -1918,7 +1918,7 @@
 {
 "id": "S2-03-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問3の類題",
 "q": "側脳室と第三脳室をつなぐのはどれか。",
@@ -1942,7 +1942,7 @@
 {
 "id": "S2-03-R2",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問3の類題",
 "q": "脳脊髄液を産生するのはどれか。",
@@ -1966,7 +1966,7 @@
 {
 "id": "S2-04-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問4の類題",
 "q": "副交感神経を含まない脳神経はどれか。",
@@ -1990,7 +1990,7 @@
 {
 "id": "S2-05-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問5の類題",
 "q": "神経核が延髄にある脳神経はどれか。",
@@ -2014,7 +2014,7 @@
 {
 "id": "S2-06-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問6の類題",
 "q": "感覚神経線維のみの脳神経はどれか。",
@@ -2038,7 +2038,7 @@
 {
 "id": "S2-06-R2",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問6の類題",
 "q": "眼球を外側に動かす筋を支配する脳神経はどれか。",
@@ -2062,7 +2062,7 @@
 {
 "id": "S2-07-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問7の類題",
 "q": "頭部CTで、側頭葉にあたるのはどれか。2つ選べ。",
@@ -2093,7 +2093,7 @@
 {
 "id": "S2-07-R2",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問7の類題",
 "q": "頭部CTで、視覚にかかわる領域はどれか。",
@@ -2120,7 +2120,7 @@
 {
 "id": "S2-08-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問8の類題",
 "q": "交感神経の作用はどれか。2つ選べ。",
@@ -2150,7 +2150,7 @@
 {
 "id": "S2-09-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問9の類題",
 "q": "交感神経の緊張で収縮するのはどれか。",
@@ -2174,7 +2174,7 @@
 {
 "id": "S2-10-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問10の類題",
 "q": "骨格筋はどれか。",
@@ -2198,7 +2198,7 @@
 {
 "id": "S2-11-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問11の類題",
 "q": "肩甲骨にあるのはどれか。2つ選べ。",
@@ -2228,7 +2228,7 @@
 {
 "id": "S2-12-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問12の類題",
 "q": "右大腿骨前面の図で、大転子はどれか。",
@@ -2253,7 +2253,7 @@
 {
 "id": "S2-12-R2",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問12の類題",
 "q": "右大腿骨前面の図で、腸腰筋が付く部位はどれか。",
@@ -2278,7 +2278,7 @@
 {
 "id": "S2-13-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問13の類題",
 "q": "高齢者の大腿骨頸部骨折の特徴で正しいのはどれか。",
@@ -2302,7 +2302,7 @@
 {
 "id": "S2-14-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問14の類題",
 "q": "上腕二頭筋を支配する神経はどれか。",
@@ -2326,7 +2326,7 @@
 {
 "id": "S2-14-R2",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問14の類題",
 "q": "横隔膜を支配する神経はどれか。",
@@ -2350,7 +2350,7 @@
 {
 "id": "S2-15-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問15の類題",
 "q": "肋骨に付着する筋はどれか。",
@@ -2374,7 +2374,7 @@
 {
 "id": "S2-16-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問16の類題",
 "q": "回旋筋腱板に含まれないのはどれか。",
@@ -2398,7 +2398,7 @@
 {
 "id": "S2-17-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問17の類題",
 "q": "右下腿後面の図で、アキレス腱（踵骨腱）はどれか。",
@@ -2425,7 +2425,7 @@
 {
 "id": "S2-17-R2",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問17の類題",
 "q": "下腿三頭筋を構成するのはどれか。2つ選べ。",
@@ -2455,7 +2455,7 @@
 {
 "id": "S2-18-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問18の類題",
 "q": "咀嚼筋を支配する神経はどれか。",
@@ -2479,7 +2479,7 @@
 {
 "id": "S2-19-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問19の類題",
 "q": "球関節はどれか。2つ選べ。",
@@ -2509,7 +2509,7 @@
 {
 "id": "S2-19-R2",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問19の類題",
 "q": "鞍関節はどれか。",
@@ -2533,7 +2533,7 @@
 {
 "id": "S2-20-R1",
 "tier": "daiji",
-"group": "hojyu2_r",
+"group": "hojyu_r",
 "t": "mcq",
 "no": "問20の類題",
 "q": "足関節を背屈させる筋はどれか。",
