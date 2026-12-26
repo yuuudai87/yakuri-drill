@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>解剖学100点ドリル</title>
-<meta name="drill-build" content="20261225-0300">
+<meta name="drill-build" content="20261226-1900">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -24,12 +24,12 @@
 var LIFF_ID = '';  // 解剖学は「教科をえらぶ」ページから普通のリンクで開く（LIFFなし）
 if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(function(){}); } catch (e) {} }
 </script>
-<meta name="claude:search" content="解剖学の試験対策ドリル。授業スライド（感覚器系）と看護師国家試験の過去問（出典つき）から、間隔反復で解いて覚える。">
+<meta name="claude:search" content="解剖学の試験対策ドリル。秋学期の補充問題（期末試験に出題予定）と類題、授業スライド（感覚器系）、看護師国家試験の過去問から、間隔反復で解いて覚える。">
 <!--
  作り方メモ — 解剖学ドリル（fukushi/ 解剖学ドリルを元に作った。2026-12-24）
- ・中身は授業スライドから作った想起カード（秋：感覚器系1・2、ゆうさんが以前のチャットで送ったスライドの赤字・青字・囲み枠だけ）、看護師国試の人体の構造の問題、春学期の解剖学クイズ。
- ・重要の順：秋の想起カード（group recall、lec 1・2）→ 国試（group kokushi、出典つき、選択肢ごとの解説）→ 春学期の小テスト（haru_t）・問題演習（haru_k）→ 春学期の復習（haru）。
- ・図を見て答える問題は図が無いので入れていない。秋の第3回以降の資料が届いたら lec 3〜 に足す。
+ ・重要の順：秋学期前半の補充問題20問（group hojyu、先生が「期末試験に全て出題予定・そのまま出さない」と配布）→ その類題（hojyu_r）→ 補充問題その2（hojyu2）→ 類題（hojyu2_r）→ 秋の感覚器の想起カード（recall）→ 国試（kokushi）。
+ ・補充問題の正答はプリントに無いので Claude が確かめて決めた（PTOT第56回は厚労省の正答で確認）。図は写真から切り出して img/ に置き、it.img で表示する。
+ ・春学期（haru・haru_k・haru_t）はゆうさん曰く「ほとんど出ない」ので tier ichiou にして後ろへ回した。補充問題と同じ国試（107B26・105B26・106A27・111B77）は国試グループから外した。
  ・保存キーは kb100-、クラウドは progress-kaibou、コインの教科キーは kaibou。
  ・講義動画のリンクは限定公開なので、どこにも載せない。
 -->
@@ -318,6 +318,7 @@ body::before {
 .tag { border-radius: 6px; padding: 1px 8px; font-weight: 700; font-size: 14px; border: 1.5px solid currentColor; }
 .tag.daiji { color: var(--red); }
 .tag.ichiou { color: var(--blue); }
+.qimg { display: block; max-width: 100%; max-height: 360px; margin: 12px auto 4px; border-radius: 10px; border: 1px solid var(--rule); background: #fff; }
 .qtext { margin: 0; font-size: 20px; line-height: 1.75; font-weight: 700; white-space: pre-line; }
 
 .opts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -1322,7 +1323,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['recall', 'haru_t', 'haru_k', 'haru', 'jugyo', 'kaito', 'kakomon', 'kokushi', 'hatten', 'print', 'map', 'shiryo_tf', 'jishu', 'recall', 'map', 'hatten', 'print', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'akaao', 'kokushi', 'kijutsu', 'hosoku'];
+  var GROUP_ORDER = ['hojyu', 'hojyu_r', 'hojyu2', 'hojyu2_r', 'recall', 'kokushi', 'haru_t', 'haru_k', 'haru', 'jugyo', 'kaito', 'kakomon', 'kokushi', 'hatten', 'print', 'map', 'shiryo_tf', 'jishu', 'recall', 'map', 'hatten', 'print', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'akaao', 'kokushi', 'kijutsu', 'hosoku'];
   var TIER_ORDER = { daiji: 0, ichiou: 1 };
   var DAY = 86400000;
 
@@ -1672,11 +1673,15 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   };
   var LEC_FIRST = 1, LEC_LAST = 2;
   var ROWS = [
+    { tier: 'daiji', label: '秋学期前半の補充問題', sub: '期末試験に出題予定（プリント）', groups: ['hojyu'], hot: 1 },
+    { tier: 'daiji', label: '補充問題の類題', sub: '言い回しを変えた問題', groups: ['hojyu_r'], hot: 1 },
+    { tier: 'daiji', label: '補充問題（その2）', sub: '期末試験に出題予定（プリント）', groups: ['hojyu2'], hot: 1 },
+    { tier: 'daiji', label: '補充問題（その2）の類題', sub: '言い回しを変えた問題', groups: ['hojyu2_r'], hot: 1 },
     { tier: 'daiji', label: '秋の授業：感覚器の想起カード', sub: 'スライドの赤字・青字・囲み枠から', groups: ['recall'], hot: 1 },
     { tier: 'daiji', label: '国試の過去問', sub: '看護師国家試験から（出典つき）', groups: ['kokushi'], hot: 1 },
-    { tier: 'daiji', label: '春学期の小テスト', sub: '春学期の授業の小テスト', groups: ['haru_t'], hot: 1 },
-    { tier: 'daiji', label: '春学期の問題演習', sub: '第15回の問題演習（国試など）', groups: ['haru_k'], hot: 1 },
-    { tier: 'daiji', label: '春学期の復習', sub: '第1〜13回の組織・循環・呼吸・消化・泌尿・生殖', groups: ['haru'], hot: 1 },
+    { tier: 'daiji', label: '春学期の小テスト', sub: '春学期（ほとんど出ない）', groups: ['haru_t'], hot: 1 },
+    { tier: 'daiji', label: '春学期の問題演習', sub: '春学期（ほとんど出ない）', groups: ['haru_k'], hot: 1 },
+    { tier: 'ichiou', label: '春学期の復習', sub: '春学期（ほとんど出ない）', groups: ['haru'], hot: 1 },
   ];
   var CIRCLED = ['①', '②', '③', '④', '⑤'];
   var GLOSS = [];
@@ -2355,11 +2360,13 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     }
     var hotAt = out.length;
     var jugyoN = ITEMS.filter(function (it) { return it.group === 'jugyo'; }).length;
-    out.push(block('b-hot', '重要', '出る順：秋の授業スライド → 国試 → 春学期', [
-      gcard('秋の授業：感覚器の想起カード', ['recall'], '感覚器系1（視覚・味覚）・感覚器系2（嗅覚・聴覚・平衡覚・皮膚）193問'),
-      gcard('国試の過去問', ['kokushi'], '看護師国試の人体の構造（骨・筋・心臓・血管・感覚器など）77問・出典つき'),
-      gcard('春学期の小テスト', ['haru_t'], '春学期に授業で出た小テスト'),
-      gcard('春学期の問題演習', ['haru_k'], '第15回 春学期問題演習（国試など）'),
+    out.push(block('b-hot', '重要', '出る順：補充問題（期末試験に出題予定）→ 類題 → 秋の授業スライド → 国試', [
+      gcard('秋学期前半の補充問題', ['hojyu'], '感覚器・神経系の20問。期末試験に全問出題予定（そのままではない）'),
+      gcard('補充問題の類題', ['hojyu_r'], '言い回しや問い方を変えた31問'),
+      gcard('補充問題（その2）', ['hojyu2'], '認知症・脳神経・自律神経・筋・骨・関節の20問'),
+      gcard('補充問題（その2）の類題', ['hojyu2_r'], '言い回しや問い方を変えた29問'),
+      gcard('秋の授業：感覚器の想起カード', ['recall'], '感覚器系1・2のスライドから193問'),
+      gcard('国試の過去問', ['kokushi'], '看護師国試の人体の構造73問・出典つき'),
     ]));
     out.splice(heroAt, 0, out.splice(hotAt, 1)[0]);
     // ---- まだ解いていない問題：形式をえらんで、のこさず全部 ----
@@ -2380,7 +2387,9 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         h('button', { class: 'primary', type: 'button', disabled: !ftN,
           onclick: function () { startSession({ mode: 'fresh', types: ftTypes(ftk) }, 'まだの問題（' + ftName + '）'); } },
           ftN ? 'まだの' + ftName + 'を解く（のこり' + ftN + '問・1回' + Math.min(size(), ftN) + '問ずつ）' : 'まだの問題はありません'))));
-    out.push(block('b-base', '春学期の復習', '組織・循環器・呼吸器・消化器・泌尿器・生殖器（第1〜13回）', [
+    out.push(block('b-base', '春学期（ほとんど出ない）', '念のため。補充問題と秋の授業が終わってから', [
+      gcard('春学期の小テスト', ['haru_t'], '春学期の授業の小テスト'),
+      gcard('春学期の問題演習', ['haru_k'], '第15回 春学期問題演習'),
       gcard('春学期の復習', ['haru'], '春学期の解剖学クイズ758問'),
     ]));
     out.push(block('b-map', '全体をつかむ・覚える', '仕分け・並べかえで全体を整理', [
@@ -2593,6 +2602,10 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   function tags(it) {
     var kind;
     if (it.group === 'jugyo') kind = '授業のテスト' + (it.no ? ' 問' + it.no : '');
+    else if (it.group === 'hojyu') kind = '秋学期前半の補充問題';
+    else if (it.group === 'hojyu_r') kind = '補充問題の類題';
+    else if (it.group === 'hojyu2') kind = '補充問題（その2）';
+    else if (it.group === 'hojyu2_r') kind = '補充問題（その2）の類題';
     else if (it.group === 'recall') kind = '秋の授業スライド・想起カード';
     else if (it.group === 'haru_t') kind = '春学期の小テスト';
     else if (it.group === 'haru_k') kind = '春学期の問題演習';
@@ -2649,6 +2662,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
 
   function fillMcq(card, it, q) {
     card.appendChild(h('p', { class: 'qtext' }, linkify(it.q)));
+    if (it.img) card.appendChild(h('img', { class: 'qimg', src: it.img, alt: it.imgAlt || '問題の図', loading: 'lazy' }));
     if (q.answered) card.appendChild(verdict(it, q));
     else if (it.aa) card.appendChild(h('p', { class: 'note' }, it.aa.length + 'つ選ぶ問題。' + it.aa.length + 'つ押すと答え合わせ（押しなおすと取り消し）。'));
     var list = h('ol', { class: 'opts' });
@@ -3309,7 +3323,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     return [h('p', null, 'ごめんなさい、ドリルの中に答えが見つかりませんでした。語句だけ（例：「アルドステロン」）で聞くか、言い方を変えてみてください。'),
       h('p', { class: 'note' }, 'この先生は、ドリルの問題・解説・用語じてんの中から答えます。')];
   }
-  var SUGGEST = ['半規管と耳石器のちがい', '内有毛細胞と外有毛細胞のちがい', '近くを見るときの毛様体筋は？', '問題を出して', '苦手なところは？'];
+  var SUGGEST = ['錐体路の通り道は？', '副交感神経を含む脳神経は？', '回旋筋腱板の4つは？', '問題を出して', '苦手なところは？'];
   function openAsk() { ui.view = 'ask'; render(); top(); var f = document.getElementById('ask-in'); if (f && window.innerWidth > 700) f.focus(); }
   function sendAsk(text) {
     var t = String(text || '').trim();
@@ -3339,7 +3353,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     out.push(h('div', { class: 'chips ask-sug' }, SUGGEST.map(function (q) {
       return h('button', { class: 'tchip', type: 'button', onclick: function () { sendAsk(q); } }, q);
     })));
-    var input = h('input', { id: 'ask-in', class: 'dict-search', type: 'text', placeholder: '例：コルチ器ってどこにある？', 'aria-label': '先生への質問', enterkeyhint: 'send' });
+    var input = h('input', { id: 'ask-in', class: 'dict-search', type: 'text', placeholder: '例：大脳基底核に入るのはどれ？', 'aria-label': '先生への質問', enterkeyhint: 'send' });
     var form = h('form', { class: 'ask-form' }, input, h('button', { class: 'primary red', type: 'submit' }, '聞く'));
     form.addEventListener('submit', function (e) { e.preventDefault(); var v = input.value; input.value = ''; sendAsk(v); });
     out.push(h('div', { class: 'actions' }, form));
@@ -4346,6 +4360,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       h('article', { class: 'card' },
         h('div', { class: 'tags' }, h('span', { class: 'tag daiji' }, it.real ? '五択' : '間違いから作った五択'), h('span', null, '第' + (m.pos + 1) + '問'), h('span', null, '第' + it.lec + '回 ' + (LEC[it.lec] || ''))),
         h('p', { class: 'qtext' }, it.q),
+        it.img ? h('img', { class: 'qimg', src: it.img, alt: it.imgAlt || '問題の図' }) : null,
         list,
         check),
       h('section', { class: 'section' },
@@ -4475,6 +4490,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       h('article', { class: 'card' },
         h('div', { class: 'tags' }, h('span', { class: 'tag daiji' }, '模擬テスト'), h('span', null, '第' + (m.pos + 1) + '問'), saveBtn(it)),
         h('p', { class: 'qtext' }, it.q),
+        it.img ? h('img', { class: 'qimg', src: it.img, alt: it.imgAlt || '問題の図' }) : null,
         list),
       h('section', { class: 'section' },
         h('h2', { class: 'sec-title' }, '解答用紙（' + answered + '／' + m.ids.length + '問 回答ずみ）'),
@@ -4576,10 +4592,10 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var out = [];
     // ---- はじめての人はこの順で ----
     var STEPS = [
-      { t: '秋の授業：感覚器の想起カード', g: ['recall'], why: 'スライドで強調された所をまず確実に' },
-      { t: '国試の過去問', g: ['kokushi'], why: '国試で出た人体の構造の問題' },
-      { t: '春学期の小テスト', g: ['haru_t'], why: '授業の小テストで出た形' },
-      { t: '春学期の復習', g: ['haru'], why: '春学期の範囲を広く確認' },
+      { t: '秋学期前半の補充問題', g: ['hojyu'], why: '期末試験に出ると予告された問題' },
+      { t: '補充問題（その2）', g: ['hojyu2'], why: 'こちらも予告された問題' },
+      { t: '補充問題の類題', g: ['hojyu_r', 'hojyu2_r'], why: '問い方が変わっても解けるか確認' },
+      { t: '秋の授業：感覚器の想起カード', g: ['recall'], why: 'スライドで強調された所' },
     ];
     var nextStep = -1;
     var stepEls = STEPS.map(function (sp, i) {
@@ -4620,7 +4636,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         fn ? h('button', { class: 'link', type: 'button', onclick: function () { closePanel(); fn(); } }, 'これを解く') : null);
     }
     var groups = [
-      ['秋の授業：感覚器の想起カード', ['recall']], ['国試の過去問', ['kokushi']], ['春学期の小テスト', ['haru_t']], ['春学期の問題演習', ['haru_k']], ['春学期の復習', ['haru']],
+      ['秋学期前半の補充問題', ['hojyu']], ['補充問題の類題', ['hojyu_r']], ['補充問題（その2）', ['hojyu2']], ['補充問題（その2）の類題', ['hojyu2_r']], ['秋の授業：感覚器の想起カード', ['recall']], ['国試の過去問', ['kokushi']], ['春学期の小テスト', ['haru_t']], ['春学期の問題演習', ['haru_k']], ['春学期の復習', ['haru']],
     ];
     var mocks = state.mocks || [];
     return h('section', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': '進み具合' },
