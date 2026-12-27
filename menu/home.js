@@ -34,7 +34,7 @@
   function startOfToday() { var d = new Date(NOW); d.setHours(0, 0, 0, 0); return d.getTime(); }
   function r5(x) { return Math.round(x / 5) * 5; }
   function c5(x) { return Math.ceil(x / 5) * 5; }
-  function hm(min) { min = Math.round(min); if (min < 60) return min + '分'; var h = Math.floor(min / 60), m = min % 60; return h + '時間' + (m ? m + '分' : ''); }
+  function hm(min) { min = Math.round(min); if (min < 60) return min + '分'; if (min >= 600) return Math.round(min / 60) + '時間'; var h = Math.floor(min / 60), m = min % 60; return h + '時間' + (m ? m + '分' : ''); }
 
   // ---------- 小さな道具 ----------
   function h(tag, attrs) {
@@ -385,7 +385,7 @@
     var p = cur || newPlan();
     var out = [h('a', { class: 'dh-back', href: fresh ? '#' : '#plan' }, fresh ? '‹ 教科をえらぶにもどる' : '‹ スケジュールにもどる'),
       h('h1', null, fresh ? 'スケジュールを作る' : 'スケジュールの設定'),
-      h('p', { class: 'dh-lead' }, '3つ決めると、毎日の予定ができます。あとからいつでも変えられます。')];
+      h('p', { class: 'dh-lead' }, '使える時間と、教科ごとの得意・苦手を決めると、毎日の予定ができます。あとからいつでも変えられます。')];
     var form = h('form', { class: 'dh-form', onsubmit: function (e) { e.preventDefault(); save(); } });
     // 1. 時間
     var mins = h('div', { class: 'dh-mins' });
@@ -398,7 +398,7 @@
     add(form, [h('h2', { class: 'dh-h' }, '1. 1日に使える時間'), h('p', { class: 'dh-note' }, 'バイトや授業のある曜日は短めにしてください。特定の日だけ休むときは、予定の一覧で「この日は休み」を押します。'), mins]);
     // 2. 教科
     add(form, h('h2', { class: 'dh-h' }, '2. 教科と、得意・苦手'));
-    add(form, h('p', { class: 'dh-note' }, '苦手にした教科は、時間を多めに、早めに入れます。最初は正答率から自動で選んでいます。'));
+    add(form, h('p', { class: 'dh-note' }, '苦手にした教科は、時間を多めに入れます。20問以上解いた教科は、正答率から最初の選択を決めています。'));
     var list = h('div', { class: 'dh-subj' });
     var rows = [];
     SUBJ.filter(planable).sort(function (a, b) {
@@ -419,8 +419,8 @@
       });
       var date = h('input', { type: 'date', value: ex, min: today(), 'aria-label': s.name + 'の試験の日' });
       function hintText() {
-        var a = x && x.acc !== null && x.sd ? '正答率 ' + Math.round(x.acc * 100) + '%（' + x.sd + '問解いた）' : 'まだ記録がありません';
-        return a + (auto ? '・正答率から自動' : '');
+        if (!(x && x.acc !== null && x.sd)) return 'まだ記録がありません';
+        return '正答率 ' + Math.round(x.acc * 100) + '%（' + x.sd + '問解いた）' + (auto && x.sd >= 20 ? '・正答率から自動で選択' : '');
       }
       var hint = h('span', { class: 'dh-hint' }, hintText());
       var defEx = examOf(s, null) || '';

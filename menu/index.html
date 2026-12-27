@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>勉強ドリル 教科をえらぶ</title>
-<meta name="drill-build" content="20261225-0500">
+<meta name="drill-build" content="20261227-1500">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -28,127 +28,62 @@ var LIFF_ID = '2013101345-3nXZlG1v';
 if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(function(){}); } catch (e) {} }
 </script>
 <!--
- 作り方メモ: 4つのドリルへの入口（教科をえらぶページ）。ドリル本体はさわらない。
+ 作り方メモ: 教科をえらぶページ（とおすすめ勉強スケジュール）。ドリル本体はさわらない。
  LINEの中ではそれぞれのLIFF URL（liff.line.me）へ、ふつうのブラウザでは各フォルダへ進む。
- 教科を足すときは下の SUBJECTS に1行足す（LIFFアプリを作ったらそのIDも入れる）。
+ 教科を足すときは下の SUBJECTS に1行足し（key は そのドリルの LS_KEY、exam は試験の日）、
+ menu/build_summary.py の LINE_SUBJECTS にも足して `python3 menu/build_summary.py` で summary.json を作りなおす。
+ ドリルの問題を足したり消したりしたときも summary.json を作りなおす。
+ 画面とスケジュールの中身は home.js / home.css（全教科まとめ版のアーティファクトと同じファイル）。
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap"></noscript>
-<style>
-:root {
-  --paper: #edf0ef; --sheet: #ffffff; --ink: #1c2329; --ink-2: #57636d; --rule: #d9e0de;
-  --shadow: 0 1px 0 rgba(28,35,41,.05), 0 8px 22px rgba(28,35,41,.06);
-  --font-body: "BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
-  --font-display: "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;
-  --r: 14px;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --paper:#101417; --sheet:#192024; --ink:#e7ecef; --ink-2:#9ca9b2; --rule:#2a3338; --shadow:none; color-scheme: dark; }
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); }
-body { padding: calc(env(safe-area-inset-top) + 28px) 18px calc(env(safe-area-inset-bottom) + 28px); }
-main { max-width: 520px; margin: 0 auto; }
-h1 { font-family: var(--font-display); font-weight: 900; font-size: 26px; margin: 0 0 6px; letter-spacing: .02em; }
-p.lead { margin: 0 0 22px; color: var(--ink-2); font-size: 15px; }
-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-a.card {
-  display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit;
-  background: var(--sheet); border: 1px solid var(--rule); border-left: 8px solid var(--c);
-  border-radius: var(--r); padding: 18px 16px; box-shadow: var(--shadow); min-height: 76px;
-  -webkit-tap-highlight-color: transparent; transition: transform .08s ease;
-}
-a.card:active { transform: scale(.98); }
-a.card:focus-visible { outline: 3px solid var(--c); outline-offset: 2px; }
-.dot { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: var(--c); color: #fff;
-  display: grid; place-items: center; font-family: var(--font-display); font-weight: 900; font-size: 20px; }
-.txt { flex: 1 1 auto; min-width: 0; }
-.name { display: block; font-family: var(--font-display); font-weight: 900; font-size: 20px; }
-.sub { display: block; color: var(--ink-2); font-size: 13px; margin-top: 3px; }
-.arrow { flex: 0 0 auto; color: var(--ink-2); font-size: 22px; }
-h2.year { font-family: var(--font-display); font-weight: 900; font-size: 17px; margin: 22px 0 10px; color: var(--ink-2); }
-a.back { display: inline-block; margin: 0 0 14px; color: var(--ink-2); font-size: 15px; text-decoration: none; padding: 6px 0; }
-p.empty { color: var(--ink-2); font-size: 15px; }
-</style>
+<script>document.write('<link rel="stylesheet" href="home.css?v=' + encodeURIComponent(document.querySelector('meta[name="drill-build"]').content) + '">');</script>
 </head>
 <body>
-<main>
-  <a class="back" id="back" href="#" hidden>‹ 教科をえらぶにもどる</a>
-  <h1 id="title">教科をえらぶ</h1>
-  <p class="lead" id="lead">勉強したい教科を押してください。</p>
-  <div id="lists"><ul id="list"></ul></div>
-</main>
+<main id="dh-root"><h1>教科をえらぶ</h1><p class="dh-note">読みこみ中…</p></main>
 <script>
 var SUBJECTS = [
-  { name: '薬理学',   sub: '国試ドリル',             mark: '薬', color: '#2256c2', path: '../',        liff: '2013101345-WXGcK6n3' },
-  { name: '公衆衛生', sub: '100点ドリル',            mark: '公', color: '#1f8a4c', path: '../koshu/',  liff: '2013101345-V2h3z520',
-    past: { from: '2026-12-17T00:00:00+09:00', year: '2026' } },  // 12/16の試験が終わったら「過去の試験」の「2026 過去」へ
-  { name: '基礎看護', sub: '方法論Ⅲ 100点ドリル',    mark: '基', color: '#d9761c', path: '../kiso/',   liff: '2013101345-vyFRN7R9' },
-  { name: '成人看護', sub: '成人看護学概論 100点ドリル', mark: '成', color: '#7b4bb3', path: '../seijin/', liff: '2013101345-T5MuHZ8g' },
-  { name: '生理学',   sub: '第16〜30回 100点ドリル', mark: '生', color: '#c2414b', path: '../seiri/' },
-  { name: '公衆衛生看護', sub: '授業プリントと保健師国試のドリル', mark: '保', color: '#0f7d8c', path: '../kango-koshu/' },
-  { name: '病理学',   sub: '看護師国試の過去問ドリル（病理の範囲）', mark: '病', color: '#8c3f6e', path: '../byori/' },
-  { name: '栄養学',   sub: '小テスト・国試・資料のドリル', mark: '栄', color: '#c47a12', path: '../eiyo/' },
-  { name: '医療福祉論', sub: '配布資料と国試のドリル（1/25の試験）', mark: '福', color: '#4d7f2e', path: '../fukushi/',
-    past: { from: '2027-01-26T00:00:00+09:00', year: '2026' } },
-  { name: '生化学',   sub: '授業プリントと国試のドリル（1/22の試験）', mark: '化', color: '#2f7d6d', path: '../seika/',
-    past: { from: '2027-01-23T00:00:00+09:00', year: '2026' } },
-  { name: '解剖学',   sub: '感覚器・春学期・国試のドリル（1/27の試験）', mark: '解', color: '#a3492b', path: '../kaibou/',
-    past: { from: '2027-01-28T00:00:00+09:00', year: '2026' } },
-  { name: '老年看護学概論', sub: '老年看護の国試ドリル（1/28の試験）', mark: '老', color: '#5c6bb0', path: '../ronen/',
-    past: { from: '2027-01-29T00:00:00+09:00', year: '2026' } },
-  { name: 'ゲーム',   sub: 'まなび城バトル（試作・ドリルでコインを集める）', mark: '遊', color: '#c98a00', path: '../game/' }
+  { id: 'yakuri', name: '薬理学',   sub: '国試ドリル', mark: '薬', color: '#2256c2', path: '../', liff: '2013101345-WXGcK6n3',
+    key: 'yakuri-drill-v1', exam: '2027-01-28' },
+  { id: 'koshu', name: '公衆衛生', sub: '100点ドリル', mark: '公', color: '#1f8a4c', path: '../koshu/', liff: '2013101345-V2h3z520',
+    key: 'kh100-state-v1', past: { from: '2026-12-17T00:00:00+09:00', year: '2026' } },
+  { id: 'kiso', name: '基礎看護', sub: '方法論Ⅲ 100点ドリル', mark: '基', color: '#d9761c', path: '../kiso/', liff: '2013101345-vyFRN7R9',
+    key: 'kn3-state-v1', exam: '2027-01-26' },
+  { id: 'seijin', name: '成人看護', sub: '成人看護学概論 100点ドリル', mark: '成', color: '#7b4bb3', path: '../seijin/', liff: '2013101345-T5MuHZ8g',
+    key: 'sk1-state-v1', exam: '2027-01-27' },
+  { id: 'seiri', name: '生理学', sub: '第16〜30回 100点ドリル', mark: '生', color: '#c2414b', path: '../seiri/',
+    key: 'sr100-state-v1', exam: '2027-01-29' },
+  { id: 'kango-koshu', name: '公衆衛生看護', sub: '授業プリントと保健師国試', mark: '保', color: '#0f7d8c', path: '../kango-koshu/',
+    key: 'kk100-state-v1', exam: '2027-01-29' },
+  { id: 'byori', name: '病理学', sub: '看護師国試の過去問（病理の範囲）', mark: '病', color: '#8c3f6e', path: '../byori/',
+    key: 'by100-state-v1', exam: '2027-01-26' },
+  { id: 'eiyo', name: '栄養学', sub: '小テスト・国試・資料', mark: '栄', color: '#c47a12', path: '../eiyo/',
+    key: 'ey100-state-v1', exam: '2027-01-15' },
+  { id: 'fukushi', name: '医療福祉論', sub: '配布資料と国試', mark: '福', color: '#4d7f2e', path: '../fukushi/',
+    key: 'fk100-state-v1', exam: '2027-01-25', past: { from: '2027-01-26T00:00:00+09:00', year: '2026' } },
+  { id: 'seika', name: '生化学', sub: '授業プリントと国試', mark: '化', color: '#2f7d6d', path: '../seika/',
+    key: 'sk100-state-v1', exam: '2027-01-22', past: { from: '2027-01-23T00:00:00+09:00', year: '2026' } },
+  { id: 'kaibou', name: '解剖学', sub: '感覚器・春学期・国試', mark: '解', color: '#a3492b', path: '../kaibou/',
+    key: 'kb100-state-v1', exam: '2027-01-27', past: { from: '2027-01-28T00:00:00+09:00', year: '2026' } },
+  { id: 'ronen', name: '老年看護学概論', sub: '老年看護の国試', mark: '老', color: '#5c6bb0', path: '../ronen/',
+    key: 'rn100-state-v1', exam: '2027-01-28', past: { from: '2027-01-29T00:00:00+09:00', year: '2026' } },
+  { id: 'jisshu', name: '実習要項', sub: '実習オリエンテーションの小テスト', mark: '実', color: '#6a7d2a', path: '../jisshu/',
+    key: 'js100-state-v1', past: { from: '2026-12-25T00:00:00+09:00', year: '2026' } },
+  { id: 'zouki', name: '臓器名 漢字ドリル', sub: '臓器や体の部位の漢字', mark: '臓', color: '#9a4f86', path: '../zouki/' },
+  { id: 'game', name: 'ゲーム', sub: 'まなび城バトル（試作・ドリルでコインを集める）', mark: '遊', color: '#c98a00', path: '../game/' }
 ];
-var inLine = /\bLine\//i.test(navigator.userAgent);
-// 試験が終わった教科（past.from を過ぎたもの）は「過去の試験」へ。?now=2026-12-17 で日付を変えて確かめられる
-var NOW = Date.now();
-var nq = location.search.match(/[?&]now=([^&]+)/);
-if (nq && !isNaN(Date.parse(decodeURIComponent(nq[1])))) NOW = Date.parse(decodeURIComponent(nq[1]));
-function isPast(s) { return !!(s.past && NOW >= Date.parse(s.past.from)); }
-function card(s) {
-  var li = document.createElement('li');
-  var a = document.createElement('a');
-  a.className = 'card';
-  a.style.setProperty('--c', s.color);
+(function () {
+  var inLine = /\bLine\//i.test(navigator.userAgent);
   var bv = (document.querySelector('meta[name="drill-build"]') || {}).content || '';
-  a.href = s.href || (((inLine && s.liff) ? 'https://liff.line.me/' + s.liff : s.path) + (bv ? '?v=' + encodeURIComponent(bv) : ''));
-  a.innerHTML = '<span class="dot" aria-hidden="true"></span><span class="txt"><span class="name"></span><span class="sub"></span></span><span class="arrow" aria-hidden="true">›</span>';
-  a.querySelector('.dot').textContent = s.mark;
-  a.querySelector('.name').textContent = s.name;
-  a.querySelector('.sub').textContent = s.sub;
-  li.appendChild(a);
-  return li;
-}
-function show() {
-  var past = SUBJECTS.filter(isPast);
-  var inPast = location.hash === '#past';
-  var lists = document.getElementById('lists');
-  lists.innerHTML = '';
-  document.getElementById('back').hidden = !inPast;
-  document.getElementById('title').textContent = inPast ? '過去の試験' : '教科をえらぶ';
-  document.getElementById('lead').textContent = inPast ? '試験が終わった教科です。記録はそのまま残っています。' : '勉強したい教科を押してください。';
-  if (inPast) {
-    var years = {};
-    past.forEach(function (s) { (years[s.past.year] = years[s.past.year] || []).push(s); });
-    var ys = Object.keys(years).sort().reverse();
-    if (!ys.length) { var p = document.createElement('p'); p.className = 'empty'; p.textContent = 'まだありません。'; lists.appendChild(p); }
-    ys.forEach(function (y) {
-      var h = document.createElement('h2'); h.className = 'year'; h.textContent = y + ' 過去'; lists.appendChild(h);
-      var ul = document.createElement('ul'); years[y].forEach(function (s) { ul.appendChild(card(s)); }); lists.appendChild(ul);
-    });
-  } else {
-    var ul = document.createElement('ul'); ul.id = 'list';
-    SUBJECTS.filter(function (s) { return !isPast(s); }).forEach(function (s) { ul.appendChild(card(s)); });
-    if (past.length) ul.appendChild(card({ name: '過去の試験', sub: '試験が終わった教科（' + past.length + '）', mark: '過', color: '#6b7680', href: '#past' }));
-    lists.appendChild(ul);
-  }
-  window.scrollTo(0, 0);
-}
-document.getElementById('back').addEventListener('click', function (e) { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); show(); });
-window.addEventListener('hashchange', show);
-show();
+  window.DRILL_HOME = {
+    subjects: SUBJECTS,
+    summaryUrl: 'summary.json?v=' + encodeURIComponent(bv),
+    href: function (s) { return ((inLine && s.liff) ? 'https://liff.line.me/' + s.liff : s.path) + (bv ? '?v=' + encodeURIComponent(bv) : ''); },
+    foot: '数字は、この端末で解いた記録から出しています。'
+  };
+  document.write('<script src="home.js?v=' + encodeURIComponent(bv) + '"><\/script>');
+})();
 </script>
 </body>
 </html>

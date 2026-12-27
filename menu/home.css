@@ -20,7 +20,7 @@ body { padding: calc(env(safe-area-inset-top) + 22px) 14px calc(env(safe-area-in
 .dh-lead { margin: -4px 0 16px; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
 .dh-note { color: var(--ink-2); font-size: 14px; line-height: 1.6; margin: 6px 0; }
 .dh-foot { color: var(--ink-2); font-size: 13px; line-height: 1.6; margin: 20px 0 0; }
-.dh-warn { background: color-mix(in srgb, var(--dh-warm) 14%, var(--sheet)); border: 1px solid color-mix(in srgb, var(--dh-warm) 45%, var(--rule));
+.dh-warn { background: var(--dh-soft); border: 1px solid var(--rule); background: color-mix(in srgb, var(--dh-warm) 14%, var(--sheet)); border: 1px solid color-mix(in srgb, var(--dh-warm) 45%, var(--rule));
   border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.6; margin: 12px 0; }
 h2.dh-h { font-family: var(--font-display); font-weight: 900; font-size: 16px; color: var(--ink-2); margin: 22px 0 8px; }
 .dh-back { display: inline-block; margin: 0 0 10px; color: var(--ink-2); font-size: 15px; text-decoration: none; padding: 8px 0; min-height: 40px; }
@@ -40,8 +40,8 @@ h2.dh-h { font-family: var(--font-display); font-weight: 900; font-size: 16px; c
 .dh-m { font-size: 12.5px; color: var(--ink-2); }
 .dh-m.ok { color: var(--dh-ok); font-weight: 700; }
 .dh-chip { font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--dh-soft); color: var(--ink-2); white-space: nowrap; }
-.dh-chip.warm { color: var(--dh-warm); background: color-mix(in srgb, var(--dh-warm) 13%, var(--sheet)); }
-.dh-chip.hot { color: var(--dh-hot); background: color-mix(in srgb, var(--dh-hot) 13%, var(--sheet)); }
+.dh-chip.warm { color: var(--dh-warm); background: var(--dh-soft); background: color-mix(in srgb, var(--dh-warm) 13%, var(--sheet)); }
+.dh-chip.hot { color: var(--dh-hot); background: var(--dh-soft); background: color-mix(in srgb, var(--dh-hot) 13%, var(--sheet)); }
 .dh-bar { display: block; height: 5px; border-radius: 3px; background: var(--dh-soft); margin-top: 6px; overflow: hidden; }
 .dh-bar i { display: block; height: 100%; border-radius: 3px; min-width: 2px; }
 .dh-arrow { flex: 0 0 auto; color: var(--ink-2); font-size: 22px; }
@@ -88,7 +88,7 @@ h2.dh-h { font-family: var(--font-display); font-weight: 900; font-size: 16px; c
 .dh-dh { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .dh-dh span { color: var(--ink-2); }
 .dh-di { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.dh-pill { font-size: 13px; padding: 4px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 13%, var(--sheet)); border: 1px solid color-mix(in srgb, var(--c) 35%, var(--rule)); }
+.dh-pill { font-size: 13px; padding: 4px 9px; border-radius: 999px; background: var(--dh-soft); border: 1px solid var(--rule); background: color-mix(in srgb, var(--c) 13%, var(--sheet)); border: 1px solid color-mix(in srgb, var(--c) 35%, var(--rule)); }
 .dh-ex { font-size: 13px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--c); color: #fff; }
 .dh-di .dh-note { margin: 0; font-size: 13px; }
 
@@ -106,6 +106,6 @@ h2.dh-h { font-family: var(--font-display); font-weight: 900; font-size: 16px; c
 .dh-sn b { font-family: var(--font-display); font-size: 16px; }
 .dh-seg { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 .dh-seg button { font: inherit; font-size: 15px; min-height: 40px; border-radius: 10px; border: 2px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
-.dh-seg button[aria-pressed="true"] { border-color: var(--c); color: var(--c); font-weight: 700; background: color-mix(in srgb, var(--c) 10%, var(--sheet)); }
+.dh-seg button[aria-pressed="true"] { border-color: var(--c); color: var(--c); font-weight: 700; background: var(--dh-soft); background: color-mix(in srgb, var(--c) 10%, var(--sheet)); }
 .dh-date { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); }
 .dh-hint { font-size: 12.5px; color: var(--ink-2); }
