@@ -29,6 +29,7 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function setup() {
+    try { if (window.parent && window.parent !== window) return; } catch (e) { return; }   // 全教科まとめ版は外側に戻るボタンがある
     var a = document.createElement('a');
     a.className = 'dfx-back'; a.href = menuUrl(); a.textContent = '‹ 教科をえらぶ';
     var main = document.querySelector('main') || document.body.firstElementChild;
