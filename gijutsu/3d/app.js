@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { U } from './lib/glsl.js';
 import { mk } from './lib/materials.js';
-import { PeopleSet, Person, makeLook, loadPeople, DB } from './lib/people.js?v=2';
+import { PeopleSet, Person, makeLook, loadPeople, DB } from './lib/people.js?v=3';
 
 const $ = id => document.getElementById(id);
 const DATA = window.GJ_DATA;
@@ -92,6 +92,8 @@ const CORN = [[-1, -1, '頭側・手前'], [-1, 1, '足側・手前'], [1, 1, '�
   return { g, tri, drape, fin, cr, sx, sz, name };
 });
 
+// 三角コーナーの点（世界の位置）: tip=持ち上げる布の先 / top=角の上 / dr=下に垂れた布のまん中
+const cornerPts = i => { const c = CORN[i]; c.g.updateMatrixWorld(true); const L = .3 * c.tri.scale.y; return { tip: c.tri.localToWorld(v3(0, -.3, 0)), top: c.g.localToWorld(v3(0, 0, .05)), side: c.g.localToWorld(v3(.01, -.05, .06)), dr: c.g.localToWorld(v3(.01, -.12 * c.drape.scale.y, .15)), under: c.g.localToWorld(v3(-.06, -.17, .15)), L }; };
 // オーバーテーブル・床頭台・いす・ワゴン・ごみ箱
 const table = grp(); { box(.75, .03, .4, mat('#d8cdb9', .5), 0, .78, 0, table); box(.05, .75, .05, mat('#9aa1a6', .4, .6), -.32, .4, .15, table); box(.06, .03, .5, mat('#9aa1a6', .4, .6), -.32, .04, 0, table); for (const z of [-.2, .2]) cyl(.03, .03, .03, mat('#2b2e31', .6), -.32, .02, z, table).rotation.z = Math.PI / 2; }
 const tableStop = box(.04, .015, .04, mat('#c8402e', .5), -.27, .05, -.2, table);
@@ -329,12 +331,15 @@ def('env/作業域の確保/3', (st) => { envMoved(st, 1); st.n = { ...st.n, x: 
 const ENVH = .72;
 def('env/環境整備/0', (st, ki, c) => { envMoved(st, 1); st.bedH = ENVH; st.n = { ...st.n, ...NHIGH, nu: { lean: .3, knee: .15, hd: .4, wide: .14 } };
   if (ki === 0) { st.wr = t => 1 - ss(.5, 3.5, t); st.cam = CAM_BED; st.n.R = t => { const u = (t * .3) % 1; return [-.32, ENVH + .02, lerp(-.5, .8, u)]; }; st.n.L = t => { const u = (t * .3) % 1; return [-.36, ENVH + .02, lerp(-.6, .7, u) - .1]; }; st.tags = [{ p: () => [-.3, ENVH + .1, .2], l: 'しわを伸ばす' }]; }
-  if (ki === 1) { st.wr = 0; const CT = 4.5, ci = t => Math.min(3, Math.floor(t / CT)), C0 = t => CORN[ci(t)];
-    st.corner = t => Math.min(4, t / CT);
-    st.n = { ...st.n, x: t => C0(t).sx < 0 ? -.74 : .8, z: t => C0(t).sz * .6, yaw: t => C0(t).sx < 0 ? Math.PI / 2 : -Math.PI / 2, nu: { lean: .35, knee: .25, hd: .5, wide: .16 } };
-    st.n.R = t => { const c = C0(t), q = (t % CT) / CT, x = c.sx * .5, z = c.sz * .95; return q < .33 ? [x, ENVH + .04 + q * .25, z] : q < .66 ? [x + c.sx * .02, ENVH - .1, z - c.sz * .12] : [x + c.sx * .02, ENVH - .04, z - c.sz * .05]; };
-    st.n.L = t => { const c = C0(t); return [c.sx * .44, ENVH + .03, c.sz * .55]; };
-    st.cam = t => { const c = C0(t); return c.sz < 0 ? camAt(c.sx * 1.2, 1.62, -1.5, c.sx * .46, ENVH - .06, c.sz * .93) : camAt(c.sx * 1.4, 1.62, 1.8, c.sx * .46, ENVH - .06, c.sz * .93); };
+  if (ki === 1) { st.wr = 0; const CT = 6, W0 = 1.3, ci = t => Math.min(3, Math.floor(t / CT)), C0 = t => CORN[ci(t)], lq = t => t >= 4 * CT ? 1 : clamp(((t % CT) - W0) / (CT - W0 - .2), 0, 1);
+    st.corner = t => Math.min(4, ci(t) + lq(t));
+    st.n = { ...st.n, x: t => C0(t).sx < 0 ? -.8 : .82, z: t => C0(t).sz * .66, yaw: t => C0(t).sx < 0 ? Math.PI / 2 : -Math.PI / 2, nu: { lean: .35, knee: .25, hd: .5, wide: .16 } };
+    // 両手で布を持つ: 右手は横の布の先をつまんで持ち上げ・下ろす。左手は角を押さえ、垂れた布を下に入れる（手の動きはClaudeの補足）
+    const A = v => [v.x, v.y, v.z];
+    st.n.R = t => { const i = ci(t), q = lq(t), P = cornerPts(i); if (q < .06) return c.tip('R', A(P.tip.clone().lerp(P.top, .5))); if (q < .95) return c.tip('R', A(P.tip)); return c.tip('R', A(P.under)); };
+    st.n.L = t => { const i = ci(t), q = lq(t), P = cornerPts(i); if (q < .33) return c.tip('L', A(P.top)); if (q < .66) { const u = ss(.36, .62, q); return c.tip('L', A(P.dr.clone().lerp(P.under, u))); } return c.tip('L', A(P.side)); };
+    st.gripOv = t => { const q = lq(t); return { R: q > .04 && q < .95 ? .7 : .25, L: q > .33 && q < .66 ? .5 : .15, tR: q > .04 && q < .95 ? .95 : .3 }; };
+    st.cam = t => { const c = C0(t); return camAt(c.sx * 1.0, 1.62, c.sz * 1.62, c.sx * .44, ENVH - .1, c.sz * .86); };
     st.tags = [{ p: () => { const c = C0(stepT); return [c.sx * .5, ENVH + .14, c.sz * .98]; }, l: '四隅を三角に処理（三角コーナー）', k: 1 }]; }
   if (ki === 2) { st.wr = 0; st.corner = 4; st.cam = CAM_BED; st.n.R = t => { const a = c.pj('chest'); return c.tip('R', [a[0] - .06, a[1] + .13, a[2] + Math.sin(t * 2) * .08]); }; st.n.L = () => { const a = c.pj('armR', .3, 'foreR'); return c.tip('L', [a[0], a[1] + .07, a[2]]); }; st.tags = [{ p: 'pchest', l: '身体の位置・寝衣を整える' }]; }
 });
@@ -373,7 +378,7 @@ function setTags(tags) { tagsEl.textContent = ''; tagEls = (tags || []).map(t =>
 const ev = (x, t) => typeof x === 'function' ? x(t, C) : x;
 let camSnap = true;
 function enter(i, sp = true, jump = false) {
-  camHold = false; $('camR').style.display = 'none'; idx = clamp(i, 0, list.length - 1); const s = list[idx]; ST = stateFor(idx); const f = SC[test + '/' + s.sec + '/' + s.ii]; if (f) f(ST, s.ki, C);
+  camHold = false; $('camR').style.display = 'none'; idx = clamp(i, 0, list.length - 1); const s = list[idx]; try { vpre(idx); } catch { } ST = stateFor(idx); const f = SC[test + '/' + s.sec + '/' + s.ii]; if (f) f(ST, s.ki, C);
   stepT = 0; setTags(ST.tags); ui(); if (sp) speak(s); else stopVoice();
   if (jump) { const g = ST.n; cur.n.x = g.x; cur.n.z = g.z; cur.n.yaw = g.yaw; cur.n.path = []; cur.n.key = ''; camSnap = true; }
 }
@@ -382,11 +387,28 @@ const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpV = v3(0, 0,
 const plc = k => { const v = ST.place[k]; return typeof v === 'function' ? v(stepT) : v; };
 function onTop(obj, x, y, z, ry = 0) { obj.visible = true; obj.position.set(x, y, z); obj.rotation.set(0, ry, 0); obj.scale.set(1, 1, 1); }
 // 手の向き（指の向き fd・親指の向き td・手のひらの向き pn）を関節から出す
-function handFrame(side) { const h = nurse.jw('hand' + side), f2 = nurse.jw('f2' + side), th = nurse.jw('th' + side); const fd = f2.clone().sub(h); if (fd.lengthSq() < 1e-6) fd.set(0, -1, 0); fd.normalize(); const td = th.clone().sub(h); td.addScaledVector(fd, -td.dot(fd)); if (td.lengthSq() < 1e-8) td.set(1, 0, 0); td.normalize(); const pn = v3(0, 0, 0).crossVectors(fd, td).normalize(); if (side === 'L') pn.negate(); pn.multiplyScalar(PN); return { h, f2, th, fd, td, pn }; }
-let PN = 1; // 手のひらの向きの符号（見た目で確かめた値）
-const GRIP = { thermo: { f: .1, n: .018 }, swab: { f: .085, n: .014, t: .012 }, wrap: { f: .085, n: .014, t: .012 }, memo: { f: .05, n: .022 }, pen: { f: .07, n: .016, t: .012 }, bulb: { f: .055, n: .03 }, chest: { f: .085, n: .015 }, cloth: { f: .06, n: .026 } };
-function grip(obj, side, k) { const F = handFrame(side), g = GRIP[k] || { f: .07, n: .02 }; obj.visible = true; obj.scale.set(1, 1, 1); obj.position.copy(F.h).addScaledVector(F.fd, g.f).addScaledVector(F.pn, g.n).addScaledVector(F.td, g.t || 0); const z = F.fd, y = F.pn, x = v3(0, 0, 0).crossVectors(y, z); obj.quaternion.setFromRotationMatrix(tmpM.makeBasis(x, y, z)); }
-const fingerTip = side => { const F = handFrame(side); return F.f2.clone().addScaledVector(F.fd, .025); };
+// 手のひらの向きは、曲げた指の2つ目の節が向く側から決める（向きの符号を見た目で決めずにすむ）
+function handFrame(side) {
+  const h = nurse.jw('hand' + side), f1 = nurse.jw('f1' + side), f2 = nurse.jw('f2' + side), th = nurse.jw('th' + side);
+  const fd = f1.clone().sub(h); if (fd.lengthSq() < 1e-6) fd.set(0, -1, 0); fd.normalize();
+  const td = th.clone().sub(h); td.addScaledVector(fd, -td.dot(fd)); if (td.lengthSq() < 1e-8) td.set(1, 0, 0); td.normalize();
+  let pn = f2.clone().sub(f1); pn.addScaledVector(fd, -pn.dot(fd)); pn.addScaledVector(td, -pn.dot(td));
+  const cx = v3(0, 0, 0).crossVectors(fd, td).normalize(); if (side === 'L') cx.negate();
+  if (pn.lengthSq() < 1e-7) pn.copy(cx); else { pn.normalize(); cx.copy(pn); }
+  const ft = nurse.jx('f2' + side, 'f1' + side, .8), tt = nurse.jx('th' + side, 'hand' + side, .9);
+  return { h, f1, f2, th, fd, td, pn, ft, tt };
+}
+// 持ち方: pinch=親指と指先でつまむ / power=手のひら全体でにぎる / flat=手のひらにのせる
+// at: つまむ点から物の中心までの長さ（物の長い向き＝指の向き）
+const GRIP = { thermo: { k: 'pinch', at: .045 }, swab: { k: 'pinch', at: .004 }, wrap: { k: 'pinch', at: .01 }, pen: { k: 'pinch', at: .035 }, chest: { k: 'pinch', at: .0, n: -.004 }, memo: { k: 'flat', n: .012 }, bulb: { k: 'power', n: .026 }, cloth: { k: 'power', n: .018 } };
+const GQ = { pinch: [.62, .95], power: [.95, .7], flat: [.18, .25] }; // [指の曲げ, 親指の曲げ]
+function grip(obj, side, k) {
+  const F = handFrame(side), g = GRIP[k] || { k: 'power', n: .02 }; obj.visible = true; obj.scale.set(1, 1, 1);
+  if (g.k === 'pinch') { const p = F.ft.clone().add(F.tt).multiplyScalar(.5); obj.position.copy(p).addScaledVector(F.fd, g.at || 0).addScaledVector(F.pn, g.n || 0); }
+  else { const p = F.h.clone().lerp(F.f1, g.k === 'flat' ? .75 : .85); obj.position.copy(p).addScaledVector(F.pn, g.n || .02); }
+  const z = F.fd, y = F.pn, x = v3(0, 0, 0).crossVectors(y, z); obj.quaternion.setFromRotationMatrix(tmpM.makeBasis(x, y, z));
+}
+const fingerTip = side => handFrame(side).ft.clone();
 function trayPos() { const tp = plc('tray'); if (tp === 'cart') return [-1.95, .835, -.95]; if (tp === 'hands') { const a = nurse.jw('handR'), b = nurse.jw('handL'); return [(a.x + b.x) / 2, Math.min(a.y, b.y) + .01, (a.z + b.z) / 2]; } if (tp === 'desk') return TRAY_D; return [cur.table.x + .08, .795, cur.table.z]; }
 const SLOT = { thermo: [-.17, -.09], swab: [-.17, .08], memo: [.15, .09], gauge: [.08, -.08], bulb: [.17, -.07], cuff: [-.03, .06], steth: [-.03, -.1] };
 const slotW = k => { const t = trayPos(), o = SLOT[k] || [0, 0]; return [t[0] + o[0], t[1] + .012, t[2] + o[1]]; };
@@ -493,10 +515,13 @@ function frame() {
   if (plc('tray') === 'hands') arm = { k: 'world', R: nw(nn, .32, .97, .2), L: nw(nn, .32, .97, -.2), pole: [.6, -.8, -.2] };
   else if (Rt || Lt) arm = { k: 'world', R: Rt, L: Lt, pole: [.7, -.9, -.4] };
   const held = side => ['thermo', 'swab', 'wrap', 'memo', 'pen', 'bulb', 'cloth'].some(k => plc(k) === 'hand' + side) || plc('chest') === 'hand' + side || plc('tray') === 'hands';
-  const gq = side => (ST.squeeze === side ? .55 + ping(stepT, .55) * .4 : held(side) ? .62 : ST.hold.rub ? .1 : null);
+  const kindOf = side => { for (const k of ['thermo', 'swab', 'wrap', 'memo', 'pen', 'bulb', 'cloth']) if (plc(k) === 'hand' + side) return GRIP[k].k; if (plc('chest') === 'hand' + side) return 'pinch'; if (plc('tray') === 'hands') return 'flat'; return null; };
+  const go = ST.gripOv ? ev(ST.gripOv, stepT) : null;
+  const gq = side => { if (go) return go[side]; if (ST.squeeze === side) return .75 + ping(stepT, .55) * .25; const k = kindOf(side); return k ? GQ[k][0] : ST.hold.rub ? .1 : null; };
+  const tq = side => { if (go) return side === 'R' ? go.tR : .2; if (ST.squeeze === side) return .75; const k = kindOf(side); return k ? GQ[k][1] : ST.hold.rub ? .2 : 0; };
   nurse.talk = g.talk && (stepT % 3.2) < 2.4 && !walking ? .12 : 0; nurse.mood = .35; nurse.wantL = true;
   let lk = null; if (!walking && (g.lookAt === 'head' || g.talk)) lk = [0, 0];
-  nurse.pose(walking ? 'walk' : st, dt, sp, T, { nu: g.nu, arm, look: lk, gripR: gq('R'), gripL: gq('L') });
+  nurse.pose(walking ? 'walk' : st, dt, sp, T, { nu: g.nu, arm, look: lk, gripR: gq('R'), gripL: gq('L'), thumbR: tq('R'), thumbL: tq('L') });
   // 患者（人形）
   if (test === 'env') { pat.m.makeRotationY(0).setPosition(0, cur.bedH + .015, -.1); const pr = ST.pat; pat.pose('bedP', dt, 0, T, { bed: { R: pr.R || ARM.side, L: pr.L || ARM.L, hd: -.12 } }); }
   // 指導者
@@ -517,22 +542,27 @@ function frame() {
 }
 const TEACH_POS = { x: -2.55, z: .6, yaw: Math.PI * .35 };
 const angD = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
-const stepDur = s => s.sec === '物品準備' && s.ii === 4 && s.ki === 2 ? 7 : /1分間|呼吸数を測定/.test(s.t) ? 6 : /三角/.test(s.t) ? 18.5 : 5;
+const stepDur = s => s.sec === '物品準備' && s.ii === 4 && s.ki === 2 ? 7 : /1分間|呼吸数を測定/.test(s.t) ? 6 : /三角/.test(s.t) ? 24.5 : 5;
 
 // ---------------------------------------------------------------- 声（オン/オフ）
 // アオナギの声はゲームの決まったセリフだけで、看護の声かけは入っていない。
-// voice/ に同じ名前の mp3 があればそれを流し、無いときはブラウザの読み上げで代わりにする。
-const VOICE_FILES = {}; // 例: { 'vital/説明/0/0': 'voice/v_setsumei0.mp3' }
-let speaking = false, audio = null;
+// 声かけは ElevenLabs で作った mp3（voice/）を Web Audio で流す。LINE の中のブラウザは読み上げに対応していないため。
+// 最初に画面をさわったときに音を鳴らせる状態にする（スマホは、さわる前は音を出せない）。
+const VOICE_FILES = {"vital/説明/0/0": "voice/s00.mp3", "vital/説明/0/1": "voice/s01.mp3", "vital/説明/0/2": "voice/s02.mp3", "vital/説明/1/0": "voice/s03.mp3", "vital/体温/0/1": "voice/s04.mp3", "vital/体温/0/3": "voice/s05.mp3", "vital/呼吸/0/3": "voice/s06.mp3", "vital/血圧（触診法）/3/3": "voice/s07.mp3", "vital/血圧（聴診法）/3/2": "voice/s07.mp3", "vital/測定終了/0/2": "voice/s08.mp3", "env/説明/0/0": "voice/s09.mp3", "env/説明/0/1": "voice/s01.mp3", "env/説明/0/2": "voice/s10.mp3", "env/説明/1/0": "voice/s11.mp3", "env/説明/1/1": "voice/s12.mp3", "env/終了と片付け/1/0": "voice/s13.mp3", "env/終了と片付け/1/1": "voice/s14.mp3"};
+let speaking = false, audio = null, AC = null; const VBUF = new Map();
+function actx() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } if (AC && AC.state === 'suspended') AC.resume().catch(() => { }); return AC; }
+addEventListener('pointerdown', () => { const c = actx(); if (c && !c._ok) { const b = c.createBuffer(1, 1, 22050), q = c.createBufferSource(); q.buffer = b; q.connect(c.destination); q.start(0); c._ok = 1; } }, { capture: true });
+function vload(f) { let p = VBUF.get(f); if (p) return p; const c = actx(); if (!c) return Promise.reject(); p = fetch(f).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(d => new Promise((ok, ng) => c.decodeAudioData(d, ok, ng))); p.catch(() => VBUF.delete(f)); VBUF.set(f, p); return p; }
+function vpre(i) { for (const j of [i, i + 1]) { const t = list[j]; const f = t && VOICE_FILES[sayKey(t)]; if (f) vload(f).catch(() => { }); } }
 function speak(s) {
   stopVoice(); const txt = SAY[sayKey(s)]; if (!txt || !voiceOn) return;
   const f = VOICE_FILES[sayKey(s)];
-  if (f) { audio = new Audio(f); speaking = true; audio.onended = audio.onerror = () => { speaking = false; }; audio.play().catch(() => { speaking = false; }); return; }
+  if (f && actx()) { const my = {}; audio = my; speaking = true; setTimeout(() => { if (audio === my) speaking = false; }, 20000); vload(f).then(b => { if (audio !== my) return; const q = AC.createBufferSource(); q.buffer = b; q.connect(AC.destination); my.src = q; q.onended = () => { if (audio === my) speaking = false; }; q.start(0); }).catch(() => { if (audio === my) speaking = false; }); return; }
   if (!('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(txt); u.lang = 'ja-JP'; u.rate = 1.05; u.pitch = 1.1; const vs = speechSynthesis.getVoices().filter(v => /ja/i.test(v.lang)); const fv = vs.find(v => /female|Kyoko|Haruka|Nanami|O-ren|女性/i.test(v.name)) || vs[0]; if (fv) u.voice = fv;
   speaking = true; u.onend = u.onerror = () => { speaking = false; }; setTimeout(() => { speaking = false; }, 20000); speechSynthesis.speak(u);
 }
-function stopVoice() { speaking = false; if (audio) { audio.pause(); audio = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function stopVoice() { speaking = false; if (audio) { try { audio.src && audio.src.stop(); } catch { } audio = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); }
 
 // ---------------------------------------------------------------- 画面
 function fillPick() { const sel = $('pick'); sel.textContent = ''; const seen = new Set(); list.forEach((s, i) => { const k = s.si + '/' + s.ii; if (seen.has(k)) return; seen.add(k); const o = document.createElement('option'); o.value = i; o.textContent = s.sec + '　' + s.item; sel.appendChild(o); }); }
@@ -668,5 +698,5 @@ $('mW').onclick = () => setMode('watch'); $('mG').onclick = () => setMode('game'
   $('load').style.display = 'none';
   let t0 = 'vital'; try { t0 = localStorage.getItem('gj3d-test') || 'vital'; } catch { } const h = location.hash.slice(1); if (h === 'env' || h === 'vital') t0 = h;
   setTest(t0 === 'env' ? 'env' : 'vital'); let m0 = 'watch'; try { m0 = localStorage.getItem('gj3d-mode') || 'watch'; } catch { } if (m0 === 'game') setMode('game');
-  frame(); window.GJ3D = { cur, insp: (who, j, f, u, r) => { const P0 = (who === 'n' ? nurse : pat).jw(j); const n = { x: P0.x, z: P0.z, yaw: cur.n.yaw }; const q = nw(n, f, P0.y + u, r); userCam = performance.now() + 1e9; cam.position.set(q[0], q[1], q[2]); ctl.target.copy(P0); }, cam, ctl, st: () => ST, P, pat: () => pat, nurse: () => nurse, lockJ: (n, a, b, c) => { const j = pat.jw(n); userCam = performance.now() + 1e9; cam.position.set(j.x + a, j.y + b, j.z + c); ctl.target.copy(j); }, lock: (a, b, c, d, e, f) => { userCam = performance.now() + 1e9; cam.position.set(a, b, c); ctl.target.set(d, e, f); }, enter, setTest, setMode, G, ask, answerFirst: ok => { const b = [...document.querySelectorAll('#game .opt')].find(x => ok ? x.textContent === list[G.i].t : x.textContent !== list[G.i].t); b && b.click(); }, get i() { return idx; }, list: () => list };
+  frame(); window.GJ3D = { mk: (pts) => { (window.__MK || []).forEach(m => scene.remove(m)); window.__MK = pts.map((p, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.004, 8, 6), new THREE.MeshBasicMaterial({ color: ['#f00', '#0a0', '#00f', '#f0f'][i % 4], depthTest: false })); m.position.copy(p); m.renderOrder = 99; scene.add(m); return m; }); }, vb: async () => { const r = []; for (const [k, p] of VBUF) { try { const b = await p; r.push(k + ":" + b.duration.toFixed(2)); } catch (e) { r.push(k + ":err"); } } return r.join(" ") + " spk=" + speaking + " ac=" + (AC && AC.state); }, hold: (a, b, c, x, y, z) => { camHold = true; cam.position.set(a, b, c); ctl.target.set(x, y, z); ctl.update(); }, cur, insp: (who, j, f, u, r) => { const P0 = (who === 'n' ? nurse : pat).jw(j); const n = { x: P0.x, z: P0.z, yaw: cur.n.yaw }; const q = nw(n, f, P0.y + u, r); userCam = performance.now() + 1e9; cam.position.set(q[0], q[1], q[2]); ctl.target.copy(P0); }, cam, ctl, st: () => ST, P, pat: () => pat, nurse: () => nurse, lockJ: (n, a, b, c) => { const j = pat.jw(n); userCam = performance.now() + 1e9; cam.position.set(j.x + a, j.y + b, j.z + c); ctl.target.copy(j); }, lock: (a, b, c, d, e, f) => { userCam = performance.now() + 1e9; cam.position.set(a, b, c); ctl.target.set(d, e, f); }, enter, setTest, setMode, G, ask, answerFirst: ok => { const b = [...document.querySelectorAll('#game .opt')].find(x => ok ? x.textContent === list[G.i].t : x.textContent !== list[G.i].t); b && b.click(); }, get i() { return idx; }, list: () => list };
 })().catch(e => { $('lmsg').textContent = '3Dを読みこめませんでした。' + (e && e.message || e); });
