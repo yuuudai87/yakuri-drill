@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta name="drill-build" content="20261229-0700">
+<meta name="drill-build" content="20261229-0900">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや data.js を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -184,6 +184,8 @@ label.f{display:block;font-size:14px;font-weight:700;margin-top:6px}
     add(app, h('p', { class: 'note' }, dl > 0 ? 'テストまで あと' + dl + '日（1月20日と考えて計算。日にちは授業の連絡で確かめてね）' : dl === 0 ? '今日がテストの日（1月20日と考えて計算）' : ''));
     add(app, h('h2', null, 'どの技術を練習する？'));
     add(app, testPicker(home));
+    add(app, h('h2', null, '3Dで見る・ゲーム'));
+    add(app, h('div', { class: 'modes' }, h('a', { class: 'mode big', href: './3d/#' + (st.test === 'env' ? 'env' : 'vital'), style: 'text-decoration:none' }, h('b', null, '3Dで手順を見る・4択ゲーム', h('span', { class: 'tag' }, '3D')), h('span', null, 'ベッドの人形と看護師の動きで流れを見る。「次は何をする？」の4択で結末が変わるゲームも。押したときだけ読みこむ（約5MB）'))));
     var wl = weakList().length;
     add(app, h('h2', null, '実技の練習'));
     add(app, h('div', { class: 'modes' },
