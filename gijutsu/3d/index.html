@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="drill-build" content="20261229-0900">
+<meta name="drill-build" content="20261229-1100">
 <title>技術テスト 3Dで手順を見る</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <style>
@@ -25,6 +25,7 @@ header h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text
 #hud{position:absolute;left:8px;top:8px;display:flex;gap:6px;align-items:flex-start;pointer-events:none}
 #gauge{width:92px;height:92px;display:none}
 #clock{display:none;background:rgba(20,24,28,.82);color:#fff;font-size:13px;padding:4px 8px;border-radius:8px}
+#camR{position:absolute;right:8px;top:8px;display:none;font:inherit;font-size:13px;font-weight:700;padding:7px 11px;border-radius:999px;border:0;background:rgba(20,24,28,.82);color:#fff}
 #sub{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(20,24,28,.80);color:#fff;font-size:13px;padding:6px 9px;border-radius:8px;display:none;pointer-events:none}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#cfd3d1;color:#333;font-size:14px;text-align:center;padding:16px}
 #load .bar{width:180px;height:6px;border-radius:3px;background:#fff8;overflow:hidden}#load .bar i{display:block;height:100%;width:0;background:#2f7a5b;transition:width .3s}
@@ -63,6 +64,7 @@ select{font:inherit;font-size:14px;max-width:100%;width:100%;padding:7px 8px;bor
   <div id="tags"></div>
   <div id="hud"><svg id="gauge" viewBox="0 0 100 100" aria-label="血圧計"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#333" stroke-width="3"/><g id="ticks"></g><text x="50" y="72" text-anchor="middle" font-size="11" fill="#333" id="gv">0</text><text x="50" y="84" text-anchor="middle" font-size="7" fill="#666">mmHg</text><line id="needle" x1="50" y1="50" x2="50" y2="12" stroke="#c22" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#333"/></svg><div id="clock"></div></div>
   <div id="sub"></div>
+  <button id="camR" type="button">視点を戻す</button>
   <div id="load"><div id="lmsg">3Dを読みこんでいます（約5MB）</div><div class="bar"><i id="lbar"></i></div></div>
   <div id="err"></div>
 </div>
@@ -83,10 +85,10 @@ select{font:inherit;font-size:14px;max-width:100%;width:100%;padding:7px 8px;bor
   </div>
   <div class="prog" id="prog"></div>
   </div>
-  <p class="small">手順の文は練習表のとおりです。人形・看護師の動き、画面の説明、声かけの例、ゲームのまちがいの選択肢と結末はClaudeが作りました。指先やシーツの細かい動きは簡単にしているので、本番の動きは授業の動画で確かめてください。3Dは指で回したり、2本指で拡大できます。人のモデルはアオナギ オンラインのものを使っています。</p>
+  <p class="small">手順の文は練習表のとおりです。腕の模型・人形・看護師の動き、画面の説明、声かけの例、ゲームのまちがいの選択肢と結末はClaudeが作りました。指先やシーツの細かい動きは簡単にしているので、本番の動きは授業の動画で確かめてください。3Dは指で回したり、2本指で拡大できます。回したあとは「視点を戻す」で元の見え方に戻ります。人のモデルはアオナギ オンラインのものを使っています。</p>
 </div>
 <script>window.onerror=function(m,s,l,c,e){var d=document.getElementById('err');d.style.display='block';d.textContent+=m+' ('+(s||'').split('/').pop()+':'+l+')\n';};window.addEventListener('unhandledrejection',function(e){var d=document.getElementById('err');d.style.display='block';d.textContent+=(e.reason&&e.reason.message||e.reason)+'\n';});</script>
 <script src="../data.js?v=20261229-0400"></script>
-<script type="module" src="./app.js?v=20261229-0900"></script>
+<script type="module" src="./app.js?v=20261229-1100"></script>
 </body>
 </html>
