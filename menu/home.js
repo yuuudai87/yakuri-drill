@@ -282,6 +282,7 @@
       } else add(box, h('p', { class: 'dh-donebig' }, '今日の分はぜんぶできました'));
       var ul = h('ul', { class: 'dh-todo' });
       d0.items.forEach(function (it) {
+        if (it === first) return;   // 開始ボタンと同じ教科は、下の一覧に重ねて出さない
         var s = it.a.s, done = it.a.x.doneToday;
         var fin = it.kind !== 'last' && done >= it.q;
         ul.appendChild(h('li', { class: fin ? 'fin' : '' },
@@ -303,7 +304,7 @@
     return box;
   }
 
-  function tile(s, plan) {
+  function tile(s, plan, ex) {
     var x = stats(s);
     var meta = '';
     if (x) {
@@ -313,14 +314,16 @@
     return h('li', null, h('a', { class: 'dh-tile', href: hrefOf(s), style: '--c:' + s.color },
       dot(s),
       h('span', { class: 'dh-txt' },
+        ex ? dayLine(ex) : null,
         h('span', { class: 'dh-tn' }, s.short || s.name),
         meta ? h('span', { class: 'dh-tm' + (x && x.doneToday ? ' ok' : '') }, meta) : null,
         x ? bar(x.nd ? x.md / x.nd : 0, s.color) : null)));
   }
-  function dayHead(ex) {
+  function dayLine(ex) {
     var dl = between(today(), ex);
     var txt = dl === 0 ? '今日が試験' : dl === 1 ? '明日が試験' : 'あと' + dl + '日';
-    return h('h3', { class: 'dh-dh' + (dl <= 3 ? ' hot' : dl <= 10 ? ' warm' : '') }, md(ex), h('span', null, txt));
+    var p = ex.split('-');
+    return h('span', { class: 'dh-td' + (dl <= 3 ? ' hot' : dl <= 10 ? ' warm' : '') }, (+p[1]) + '/' + (+p[2]) + '・' + txt);
   }
 
   function renderHome() {
@@ -334,10 +337,8 @@
 
     var out = [h('h1', null, '勉強ドリル'), todayBox(plan, false)];
     if (withExam.length) {
-      out.push(h('h2', { class: 'dh-h' }, '試験の日ごと'));
-      var groups = [];
-      withExam.forEach(function (s) { var e = examOf(s, plan); var g = groups[groups.length - 1]; if (g && g.ex === e) g.s.push(s); else groups.push({ ex: e, s: [s] }); });
-      groups.forEach(function (g) { out.push(h('div', { class: 'dh-day' }, dayHead(g.ex), h('ul', { class: 'dh-grid' }, g.s.map(function (s) { return tile(s, plan); })))); });
+      out.push(h('h2', { class: 'dh-h' }, '試験が近い順'));
+      out.push(h('ul', { class: 'dh-grid' }, withExam.map(function (s) { return tile(s, plan, examOf(s, plan)); })));
     }
     var more = others.map(function (s) { return tile(s, plan); });
     if (past.length) more.push(h('li', null, h('a', { class: 'dh-tile', href: '#past', style: '--c:#6b7680' },
