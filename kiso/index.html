@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>基礎看護学方法論Ⅲ 100点ドリル</title>
-<meta name="drill-build" content="20261219-2300">
+<meta name="drill-build" content="20261229-0530">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -200,6 +200,7 @@ button { cursor: pointer; }
 }
 .stamp.daiji { color: var(--red); transform: rotate(-4deg); }
 .stamp.ichiou { color: var(--blue); }
+.stamp.chu { color: var(--sun); }
 .sec-note { font-size: 16px; color: var(--ink-2); }
 .sec-title { font-size: 16px; font-weight: 700; margin: 4px 0 0; }
 
@@ -319,6 +320,7 @@ body::before {
 .tag { border-radius: 6px; padding: 1px 8px; font-weight: 700; font-size: 14px; border: 1.5px solid currentColor; }
 .tag.daiji { color: var(--red); }
 .tag.ichiou { color: var(--blue); }
+.tag.chu { color: var(--sun); }
 .qtext { margin: 0; font-size: 20px; line-height: 1.75; font-weight: 700; white-space: pre-line; }
 
 .opts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -937,6 +939,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
 .b-tool { --bc: var(--ok); --bs: var(--ok-soft); }
 .b-test { --bc: var(--sun); --bs: var(--sun-soft); }
 .b-etc, .b-lec { --bc: var(--ink-2); }
+.b-mid { --bc: var(--sun); --bs: var(--sun-soft); border-color: var(--sun); }
 .gc {
   display: grid; gap: 4px; align-content: start; text-align: left; min-height: 120px; padding: 12px;
   border-radius: 14px; border: 1.5px solid var(--rule); background: var(--sheet); box-shadow: var(--shadow); position: relative;
@@ -1169,8 +1172,8 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['jishu', 'recall', 'map', 'hatten', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'kokushi', 'akaao', 'kijutsu', 'hosoku'];
-  var TIER_ORDER = { daiji: 0, ichiou: 1 };
+  var GROUP_ORDER = ['jishu', 'recall', 'map', 'hatten', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'kokushi', 'nskill', 'akaao', 'kijutsu', 'hosoku'];
+  var TIER_ORDER = { daiji: 0, chu: 1, ichiou: 2 };
   var DAY = 86400000;
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -1337,7 +1340,9 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     });
     if (o.mode === 'daily') {
       var daijiFresh = fresh.filter(function (it) { return it.tier === 'daiji'; });
+      var chuFresh = fresh.filter(function (it) { return it.tier === 'chu'; });
       if (daijiFresh.length) fresh = daijiFresh;
+      else if (chuFresh.length) fresh = chuFresh;
     }
     fresh = interleave(fresh);
 
@@ -1512,6 +1517,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     { tier: 'daiji', label: '昨年の試験問題', sub: '昨年そのまま出た形', groups: ['kakomon', 'kakomon_tf'] },
     { tier: 'daiji', label: 'やさしい入門問題', sub: '3択で土台づくり。最初の1歩に', groups: ['kiso'] },
     { tier: 'daiji', label: '看護師国試の過去問', sub: '厚生労働省の国家試験から（出典つき）', groups: ['kokushi'] },
+    { tier: 'chu', label: 'ナーシング・スキルの手順', sub: '重要度・中。演習動画（ナーシング・スキル）の手順を五択で', groups: ['nskill'] },
     { tier: 'ichiou', label: 'スライドの穴うめ', sub: '穴うめ', groups: ['akaao'] },
     { tier: 'ichiou', label: '記述の練習', sub: '模範解答とキーワードで自己採点', groups: ['kijutsu'] },
     { tier: 'ichiou', label: '補足説明', sub: '穴うめ', groups: ['hosoku'] },
@@ -2055,7 +2061,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
   function arrangeHome(out) {
     var tab = homeTab(), keep = [], secs = {};
     out.forEach(function (el) {
-      var m = el && el.className && /(^|\s)blk(\s|$)/.test(el.className) && /(?:^|\s)b-(hot|fresh|base|map|tool|test|etc|lec)(?:\s|$)/.exec(el.className);
+      var m = el && el.className && /(^|\s)blk(\s|$)/.test(el.className) && /(?:^|\s)b-(hot|fresh|mid|base|map|tool|test|etc|lec)(?:\s|$)/.exec(el.className);
       if (m) secs[m[1]] = el; else if (el) keep.push(el);
     });
     function cardsOf(sec) { return sec ? Array.prototype.slice.call(sec.querySelectorAll('.blk-grid > *')) : []; }
@@ -2085,7 +2091,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
         if (ui.etcOpen) etc.open = true;
         etc.addEventListener('toggle', function () { ui.etcOpen = etc.open; });
       }
-      pane = [secs.hot, secs.fresh, secs.base, mapSec, etc];
+      pane = [secs.hot, secs.fresh, secs.mid, secs.base, mapSec, etc];
     } else if (tab === 'review') {
       pane = [mk('b-fix', 'まちがい・保存', 'まちがえた問題と保存した問題をもう一度', fix),
         mk('b-tool', '読んで覚える・調べる', 'まとめ・暗記シート・用語・質問', read)];
@@ -2197,6 +2203,20 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       gcard('看護師国試の過去問', ['kokushi'], '厚生労働省の国家試験から、この教科に合う問題（出典つき）'),
     ]));
     out.splice(heroAt, 0, out.splice(hotAt, 1)[0]);
+    var midCards = [gcard('ナーシング・スキルの手順（全部）', ['nskill'], '演習前に見る動画の範囲。吸引・酸素・無菌・注射・採血・輸血など')];
+    var midLecs = {};
+    ITEMS.forEach(function (it) { if (it.group === 'nskill') midLecs[it.lec] = (midLecs[it.lec] || 0) + 1; });
+    Object.keys(midLecs).sort(function (a, b) { return a - b; }).forEach(function (n) {
+      n = +n;
+      var ids = ITEMS.filter(function (it) { return it.group === 'nskill' && it.lec === n; }).map(function (it) { return it.id; });
+      var seenN = ids.filter(function (id) { return state.items[id]; }).length;
+      midCards.push(h('button', { class: 'gc', type: 'button',
+        onclick: function () { startSession({ mode: 'group', groups: ['nskill'], lec: n }, '中：第' + n + '回 ' + LEC[n]); } },
+        h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ids.length + '問'), h('span', { class: 'gc-st' }, seenN ? (seenN < ids.length ? 'つづき' : '✓ 全部解いた') : 'はじめる')),
+        h('span', { class: 'gc-t' }, '第' + n + '回 ' + LEC[n]),
+        h('span', { class: 'gc-s' }, 'ナーシング・スキルの手順')));
+    });
+    out.push(block('b-mid', '重要度・中：ナーシング・スキル', '大事のあとに。演習動画の手順から作った五択（自作問題）', midCards));
     out.push(block('b-base', '基本：基本問題の練習', '基本問題を別の形で確認', [
       gcard('やさしい入門問題', ['kiso'], '3択・最初の1歩に'),
       gcard('選択肢を1つずつ ○×', ['jishu_tf'], '1文ずつ正誤を確認'),
@@ -2410,6 +2430,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     if (it.t === 'recall') kind = '★超重要 想起カード';
     else if (it.t === 'mcq' && it.group === 'hatten') kind = '発展（本番そっくり）';
     else if (it.t === 'mcq' && it.group === 'kiso') kind = 'やさしい入門問題';
+    else if (it.t === 'mcq' && it.group === 'nskill') kind = 'ナーシング・スキル 手順 No.' + it.no;
     else if (it.t === 'mcq' && it.group === 'kokushi') kind = '国試 ' + it.no + (it.aa ? '（2つ選ぶ）' : '');
     else if (it.t === 'mcq') kind = it.group === 'kakomon' ? '昨年の試験 問' + it.no : it.group === 'ouyou' ? '応用（基本 No.' + it.no + 'を改変）' : '基本問題 No.' + it.no;
     else if (it.t === 'tf') kind = '○×' + fromLabel(it);
@@ -2418,7 +2439,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     else if (it.t === 'order') kind = '全体マップ・並べかえ';
     else kind = '記述の練習';
     return h('div', { class: 'tags' },
-      h('span', { class: 'tag ' + it.tier }, it.tier === 'daiji' ? '大事' : '一応'),
+      h('span', { class: 'tag ' + it.tier }, it.tier === 'daiji' ? '大事' : it.tier === 'chu' ? '中' : '一応'),
       h('span', null, kind),
       it.lec ? h('span', null, '第' + it.lec + '回 ' + LEC[it.lec]) : null,
       it.imp ? h('span', { class: 'stars', 'aria-label': '重要度' + it.imp }, '★★★★★'.slice(0, it.imp), h('span', { class: 'off' }, '★★★★★'.slice(it.imp))) : null);
