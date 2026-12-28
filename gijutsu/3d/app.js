@@ -70,30 +70,50 @@ box(.86, .08, 1.9, mat('#8d949a', .5, .5), 0, .14, 0, bedBase);
 const casters = []; for (const [x, z] of [[-.42, -.92], [.42, -.92], [-.42, .92], [.42, .92]]) { const c = grp(bedBase); c.position.set(x, 0, z); cyl(.045, .045, .03, mat('#2b2e31', .6), 0, .045, 0, c).rotation.z = Math.PI / 2; box(.03, .12, .03, mat('#7d8489', .4, .6), 0, .12, 0, c); const pd = box(.06, .015, .05, mat('#c8402e', .5), x < 0 ? -.05 : .05, .1, 0, c); casters.push({ g: c, pd, x, z }); }
 const lift = box(.5, 1, .9, mat('#9aa1a6', .45, .4), 0, 0, 0, bedBase); // 高さで伸びる脚
 box(.98, .07, 2.04, mat('#a6adb2', .4, .5), 0, -.19, 0, bedG); // 台
-const matt = box(.92, .14, 1.96, mat('#e9ecef', .9), 0, -.08, 0, bedG); // マットレス
+const matt = box(.92, .14, 1.96, mat('#7f9fbd', .85), 0, -.08, 0, bedG); // マットレス（シーツと見分けやすい青）
 const sheet = box(.95, .01, 1.99, mat('#f7f8f7', .95), 0, .0, 0, bedG); // シーツ
 box(.012, .14, 1.99, mat('#f4f5f3', .95), -.475, -.07, 0, bedG); box(.012, .14, 1.99, mat('#f4f5f3', .95), .475, -.07, 0, bedG);
 const pillow = box(.55, .1, .34, mat('#f2f4f6', .95), 0, .05, -.80, bedG);
-box(.98, .5, .04, mat('#b8a07c', .55), 0, .12, -1.04, bedG); box(.98, .4, .04, mat('#b8a07c', .55), 0, .07, 1.04, bedG); // 頭側・足側の板
+const BOARDS = [box(.98, .5, .04, mat('#b8a07c', .55), 0, .12, -1.04, bedG), box(.98, .4, .04, mat('#b8a07c', .55), 0, .07, 1.04, bedG)]; // 頭側・足側の板
 box(.03, .03, 1.1, mat('#c6ccd0', .3, .7), .5, .2, -.25, bedG); for (const z of [-.75, -.25, .25]) box(.025, .2, .025, mat('#c6ccd0', .3, .7), .5, .1, z, bedG); // 奥側の柵
-const blanket = box(.97, .27, 1.32, mat('#dfe9ef', .95), 0, .115, .34, bedG); // かけもの（足がつき出ない厚さ）
+// かけもの: ピンクのうすい綿毛布。上面とまわりに垂れる布だけで作る（中は人形）
+const BLM = mat('#f2b3c4', .95); const blanket = grp(bedG); blanket.position.set(0, 0, .34);
+box(.97, .012, 1.32, BLM, 0, .232, 0, blanket); box(.012, .23, 1.32, BLM, -.486, .12, 0, blanket); box(.012, .23, 1.32, BLM, .486, .12, 0, blanket); box(.97, .23, .012, BLM, 0, .12, .66, blanket);
+const blanketF = grp(); box(.4, .07, .34, BLM, 0, .035, 0, blanketF); box(.4, .004, .34, mat('#d98ea3', .9), 0, .036, 0, blanketF); blanketF.visible = false; // たたんだ綿毛布
 const sw = box(.06, .1, .025, mat('#e1e3e4', .5), -.52, -.12, .35, bedG); box(.03, .02, .01, mat('#2f7a5b', .5, 0, .6), -.52, -.1, .34, bedG); // 高さのスイッチ
 // しわ
 const wr = []; for (const [x, z, r] of [[-.25, -.2, .3], [-.18, .55, -.4], [-.3, .2, .9], [.1, .65, .2]]) { const w = cyl(.012, .012, .32, mat('#eef0ef', .95), x, .012, z, bedG); w.rotation.set(Math.PI / 2, 0, 0); w.rotation.z = r; w.scale.set(1.2, 1, .7); wr.push(w); }
-// 三角コーナー（四つ角すべて）。角ごとに、持ち上げる→下を入れこむ→三角を下ろす の順に動く
-const FLAP = mat('#8fd6bf', .9, 0, .15), SHEETM = mat('#f7f8f7', .95), CREASE = mat('#7f8f8a', .8);
+// 三角コーナー（四つ角すべて）。角ごとに ①頭側（足側）の端を入れる ②側面のシーツを持ち上げて上に三角を作る
+// ③横に垂れた下の部分を入れる ④三角を下ろして、垂れた部分を入れる。動く布は色と輪郭で分ける（動きはClaudeの補足）
+// 角の中の向き: 上面 y=0、側面 x=0（外が +x）、端の面 z=0（外が -z）。ベッドの内側は x<0, z>0
+const FLAP = mat('#5fc6a5', .9, 0, .12), DRAPE = mat('#b9a6ee', .9, 0, .1), ENDF = mat('#f2d36b', .9, 0, .1), SHEETM = mat('#f7f8f7', .95), CREASE = mat('#3d5d55', .8);
 const triG = L => { const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, L, 0, -L, 0], 3)); g.computeVertexNormals(); return g; };
+const EDGE = new THREE.LineBasicMaterial({ color: '#1f3b35' });
+const outline = (m) => { const l = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), EDGE); m.add(l); return m; };
 const CORN = [[-1, -1, '頭側・手前'], [-1, 1, '足側・手前'], [1, 1, '足側・奥'], [1, -1, '頭側・奥']].map(([sx, sz, name]) => {
   const g = grp(bedG); g.position.set(sx * .482, 0, sz * .998); if (sx === 1 && sz === -1) g.rotation.y = 0; else if (sx === -1 && sz === 1) g.rotation.y = Math.PI; else { g.rotation.y = sx === 1 ? 0 : Math.PI; g.scale.z = -1; }
-  const tri = new THREE.Mesh(triG(.3), FLAP); g.add(tri);
-  const drape = box(.006, .15, .3, SHEETM, .004, -.075, .15, g);
-  const fin = new THREE.Mesh(triG(.13), SHEETM); fin.position.x = .006; g.add(fin);
-  const cr = box(.005, .006, .18, CREASE, .009, -.065, .065, g); cr.rotation.x = -Math.PI / 4;
-  return { g, tri, drape, fin, cr, sx, sz, name };
+  const tri = outline(new THREE.Mesh(triG(.3), FLAP)); tri.position.x = .007; g.add(tri);
+  const side = outline(box(.006, .15, .3, DRAPE, .006, -.075, .15, g));
+  const end = outline(box(.34, .15, .006, ENDF, -.17, -.075, -.006, g));
+  const fin = outline(new THREE.Mesh(triG(.15), SHEETM)); fin.position.x = .008; g.add(fin);
+  const cr = box(.005, .006, .2, CREASE, .011, -.07, .07, g); cr.rotation.x = -Math.PI / 4;
+  return { g, tri, side, end, fin, cr, sx, sz, name };
 });
-
-// 三角コーナーの点（世界の位置）: tip=持ち上げる布の先 / top=角の上 / dr=下に垂れた布のまん中
-const cornerPts = i => { const c = CORN[i]; c.g.updateMatrixWorld(true); const L = .3 * c.tri.scale.y; return { tip: c.tri.localToWorld(v3(0, -.3, 0)), top: c.g.localToWorld(v3(0, 0, .05)), side: c.g.localToWorld(v3(.01, -.05, .06)), dr: c.g.localToWorld(v3(.01, -.12 * c.drape.scale.y, .15)), under: c.g.localToWorld(v3(-.06, -.17, .15)), L }; };
+// 角ごとの進み q（0〜1）での布の形
+const CPH = { a: .22, b: .45, c: .7 }; // ①〜②〜③〜④ の境
+function cornerShape(c, q) {
+  const done = q >= 1, none = q < 0; c.fin.visible = c.cr.visible = done;
+  const qq = clamp(q, 0, 1);
+  // ① 端の布: 縮んで下に入る
+  const e = ss(.04, CPH.a - .02, qq); c.end.visible = !done && (none || e < .98); c.end.scale.y = 1 - e * .95; c.end.position.y = -.075 * c.end.scale.y - e * .01; c.end.material = !none && qq < CPH.a ? ENDF : SHEETM;
+  // ② 三角を持ち上げる / ④ 下ろす
+  const up = ss(CPH.a + .02, CPH.b - .03, qq), dn = ss(CPH.c + .02, .86, qq); const ang = up * (1 - dn);
+  c.tri.visible = !done; c.tri.rotation.z = -Math.PI / 2 * ang; c.tri.position.y = .014 * ang; const k = lerp(1, .5, ss(.88, 1, qq)); c.tri.scale.set(1, k, 1); c.tri.material = !none && qq > CPH.a - .02 ? FLAP : SHEETM;
+  // ③ 横に垂れた下の部分を入れる
+  const t = ss(CPH.b + .02, CPH.c - .02, qq); c.side.visible = !done && t < .98; c.side.scale.y = 1 - t * .95; c.side.position.y = -.075 * c.side.scale.y; c.side.material = !none && qq > CPH.a && qq < CPH.c ? DRAPE : SHEETM;
+}
+// 三角コーナーの点（世界の位置）
+const cornerPts = i => { const c = CORN[i]; c.g.updateMatrixWorld(true); const W = (x, y, z) => c.g.localToWorld(v3(x, y, z)); return { tip: c.tri.localToWorld(v3(0, -.3, 0)), top: W(-.02, .01, .04), fold: W(.01, -.03, .03), endA: W(-.08, -.07, -.02), endB: W(-.26, -.07, -.02), endU: W(-.17, -.17, .06), side: W(.012, -.08, .17), sideU: W(-.05, -.17, .17), under: W(-.05, -.17, .2) }; };
 // オーバーテーブル・床頭台・いす・ワゴン・ごみ箱
 const table = grp(); { box(.75, .03, .4, mat('#d8cdb9', .5), 0, .78, 0, table); box(.05, .75, .05, mat('#9aa1a6', .4, .6), -.32, .4, .15, table); box(.06, .03, .5, mat('#9aa1a6', .4, .6), -.32, .04, 0, table); for (const z of [-.2, .2]) cyl(.03, .03, .03, mat('#2b2e31', .6), -.32, .02, z, table).rotation.z = Math.PI / 2; }
 const tableStop = box(.04, .015, .04, mat('#c8402e', .5), -.27, .05, -.2, table);
@@ -193,7 +213,7 @@ const TEACH = { x: -2.05, z: .95, yaw: -Math.PI * .8 };
 const ON_T = (x, z) => ({ at: 'table', x, z }); // テーブルの上の置き場
 // 基本の状態
 function base0() {
-  return { bedH: test === 'vital' ? .6 : .45, n: { ...(test === 'vital' ? SEATP : { ...NHOME, st: 'nurse' }), nu: {}, R: null, L: null, talk: 0, lookAt: null }, pat: {}, hold: {}, place: { tray: test === 'vital' ? 'desk' : 'none', thermo: 'tray', swab: 'tray', wrap: 'none', memo: 'tray', gauge: 'tray', bulb: 'tray', cuff: 'tray', steth: 'tray', cloth: test === 'env' ? 'cabinet' : 'none' }, table: { x: -.85, z: .62 }, chair: { x: -1.3, z: .05 }, stop: 1, tStop: 1, wr: 1, corner: -1, gauge: null, clock: null, sub: '', tags: [], cam: null, base: null, ring: null, arc: null };
+  return { blk: 0, bedH: test === 'vital' ? .6 : .45, n: { ...(test === 'vital' ? SEATP : { ...NHOME, st: 'nurse' }), nu: {}, R: null, L: null, talk: 0, lookAt: null }, pat: {}, hold: {}, place: { tray: test === 'vital' ? 'desk' : 'none', thermo: 'tray', swab: 'tray', wrap: 'none', memo: 'tray', gauge: 'tray', bulb: 'tray', cuff: 'tray', steth: 'tray', cloth: test === 'env' ? 'cabinet' : 'none' }, table: { x: -.85, z: .62 }, chair: { x: -1.3, z: .05 }, stop: 1, tStop: 1, wr: 1, corner: -1, gauge: null, clock: null, sub: '', tags: [], cam: null, base: null, ring: null, arc: null };
 }
 // 患者の腕（R=手前・看護師側）。値は肩の [前後, ねじり, 開き, ひじ]
 const ARM = { side: [.22, 0, -.15, 0], up: [.08, 0, -.75, -.1], palm: [.25, 0, -.32, 0], out: [.22, 0, -.45, 0], L: [.22, 0, .15, 0] }; // ベッドの面に腕がのる値（めりこまない・浮かない）
@@ -330,18 +350,18 @@ def('env/作業域の確保/2', (st) => { envMoved(st, 1); st.n = { ...st.n, x: 
 def('env/作業域の確保/3', (st) => { envMoved(st, 1); st.n = { ...st.n, x: -.85, z: .32, nu: { lean: .2, hd: .35 } }; st.n.R = () => [-.53, st.bedNow - .1, .35]; st.bedH = t => lerp(.45, .72, ss(.8, 3, t)); st.cam = camAt(.9, 1.35, 1.35, -.45, .5, .15); st.tags = [{ p: () => [-.2, st.bedNow + .25, .3], l: '作業しやすい高さへ' }]; });
 const ENVH = .72;
 def('env/環境整備/0', (st, ki, c) => { envMoved(st, 1); st.bedH = ENVH; st.n = { ...st.n, ...NHIGH, nu: { lean: .3, knee: .15, hd: .4, wide: .14 } };
-  if (ki === 0) { st.wr = t => 1 - ss(.5, 3.5, t); st.cam = CAM_BED; st.n.R = t => { const u = (t * .3) % 1; return [-.32, ENVH + .02, lerp(-.5, .8, u)]; }; st.n.L = t => { const u = (t * .3) % 1; return [-.36, ENVH + .02, lerp(-.6, .7, u) - .1]; }; st.tags = [{ p: () => [-.3, ENVH + .1, .2], l: 'しわを伸ばす' }]; }
-  if (ki === 1) { st.wr = 0; const CT = 6, W0 = 1.3, ci = t => Math.min(3, Math.floor(t / CT)), C0 = t => CORN[ci(t)], lq = t => t >= 4 * CT ? 1 : clamp(((t % CT) - W0) / (CT - W0 - .2), 0, 1);
+  if (ki === 0) { st.blk = t => ss(.2, 1.8, t); st.sub = t => t < 1.9 ? 'かけもの（綿毛布）をたたんで、いすにのせる（Claudeの補足）' : ''; st.wr = t => 1 - ss(2.2, 5.2, t); st.cam = CAM_BED; st.n.R = t => { if (t < 1.9) return [-.36, ENVH + .26, lerp(-.2, .9, ss(.2, 1.8, t))]; const u = ((t - 1.9) * .3) % 1; return [-.32, ENVH + .02, lerp(-.5, .8, u)]; }; st.n.L = t => { if (t < 1.9) return [-.4, ENVH + .26, lerp(-.3, .8, ss(.2, 1.8, t))]; const u = ((t - 1.9) * .3) % 1; return [-.36, ENVH + .02, lerp(-.6, .7, u) - .1]; }; st.tags = [{ p: () => [-.3, ENVH + .1, .2], l: 'しわを伸ばす' }]; }
+  if (ki === 1) { st.wr = 0; st.blk = 1; st.noBoard = 1; const CT = 6, W0 = 1.3, ci = t => Math.min(3, Math.floor(t / CT)), C0 = t => CORN[ci(t)], lq = t => t >= 4 * CT ? 1 : clamp(((t % CT) - W0) / (CT - W0 - .2), 0, 1);
     st.corner = t => Math.min(4, ci(t) + lq(t));
     st.n = { ...st.n, x: t => C0(t).sx < 0 ? -.8 : .82, z: t => C0(t).sz * .66, yaw: t => C0(t).sx < 0 ? Math.PI / 2 : -Math.PI / 2, nu: { lean: .35, knee: .25, hd: .5, wide: .16 } };
     // 両手で布を持つ: 右手は横の布の先をつまんで持ち上げ・下ろす。左手は角を押さえ、垂れた布を下に入れる（手の動きはClaudeの補足）
     const A = v => [v.x, v.y, v.z];
-    st.n.R = t => { const i = ci(t), q = lq(t), P = cornerPts(i); if (q < .06) return c.tip('R', A(P.tip.clone().lerp(P.top, .5))); if (q < .95) return c.tip('R', A(P.tip)); return c.tip('R', A(P.under)); };
-    st.n.L = t => { const i = ci(t), q = lq(t), P = cornerPts(i); if (q < .33) return c.tip('L', A(P.top)); if (q < .66) { const u = ss(.36, .62, q); return c.tip('L', A(P.dr.clone().lerp(P.under, u))); } return c.tip('L', A(P.side)); };
-    st.gripOv = t => { const q = lq(t); return { R: q > .04 && q < .95 ? .7 : .25, L: q > .33 && q < .66 ? .5 : .15, tR: q > .04 && q < .95 ? .95 : .3 }; };
-    st.cam = t => { const c = C0(t); return camAt(c.sx * 1.0, 1.62, c.sz * 1.62, c.sx * .44, ENVH - .1, c.sz * .86); };
+    st.n.R = t => { const i = ci(t), q = lq(t), P = cornerPts(i), a = CPH; if (q < a.a) return c.tip('R', A(P.endA.clone().lerp(P.endU, ss(.05, a.a - .03, q)))); if (q < .9) return c.tip('R', A(P.tip)); return c.tip('R', A(P.tip.clone().lerp(P.under, ss(.9, 1, q)))); };
+    st.n.L = t => { const i = ci(t), q = lq(t), P = cornerPts(i), a = CPH; if (q < a.a) return c.tip('L', A(P.endB.clone().lerp(P.endU, ss(.05, a.a - .03, q)))); if (q < a.b) return c.tip('L', A(P.top)); if (q < a.c) return c.tip('L', A(P.side.clone().lerp(P.sideU, ss(a.b + .03, a.c - .03, q)))); return c.tip('L', A(P.fold)); };
+    st.gripOv = t => { const q = lq(t); return { R: q < CPH.a ? .3 : q < .92 ? .72 : .3, L: q < CPH.a ? .3 : q < CPH.b ? .15 : q < CPH.c ? .45 : .12, tR: q < CPH.a ? .3 : q < .92 ? .95 : .3 }; };
+    st.cam = t => { const c = C0(t); return camAt(c.sx * 1.15, 1.42, c.sz * 1.45, c.sx * .46, ENVH - .07, c.sz * .9); };
     st.tags = [{ p: () => { const c = C0(stepT); return [c.sx * .5, ENVH + .14, c.sz * .98]; }, l: '四隅を三角に処理（三角コーナー）', k: 1 }]; }
-  if (ki === 2) { st.wr = 0; st.corner = 4; st.cam = CAM_BED; st.n.R = t => { const a = c.pj('chest'); return c.tip('R', [a[0] - .06, a[1] + .13, a[2] + Math.sin(t * 2) * .08]); }; st.n.L = () => { const a = c.pj('armR', .3, 'foreR'); return c.tip('L', [a[0], a[1] + .07, a[2]]); }; st.tags = [{ p: 'pchest', l: '身体の位置・寝衣を整える' }]; }
+  if (ki === 2) { st.wr = 0; st.corner = 4; st.blk = t => 1 - ss(3, 4.6, t); st.sub = t => t > 2.9 ? 'たたんだかけものを戻す（Claudeの補足）' : ''; st.cam = CAM_BED; st.n.R = t => { const a = c.pj('chest'); return c.tip('R', [a[0] - .06, a[1] + .13, a[2] + Math.sin(t * 2) * .08]); }; st.n.L = () => { const a = c.pj('armR', .3, 'foreR'); return c.tip('L', [a[0], a[1] + .07, a[2]]); }; st.tags = [{ p: 'pchest', l: '身体の位置・寝衣を整える' }]; }
 });
 def('env/環境整備/1', (st) => { envMoved(st, 1); st.bedH = ENVH; st.wr = 0; st.corner = 4; st.n = { ...st.n, ...NHIGH, nu: { lean: .3, knee: .3, hd: .4, wide: .22 } }; st.n.R = [-.35, ENVH + .02, .0]; st.n.L = [-.35, ENVH + .02, -.3]; st.base = 1; st.cam = camAt(-2.1, 1.0, .9, -.6, .5, -.1); st.tags = [{ p: () => [-.85, .1, -.1], l: '足を開き、重心を低く', k: 1 }]; });
 def('env/環境整備/2', (st, ki) => { envMoved(st, 1); st.bedH = ENVH; st.wr = 0; st.corner = 4; st.hold.R = 'cloth'; st.place.cloth = 'handR';
@@ -360,7 +380,7 @@ function stateFor(i) {
   const s = list[i], st = base0(); if (!s) return st;
   // 環境整備は、前の区分で動かした物をそのままにする
   if (test === 'env') { const done = k => list.findIndex(x => x.sec + '/' + x.ii === k); const at = s.si * 100 + s.ii;
-    const moved = at >= 201 && at < 400 || (at === 400 && s.ki === 0); if (moved) envMoved(st, 1); if (at >= 300 && at < 400) st.bedH = ENVH; if (at >= 300 && !(at === 300 && s.ki === 0)) { st.wr = 0; st.corner = 4; } }
+    const moved = at >= 201 && at < 400 || (at === 400 && s.ki === 0); if (moved) envMoved(st, 1); if (at >= 300 && at < 400) st.bedH = ENVH; if (at >= 300 && !(at === 300 && s.ki === 0)) { st.wr = 0; st.corner = 4; } if (at === 300 && s.ki === 1) st.blk = 1; }
   return st;
 }
 
@@ -479,9 +499,9 @@ function hud(dt) {
   for (const { d, t } of tagEls) { let p = typeof t.p === 'function' ? v3(...t.p()) : (TP[t.p] ? TP[t.p]() : null); if (!p) { d.style.display = 'none'; continue; } proj.copy(p).add(v3(0, .06, 0)).project(cam); if (proj.z > 1) { d.style.display = 'none'; continue; } d.style.display = ''; d.style.left = clamp((proj.x * .5 + .5) * w, 60, w - 60) + 'px'; d.style.top = clamp((-proj.y * .5 + .5) * h, 30, h - 10) + 'px'; }
   const g = ST.gauge == null ? null : ev(ST.gauge, stepT); const gs = $('gauge'); gs.style.display = g == null ? 'none' : 'block'; if (g != null) { cur.gauge = lerp(cur.gauge, g, 1 - Math.exp(-dt * 10)); const a = -135 + clamp(cur.gauge / 300) * 270; $('needle').setAttribute('transform', 'rotate(' + a + ' 50 50)'); $('gv').textContent = Math.round(cur.gauge); P.needle.rotation.y = -a * Math.PI / 180; }
   const ck = ST.clock ? ev(ST.clock, stepT) : null; $('clock').style.display = ck ? 'block' : 'none'; if (ck) $('clock').textContent = ck;
-  const sub = ST.sub || (ST.corner !== -1 && typeof ST.corner === 'function' && ev(ST.corner, stepT) < 4 ? cornerText(ev(ST.corner, stepT)) : ''); $('sub').style.display = sub ? 'block' : 'none'; if (sub) $('sub').textContent = sub;
+  const sub = (ST.sub ? ev(ST.sub, stepT) : '') || (ST.corner !== -1 && typeof ST.corner === 'function' && ev(ST.corner, stepT) < 4 ? cornerText(ev(ST.corner, stepT)) : ''); $('sub').style.display = sub ? 'block' : 'none'; if (sub) $('sub').textContent = sub;
 }
-function cornerText(p) { const i = Math.min(3, Math.floor(p)), q = p - i; return (i + 1) + '/4 ' + CORN[i].name + '　' + (q < .33 ? '① 横のシーツを持ち上げて三角を作る' : q < .66 ? '② 下に垂れた部分をマットレスの下に入れる' : '③ 三角を下ろして入れこむ') + '（動きはClaudeの補足）'; }
+function cornerText(p) { const i = Math.min(3, Math.floor(p)), q = p - i; return (i + 1) + '/4 ' + CORN[i].name + '　' + (q < CPH.a ? '① 頭側（足側）の端をマットレスの下に入れる' : q < CPH.b ? '② 角から約30cmの所で側面のシーツを持ち上げ、上に三角を作る' : q < CPH.c ? '③ 横に垂れた下の部分をマットレスの下に入れる' : '④ 三角を下ろし、垂れた部分を下に入れる') + '（動きはClaudeの補足。見やすいように頭側・足側の板を消しています）'; }
 { const g = $('ticks'); let s = ''; for (let i = 0; i <= 30; i++) { const a = (-135 + i * 9) * Math.PI / 180, r1 = i % 5 ? 40 : 36; s += `<line x1="${50 + Math.sin(a) * r1}" y1="${50 - Math.cos(a) * r1}" x2="${50 + Math.sin(a) * 44}" y2="${50 - Math.cos(a) * 44}" stroke="#333" stroke-width="${i % 5 ? .8 : 1.6}"/>`; if (i % 5 === 0) s += `<text x="${50 + Math.sin(a) * 28}" y="${52 - Math.cos(a) * 28}" font-size="7" text-anchor="middle" fill="#333">${i * 10}</text>`; } g.innerHTML = s; }
 
 const camGoal = { p: cam.position.clone(), t: ctl.target.clone() };
@@ -495,9 +515,10 @@ function frame() {
   cabinet.position.set(-.85, 0, -1.2);
   const wv = ev(ST.wr, stepT); cur.wr = typeof ST.wr === 'function' ? wv : lerp(cur.wr, wv, k); wr.forEach(w => { w.visible = cur.wr > .02; w.scale.set(1.2 * cur.wr + .01, 1, .7); });
   const cp = ev(ST.corner, stepT);
-  CORN.forEach((c, i) => { const q = cp < 0 ? -1 : clamp(cp - i, 0, 1); c.fin.visible = c.cr.visible = q >= 1; c.tri.visible = q > 0 && q < 1; c.drape.visible = q < .62;
-    if (q > 0 && q < 1) { const lift = ss(0, .3, q), drop = ss(.68, .92, q); c.tri.rotation.z = -Math.PI / 2 * lift * (1 - drop); c.tri.position.y = .014 * lift * (1 - drop); c.tri.position.x = .006 * (1 - lift); const k = lerp(1, .43, ss(.88, 1, q)); c.tri.scale.set(1, k, k); }
-    c.drape.material = q > .3 && q < .66 ? FLAP : SHEETM; c.drape.scale.y = q < .33 ? 1 : 1 - ss(.36, .62, q) * .95; c.drape.position.y = -.075 * c.drape.scale.y; });
+  CORN.forEach((c, i) => cornerShape(c, cp < 0 || cp < i ? -1 : Math.min(1, cp - i))); BOARDS.forEach(b => { b.visible = !ST.noBoard; });
+  { const bo = clamp(ev(ST.blk, stepT) || 0, 0, 1); cur.blk = typeof ST.blk === 'function' ? bo : lerp(cur.blk ?? bo, bo, k); const o = cur.blk; const f = ss(0, .55, o);
+    blanket.visible = test === 'env' && o < .6; blanket.scale.set(1, 1, Math.max(.08, 1 - f * .92)); blanket.position.set(0, .01 * f, .34 + .66 * f * .92);
+    blanketF.visible = test === 'env' && o >= .6; if (blanketF.visible) { bedG.updateMatrixWorld(true); const a = bedG.localToWorld(v3(0, .26, 1.0)), b = v3(cur.chair.x, .47, cur.chair.z), u = ss(.6, 1, o); blanketF.position.copy(a.lerp(b, u)); blanketF.position.y += Math.sin(u * Math.PI) * .25; } }
   for (const c of casters) c.pd.material = mat(ST.stop ? '#2f9a5b' : '#c8402e', .5);
   // 看護師
   const g = ST.n; let tx = ev(g.x, stepT), tz = ev(g.z, stepT), tyaw = ev(g.yaw, stepT);
@@ -542,7 +563,7 @@ function frame() {
 }
 const TEACH_POS = { x: -2.55, z: .6, yaw: Math.PI * .35 };
 const angD = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
-const stepDur = s => s.sec === '物品準備' && s.ii === 4 && s.ki === 2 ? 7 : /1分間|呼吸数を測定/.test(s.t) ? 6 : /三角/.test(s.t) ? 24.5 : 5;
+const stepDur = s => s.sec === '物品準備' && s.ii === 4 && s.ki === 2 ? 7 : /1分間|呼吸数を測定/.test(s.t) ? 6 : /三角/.test(s.t) ? 24.5 : /シーツのしわ/.test(s.t) ? 6.5 : /身体の位置や寝衣/.test(s.t) ? 6 : 5;
 
 // ---------------------------------------------------------------- 声（オン/オフ）
 // アオナギの声はゲームの決まったセリフだけで、看護の声かけは入っていない。
@@ -698,5 +719,5 @@ $('mW').onclick = () => setMode('watch'); $('mG').onclick = () => setMode('game'
   $('load').style.display = 'none';
   let t0 = 'vital'; try { t0 = localStorage.getItem('gj3d-test') || 'vital'; } catch { } const h = location.hash.slice(1); if (h === 'env' || h === 'vital') t0 = h;
   setTest(t0 === 'env' ? 'env' : 'vital'); let m0 = 'watch'; try { m0 = localStorage.getItem('gj3d-mode') || 'watch'; } catch { } if (m0 === 'game') setMode('game');
-  frame(); window.GJ3D = { mk: (pts) => { (window.__MK || []).forEach(m => scene.remove(m)); window.__MK = pts.map((p, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.004, 8, 6), new THREE.MeshBasicMaterial({ color: ['#f00', '#0a0', '#00f', '#f0f'][i % 4], depthTest: false })); m.position.copy(p); m.renderOrder = 99; scene.add(m); return m; }); }, vb: async () => { const r = []; for (const [k, p] of VBUF) { try { const b = await p; r.push(k + ":" + b.duration.toFixed(2)); } catch (e) { r.push(k + ":err"); } } return r.join(" ") + " spk=" + speaking + " ac=" + (AC && AC.state); }, hold: (a, b, c, x, y, z) => { camHold = true; cam.position.set(a, b, c); ctl.target.set(x, y, z); ctl.update(); }, cur, insp: (who, j, f, u, r) => { const P0 = (who === 'n' ? nurse : pat).jw(j); const n = { x: P0.x, z: P0.z, yaw: cur.n.yaw }; const q = nw(n, f, P0.y + u, r); userCam = performance.now() + 1e9; cam.position.set(q[0], q[1], q[2]); ctl.target.copy(P0); }, cam, ctl, st: () => ST, P, pat: () => pat, nurse: () => nurse, lockJ: (n, a, b, c) => { const j = pat.jw(n); userCam = performance.now() + 1e9; cam.position.set(j.x + a, j.y + b, j.z + c); ctl.target.copy(j); }, lock: (a, b, c, d, e, f) => { userCam = performance.now() + 1e9; cam.position.set(a, b, c); ctl.target.set(d, e, f); }, enter, setTest, setMode, G, ask, answerFirst: ok => { const b = [...document.querySelectorAll('#game .opt')].find(x => ok ? x.textContent === list[G.i].t : x.textContent !== list[G.i].t); b && b.click(); }, get i() { return idx; }, list: () => list };
+  frame(); window.GJ3D = { bk: () => [blanket.visible, blanketF.visible, cur.blk, stepT.toFixed(2)].join(","), mk: (pts) => { (window.__MK || []).forEach(m => scene.remove(m)); window.__MK = pts.map((p, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.004, 8, 6), new THREE.MeshBasicMaterial({ color: ['#f00', '#0a0', '#00f', '#f0f'][i % 4], depthTest: false })); m.position.copy(p); m.renderOrder = 99; scene.add(m); return m; }); }, vb: async () => { const r = []; for (const [k, p] of VBUF) { try { const b = await p; r.push(k + ":" + b.duration.toFixed(2)); } catch (e) { r.push(k + ":err"); } } return r.join(" ") + " spk=" + speaking + " ac=" + (AC && AC.state); }, hold: (a, b, c, x, y, z) => { camHold = true; cam.position.set(a, b, c); ctl.target.set(x, y, z); ctl.update(); }, cur, insp: (who, j, f, u, r) => { const P0 = (who === 'n' ? nurse : pat).jw(j); const n = { x: P0.x, z: P0.z, yaw: cur.n.yaw }; const q = nw(n, f, P0.y + u, r); userCam = performance.now() + 1e9; cam.position.set(q[0], q[1], q[2]); ctl.target.copy(P0); }, cam, ctl, st: () => ST, P, pat: () => pat, nurse: () => nurse, lockJ: (n, a, b, c) => { const j = pat.jw(n); userCam = performance.now() + 1e9; cam.position.set(j.x + a, j.y + b, j.z + c); ctl.target.copy(j); }, lock: (a, b, c, d, e, f) => { userCam = performance.now() + 1e9; cam.position.set(a, b, c); ctl.target.set(d, e, f); }, enter, setTest, setMode, G, ask, answerFirst: ok => { const b = [...document.querySelectorAll('#game .opt')].find(x => ok ? x.textContent === list[G.i].t : x.textContent !== list[G.i].t); b && b.click(); }, get i() { return idx; }, list: () => list };
 })().catch(e => { $('lmsg').textContent = '3Dを読みこめませんでした。' + (e && e.message || e); });
