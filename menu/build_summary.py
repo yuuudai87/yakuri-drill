@@ -16,7 +16,7 @@ from datetime import datetime, timezone, timedelta
 LINE_SUBJECTS = {
     'yakuri': '.', 'koshu': 'koshu', 'kiso': 'kiso', 'seijin': 'seijin', 'seiri': 'seiri',
     'kango-koshu': 'kango-koshu', 'byori': 'byori', 'eiyo': 'eiyo', 'fukushi': 'fukushi',
-    'seika': 'seika', 'kaibou': 'kaibou', 'ronen': 'ronen', 'jisshu': 'jisshu',
+    'seika': 'seika', 'kaibou': 'kaibou', 'ronen': 'ronen', 'jisshu': 'jisshu', 'kenpo': 'kenpo',
 }
 TYPE = {'mcq': 'm', 'tf': 't', 'cloze': 'c', 'essay': 'e', 'sort': 's', 'order': 'o', 'recall': 'r', 'direct': 'd'}
 
