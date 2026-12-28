@@ -142,6 +142,7 @@
   }
 
   // 1日ずつ、教科ごとの「残りの量 ÷ 試験までの日数」（苦手は多め）に比べて時間を分ける。
+  // 残りの量は6時間で頭打ちにして、問題数がとても多い教科だけで毎日がうまらないようにする（試験の近い教科が入る）。
   // 少ない教科も、たまった分が15分になったら入るので、毎日3〜4教科を順番に回す形になる。
   function simulate(plan) {
     var td = today();
@@ -185,7 +186,7 @@
         });
         var pool = act.filter(function (a) { return between(key, a.exam) > 1 && a.rem > 2; });
         var tot = 0;
-        pool.forEach(function (a) { var dl = between(key, a.exam); a.p = LV_PRI[a.lv] * a.rem / dl * (1 + 10 / dl); tot += a.p; });
+        pool.forEach(function (a) { var dl = between(key, a.exam); a.p = LV_PRI[a.lv] * Math.min(a.rem, 360) / dl * (1 + 10 / dl); tot += a.p; });
         pool.forEach(function (a) { a.owe += cap * a.p / (tot || 1); });
         pool.sort(function (p, q) { return q.owe - p.owe; });
         var slots = (full > 60 ? 4 : 3) - items.filter(function (it) { return it.kind !== 'last'; }).length;

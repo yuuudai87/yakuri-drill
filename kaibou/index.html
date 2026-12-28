@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>解剖学100点ドリル</title>
-<meta name="drill-build" content="20261229-0610">
+<meta name="drill-build" content="20261229-0700">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -1310,6 +1310,28 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
 .lec-pr { display: grid; gap: 3px; margin-top: 3px; }
 .lec-pr .sbar { height: 7px; }
 .lec-pn { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+.actions.three { grid-template-columns: 1fr 1fr 1fr; }
+.actions.three .primary { font-size: 17px; padding-inline: 6px; }
+.primary.mid { background: var(--sun); border-color: var(--sun); color: #1c2329; }
+.g3-note { margin: 0 0 6px; font-size: 14px; color: var(--ink-2); grid-column: 1 / -1; }
+.why-box { margin-top: 14px; padding: 12px; border: 2px dashed var(--blue); border-radius: 12px; background: var(--blue-soft); }
+.why-box h3 { margin: 0 0 8px; }
+.why-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.why-seg button { min-height: 44px; border-radius: 10px; border: 2px solid var(--rule); background: var(--sheet); color: var(--ink); font: inherit; font-size: 16px; }
+.why-seg button[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); font-weight: 700; }
+.why-fb { margin: 10px 0; padding: 10px 12px; border-left: 4px solid var(--blue); background: var(--blue-soft); border-radius: 8px; }
+.why-fb p { margin: 4px 0; }
+.why-fb .ai-out { white-space: pre-wrap; }
+.why-fb .aibtn { margin-top: 6px; min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 2px solid var(--blue); background: var(--sheet); color: var(--blue); font: inherit; font-weight: 700; }
+.quota { margin: 0 0 10px; }
+.quota .q-top { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+.quota .q-top b { color: var(--red); font-size: 20px; }
+.quota .q-sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+.g3-line { margin: 6px 0 0; font-size: 15px; }
+.g3-line b { margin-inline: 2px 8px; }
+.wl-row { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.wl-row p { margin: 2px 0; }
+
 </style>
 <main id="app" class="app">
   <p class="boot">読みこみ中…</p>
@@ -1658,6 +1680,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   'use strict';
   var S = window.SRS;
   var LS_KEY = 'kb100-state-v1';
+  var SUBJ_NAME = '解剖学';
   var root = document.getElementById('app');
   var panelHost = document.createElement('div');
   root.addEventListener('click', function (e) {
@@ -1721,6 +1744,220 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   function planSize() { try { var p = JSON.parse(localStorage.getItem('drill-plan-today') || 'null'); var n = p && p.date === today() && p.q ? +p.q[LS_KEY] : 0; return n >= 5 ? Math.min(60, Math.round(n)) : 0; } catch (e) { return 0; } }
   // スケジュール（教科をえらぶ）で今日の問題数が決まっていれば、それを今日の目標にする
   function size() { var ps = planSize(); if (ps) return ps; var n = +state.settings.size; return n === 10 || n === 30 ? n : 20; }
+
+  // ===== ベータ版：河野式の3つ（◎△×・逆算ノルマ・解説前の「なぜ？」） =====
+  // ◎＝即答できた（good）、△＝迷った・時間がかかった・勘（lucky）、×＝不正解（again）。
+  // 記録 state.items[id] に g3（最後の評価）と c3（[◎,△,×] の回数）を足すだけ。覚えた・復習の日は今まで通り。
+  // 以前の記録で g3 がない問題は、最後に正解（r=1）なら◎、それ以外は×として読む（書きかえない）。
+  var G3 = { good: '◎', lucky: '△', again: '×' };
+  function g3of(rec) { if (!rec) return ''; return rec.g3 || (rec.r === 1 ? '◎' : '×'); }
+  function g3Counts(filter) {
+    var o = { ok: 0, mid: 0, ng: 0, none: 0 };
+    ITEMS.forEach(function (it) {
+      if (filter && !filter(it)) return;
+      var g = g3of(state.items[it.id]);
+      if (g === '◎') o.ok++; else if (g === '△') o.mid++; else if (g === '×') o.ng++; else o.none++;
+    });
+    return o;
+  }
+  // できるループ：△と×の問題（×が先、古い順）
+  function loopIds() {
+    var a = [];
+    ITEMS.forEach(function (it) {
+      var r = state.items[it.id];
+      if (!r) return;
+      var g = g3of(r);
+      if (g === '×' || g === '△') a.push({ id: it.id, g: g, t: +r.t || 0 });
+    });
+    a.sort(function (x, y) { return (x.g === y.g ? 0 : x.g === '×' ? -1 : 1) || (x.t - y.t); });
+    return a.map(function (x) { return x.id; });
+  }
+  function startLoop(ids, round) {
+    if (!ids || !ids.length) { var all = loopIds(); ids = all.slice(0, size()); round = 1; }
+    if (!ids.length) return;
+    startSession({ mode: 'list', ids: ids.slice(), size: ids.length, loop: true, round: round || 1 }, 'できるループ ' + (round || 1) + '周目');
+  }
+  // 逆算ノルマ：テストの日までに「大事」の問題を全部◎にするには、今日何問解くか
+  var QUOTA_KEY = LS_KEY + '-quota';
+  var G3SEC = { mcq: 60, tf: 15, cloze: 15, sort: 60, order: 45, recall: 40, direct: 25 }; // 時間がかかったら△にする目安（秒）
+  function quotaInfo() {
+    var dl = dleft();
+    if (dl === null || dl === undefined || isNaN(dl) || dl < 0) return null;
+    var t = today(), saved = null;
+    try { saved = JSON.parse(localStorage.getItem(QUOTA_KEY) || 'null'); } catch (e) { saved = null; }
+    var c = g3Counts(function (it) { return it.tier === 'daiji'; });
+    var total = c.ok + c.mid + c.ng + c.none, left = total - c.ok;
+    if (!saved || saved.d !== t || saved.tdate !== examDate()) {
+      var days = dl >= 3 ? dl - 1 : Math.max(1, dl);
+      saved = { d: t, tdate: examDate(), left: left, days: days, n: Math.max(1, Math.ceil(left / days)) };
+      try { localStorage.setItem(QUOTA_KEY, JSON.stringify(saved)); } catch (e) { /* 保存できなくても動く */ }
+    }
+    saved.dl = dl; saved.total = total; saved.ok = c.ok; saved.nowLeft = left;
+    return saved;
+  }
+  function goalMode() { return state.settings.goalMode === 'fixed' ? 'fixed' : 'quota'; }
+  function goalN() {
+    if (goalMode() === 'quota') { var q = quotaInfo(); if (q) return q.n; }
+    return size();
+  }
+  // 解説前の「なぜ？」
+  var WHY = [['mem', '覚えていた'], ['elim', '消去法で選んだ'], ['key', 'キーワードから連想'], ['guess', '勘']];
+  var WHY_NAME = { mem: '覚えていた', elim: '消去法', key: 'キーワードから連想', guess: '勘', skip: 'とばした' };
+  var WHY_KEY = LS_KEY + '-why';
+  function whyMode() { var m = state.settings.whyMode; return m === 'off' ? 'off' : 'all'; }
+  function whyOn(it) { return whyMode() === 'all' && ((it.t === 'mcq' && !it.aa) || it.t === 'tf'); }
+  function whyLog() { try { var a = JSON.parse(localStorage.getItem(WHY_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function saveWhy(it, q) {
+    if (!q.why || q.why === 'skip') return;
+    var a = whyLog();
+    a.push({ id: it.id, at: Date.now(), w: q.why, x: String(q.whyText || '').slice(0, 300), ok: q.correct ? 1 : 0, c: q.choice });
+    try { localStorage.setItem(WHY_KEY, JSON.stringify(a.slice(-300))); } catch (e) { /* 保存できなくても動く */ }
+  }
+  var WHY_STOP = { '正しい': 1, '誤り': 1, '選択肢': 1, '問題': 1, 'ある': 1, 'いる': 1, 'する': 1, 'こと': 1, 'もの': 1, 'ため': 1, '場合': 1, '以下': 1, '以上': 1 };
+  function keyTerms(text) {
+    var m = String(text || '').match(/[一-龠々〆ヶ]{2,}|[ァ-ヴー]{3,}|[A-Za-zＡ-Ｚａ-ｚ]{2,}|[0-9０-９]+(?:[.．][0-9０-９]+)?[％%歳年人万倍]?/g) || [];
+    var seen = {}, out = [];
+    m.forEach(function (w) { if (!WHY_STOP[w] && !seen[w]) { seen[w] = 1; out.push(w); } });
+    return out;
+  }
+  function whySource(it, q) {
+    var a = [];
+    if (it.point) a.push(it.point);
+    else if (BYID[it.from] && BYID[it.from].point) a.push(BYID[it.from].point);
+    if (it.t === 'mcq') { a.push(exText(it.ex[it.a])); if (q.choice !== null && q.choice !== it.a) a.push(exText(it.ex[q.choice])); }
+    if (it.t === 'tf') a.push(exText(it.e));
+    return a.join('\n');
+  }
+  var AI = { sample: null, tried: false };
+  function aiInit() {
+    if (AI.tried) return; AI.tried = true;
+    var c = window.claude;
+    try { if (!c && window.parent && window.parent !== window) c = window.parent.claude; } catch (e) {}
+    if (!c || typeof c.use !== 'function') return;
+    c.use('sample').then(function (x) { AI.sample = x || null; if (x && ui.view === 'quiz') render(); }, function () { AI.sample = null; });
+  }
+  function aiReview(it, q) {
+    if (!AI.sample || q.aiBusy) return;
+    q.aiBusy = true; q.aiText = '考えています…'; q.aiErr = '';
+    render();
+    var opts = '';
+    if (it.t === 'mcq') opts = it.o.map(function (o, i) { return CIRCLED[i] + ' ' + o; }).join('\n');
+    var mine = it.t === 'mcq' ? CIRCLED[q.choice] + ' ' + it.o[q.choice] : (q.choice ? '○（正しい）' : '×（まちがい）');
+    var right = it.t === 'mcq' ? CIRCLED[it.a] + ' ' + it.o[it.a] : (it.v ? '○（正しい）' : '×（まちがい）');
+    var ex = it.t === 'mcq' ? it.o.map(function (o, i) { return CIRCLED[i] + ' ' + exText(it.ex[i]); }).join('\n') : exText(it.e);
+    var point = it.point || (BYID[it.from] && BYID[it.from].point) || '';
+    var prompt = 'あなたは看護学生の' + SUBJ_NAME + 'の勉強を手伝う先生です。学生が問題に答え、なぜその答えを選んだかを書きました。\n' +
+      '下の「解説」と「ポイント」に書かれている内容だけを根拠に、学生の考え方（思考プロセス）を添削してください。解説にないことを新しい知識として足さないでください。\n' +
+      '形式：1行目に「考え方の評価：◎ 根拠が正しい／△ 一部ずれている／× 根拠がずれている」のどれか。続けて2〜3文で、合っている所・ずれている所と、次に同じ問題が出たときに思い出すべき一言。全体で150字以内、です・ます調。\n\n' +
+      '問題：' + (it.t === 'mcq' ? it.q : it.s) + '\n' + (opts ? '選択肢：\n' + opts + '\n' : '') +
+      '学生の答え：' + mine + '（' + (q.correct ? '正解' : '不正解') + '）\n' +
+      '正解：' + right + '\n' +
+      '学生が選んだ理由の種類：' + (WHY_NAME[q.why] || '') + '\n' +
+      '学生のひとこと：' + (String(q.whyText || '').trim() || '（書いていない）') + '\n' +
+      '解説：\n' + ex + '\n' + (point ? 'ポイント：' + point + '\n' : '');
+    AI.sample(prompt, {
+      modelTier: 'quick', cache: false,
+      onText: function (ev) { q.aiText = ev.text; var el = document.getElementById('ai-out'); if (el) el.textContent = ev.text; }
+    }).then(function (res) {
+      q.aiBusy = false; q.aiText = (res && res.text) || q.aiText; render();
+    }, function (err) {
+      q.aiBusy = false; q.aiText = '';
+      var code = err && err.code;
+      if (code === 'not_granted') { AI.sample = null; q.aiErr = 'AIを使う許可がないため、添削できませんでした。'; }
+      else if (code === 'rate_limited') q.aiErr = 'いまはAIの利用が多すぎます。少し時間をおいてください。';
+      else q.aiErr = 'AIの添削を取得できませんでした。';
+      render();
+    });
+  }
+  function whyFeedback(it, q) {
+    if (!q.why || q.why === 'skip') return null;
+    var msg = {
+      okmem: '理由つきで正解。ひとことに解説のカギが入っていれば◎で大丈夫です。',
+      okelim: '消去法での正解は△寄り。正解の選択肢そのものを説明できるか、ポイントで確かめましょう。',
+      okkey: '連想で正解。つながりが合っているか、ポイントと見くらべましょう。',
+      okguess: '勘での正解は△です。あとでもう一度出ます。',
+      ngmem: '覚えていたつもりで不正解＝覚え違いかもしれません。正解と選んだ選択肢のちがいを比べましょう。',
+      ngelim: '消し方がずれました。消した選択肢と選んだ選択肢の解説を確認しましょう。',
+      ngkey: 'キーワードのつながりがずれました。ポイントの言葉で結びなおしましょう。',
+      nguess: 'まだ覚えていない問題です。ポイントを1行で覚えましょう。'
+    }[(q.correct ? 'ok' : 'ng') + q.why] || '';
+    var box = h('div', { class: 'why-fb' },
+      h('p', null, h('b', null, 'あなたの理由：'), WHY_NAME[q.why] + (String(q.whyText || '').trim() ? '「' + String(q.whyText).trim() + '」' : '')),
+      msg ? h('p', null, msg) : null);
+    var txt = String(q.whyText || '').trim();
+    if (txt) {
+      var terms = keyTerms(whySource(it, q));
+      var hit = terms.filter(function (w) { return txt.indexOf(w) >= 0; });
+      var miss = terms.filter(function (w) { return txt.indexOf(w) < 0; }).sort(function (a, b) { return b.length - a.length; }).slice(0, 4);
+      if (hit.length) box.appendChild(h('p', null, h('b', null, '解説と同じ語句：'), hit.slice(0, 6).join('・')));
+      if (miss.length) box.appendChild(h('p', null, h('b', null, '解説のカギになる語句：'), miss.join('・')));
+    }
+    if (AI.sample || q.aiText || q.aiErr) {
+      if (q.aiText) box.appendChild(h('p', { class: 'ai-out', id: 'ai-out' }, q.aiText));
+      if (q.aiErr) box.appendChild(h('p', { class: 'note' }, q.aiErr));
+      if (AI.sample && !q.aiBusy && !q.aiText) {
+        box.appendChild(h('button', { class: 'aibtn', type: 'button', onclick: function () { aiReview(it, q); } }, 'AIに考え方を見てもらう'));
+        box.appendChild(h('p', { class: 'note' }, '押すと、この問題・答え・理由をClaudeに送って添削します（最初に許可を聞かれます）。'));
+      }
+    }
+    return box;
+  }
+  function whyBox(it, q) {
+    var ta = h('textarea', { class: 'essay-input', id: 'why-input', rows: 2, 'aria-label': '選んだ理由', placeholder: 'なぜそれを選んだ？ひとことで（書かなくてもOK）' });
+    ta.value = q.whyText || '';
+    ta.addEventListener('input', function () { q.whyText = ta.value; });
+    return h('div', { class: 'why-box' },
+      h('h3', { class: 'sec-title' }, '解説の前に：なぜそれを選んだ？'),
+      h('div', { class: 'why-seg' }, WHY.map(function (w) {
+        return h('button', { type: 'button', 'aria-pressed': q.why === w[0] ? 'true' : 'false',
+          onclick: function () { q.whyText = ta.value; q.why = w[0]; render(); } }, w[1]);
+      })),
+      ta);
+  }
+  function whyDone(skip) {
+    var s = ui.session, it = cur(), q = s.st;
+    if (!q.pend) return;
+    if (skip) q.why = 'skip';
+    if (!q.why) return;
+    var el = document.getElementById('why-input');
+    if (el) q.whyText = el.value;
+    q.pend = false;
+    q.answered = true;
+    if (q.correct && (q.why === 'guess' || q.why === 'elim')) q.lucky = true;
+    slowCheck(it, q);
+    saveWhy(it, q);
+    render();
+  }
+  function slowCheck(it, q) {
+    var el = (q.ta || 0) - (q.t0 || 0);
+    if (q.correct && G3SEC[it.t] && el > G3SEC[it.t] * 600 && el < 600000) { q.slow = true; q.lucky = true; }
+  }
+  function viewWhyLog() {
+    var a = whyLog().slice().reverse();
+    var by = {};
+    a.forEach(function (x) { var b = by[x.w] || (by[x.w] = { n: 0, ok: 0 }); b.n++; b.ok += x.ok; });
+    var out = [h('header', { class: 'top' }, h('button', { class: 'chip', type: 'button', onclick: goHome }, '← ホーム'), h('h1', { class: 'brand' }, 'なぜ？の記録'))];
+    out.push(h('section', { class: 'card' },
+      h('h2', { class: 'sec-title' }, '理由ごとの正答率'),
+      a.length ? h('ul', null, WHY.map(function (w) {
+        var b = by[w[0]];
+        return b ? h('li', null, w[1] + '：' + b.ok + '／' + b.n + '問 正解（' + Math.round(b.ok / b.n * 100) + '%）') : null;
+      })) : h('p', { class: 'note' }, 'まだ記録がありません。五択と○×で答えたあとに理由を選ぶと、ここにたまります。'),
+      h('p', { class: 'note' }, '「覚えていた」なのに正答率が低いときは、覚え違いが多いサインです。')));
+    if (a.length) {
+      out.push(h('section', { class: 'card' }, h('h2', { class: 'sec-title' }, '最近の理由（新しい順）'),
+        a.slice(0, 50).map(function (x) {
+          var it = BYID[x.id];
+          if (!it) return null;
+          return h('div', { class: 'wl-row' },
+            h('p', null, h('b', null, (x.ok ? '○ ' : '✕ ') + (WHY_NAME[x.w] || '')), x.x ? '「' + x.x + '」' : ''),
+            h('p', { class: 'note' }, savedText(it)),
+            h('button', { class: 'link', type: 'button', onclick: function () { startSession({ mode: 'list', ids: [it.id] }, 'なぜ？の記録から'); } }, 'この問題を解く'));
+        })));
+    }
+    return out;
+  }
+
   var ZOOMS = { 1: 1, 2: 1.12, 3: 1.25 };
   function fontLv() { var n = +state.settings.font; return n === 2 || n === 3 ? n : 1; }
   function applyZoom(el) { var z = ZOOMS[fontLv()]; el.style.zoom = z === 1 ? '' : String(z); el.classList.remove('z2', 'z3'); if (fontLv() > 1) el.classList.add('z' + fontLv()); }
@@ -2124,6 +2361,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     else if (ui.view === 'ask') v = viewAsk();
     else if (ui.view === 'memo') v = viewMemo();
     else if (ui.view === 'saved') v = viewSaved();
+    else if (ui.view === 'whylog') v = viewWhyLog();
     else if (ui.view === 'advice') v = viewAdvice();
     else if (ui.view === 'rikai') v = viewRikai();
     else v = viewHome();
@@ -2210,7 +2448,16 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     function num(label, v, unit, cls) {
       return h('div', { class: 'kr-n' + (cls ? ' ' + cls : '') }, h('span', { class: 'kr-l' }, label), h('span', { class: 'kr-v' }, h('b', null, String(v)), unit));
     }
+    var qi = goalMode() === 'quota' ? quotaInfo() : null, tcq = todayCount(), g3c = g3Counts();
+    var quotaEl = qi ? h('div', { class: 'quota' },
+      h('div', { class: 'q-top' }, h('span', null, '今日のノルマ'), h('span', null, h('b', null, String(Math.min(tcq, qi.n))), '／' + qi.n + '問')),
+      bar(tcq / Math.max(1, qi.n), 0, '今日のノルマ ' + qi.n + '問のうち ' + tcq + '問'),
+      h('p', { class: 'q-sub' }, (qi.dl === 0 ? 'テストは今日。' : 'テストまであと' + qi.dl + '日。') + 'まだ◎でない大事な問題' + qi.left + '問 ÷ ' + qi.days + '日' +
+        '（今は残り' + qi.nowLeft + '問）')) :
+      (state.settings.testDate ? null : h('p', { class: 'q-sub' }, '設定でテストの日を入れると、今日のノルマ（逆算）が出ます。'));
     return h('section', { class: 'kiroku', 'aria-label': 'きろく' },
+      quotaEl,
+      h('p', { class: 'g3-line' }, '◎', h('b', null, String(g3c.ok)), '△', h('b', null, String(g3c.mid)), '×', h('b', null, String(g3c.ng)), 'まだ', h('b', null, String(g3c.none))),
       h('div', { class: 'kr-nums' },
         num('解いた', x.seen, '／' + x.total + '問'),
         num('覚えた', x.mastered, '問', 'm'),
@@ -2260,8 +2507,22 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         if (ui.etcOpen) etc.open = true;
         etc.addEventListener('toggle', function () { ui.etcOpen = etc.open; });
       }
-      pane = [secs.hot, secs.fresh, cardsOf(secs.base).length ? secs.base : null, mapSec, etc];
+      var li = loopIds(), lx = 0, lm = 0;
+      li.forEach(function (id) { if (g3of(state.items[id]) === '×') lx++; else lm++; });
+      var loopCard = h('button', { class: 'gc' + (li.length ? ' due' : ''), type: 'button', disabled: !li.length, onclick: function () { startLoop(); } },
+        h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, li.length + '問'), h('span', { class: 'gc-st' }, li.length ? '×' + lx + '・△' + lm : '全部◎')),
+        h('span', { class: 'gc-t' }, 'できるループ（△×だけ）'),
+        h('span', { class: 'gc-s' }, li.length ? Math.min(size(), li.length) + '問ずつ、全部◎になるまで同じ問題を回す' : '△と×の問題はありません'));
+      var loopSec = h('section', { class: 'blk b-loop' },
+        h('div', { class: 'blk-head' }, h('h2', null, 'できるループ'), h('p', null, '迷った・間違えた問題だけを高速で周回')),
+        h('div', { class: 'blk-grid' }, loopCard));
+      pane = [loopSec, secs.hot, secs.fresh, cardsOf(secs.base).length ? secs.base : null, mapSec, etc];
     } else if (tab === 'review') {
+      var wl = whyLog();
+      fix.push(h('button', { class: 'gc', type: 'button', onclick: function () { ui.view = 'whylog'; render(); top(); } },
+        h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, wl.length + '件')),
+        h('span', { class: 'gc-t' }, 'なぜ？の記録'),
+        h('span', { class: 'gc-s' }, '選んだ理由と正答率のふりかえり')));
       pane = [mk('b-fix', 'まちがい・保存', 'まちがえた問題と保存した問題をもう一度', fix),
         mk('b-tool', '読んで覚える・調べる', 'まとめ・暗記シート・用語・質問', read)];
     } else if (tab === 'test') {
@@ -2295,7 +2556,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var score = S.mockScore(st.mcqKnown, st.mcqTotal);
     var mocks = state.mocks || [];
     var best = mocks.reduce(function (m, x) { return Math.max(m, x.score); }, 0);
-    var tc = todayCount(), goal = size();
+    var tc = todayCount(), goal = goalN();
     var ttl = titleFor(score, st.mcqKnown, st.mcqTotal);
     out.push(h('section', { class: 'hero', 'aria-label': 'いまの実力' },
       h('div', { class: 'hero-top' },
@@ -2652,10 +2913,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     }
     if (it.why) box.appendChild(h('p', { class: 'why-line' }, h('b', null, it.group === 'rikai' ? 'この問題でみる力' : '出そうな理由'), it.group === 'rikai' ? it.why.replace(/^観点「[^」]*」：/, it.axis + '＝') : it.why));
     box.appendChild(h('p', { class: 'ref' }, (/^出典/.test(it.ref) ? '' : '根拠：') + it.ref));
-    if (q.correct) {
-      box.appendChild(h('button', { class: 'lucky', type: 'button', 'aria-pressed': q.lucky ? 'true' : 'false', onclick: toggleLucky },
-        q.lucky ? '勘で当たった（あとでもう一度出します）' : '勘で当たった'));
-    }
+    var wf = whyFeedback(it, q);
+    if (wf) box.insertBefore(wf, box.firstChild);
     return box;
   }
 
@@ -2675,12 +2934,13 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       var body = h('span', { class: 'opt-body' }, h('span', { class: 'opt-text' }, text));
       if (q.answered) body.appendChild(exLine(it.ex[i]));
       list.appendChild(h('li', null, h('button', {
-        class: cls, type: 'button', disabled: q.answered, 'aria-pressed': isP ? 'true' : 'false',
+        class: cls, type: 'button', disabled: q.answered || q.pend, 'aria-pressed': isP ? 'true' : 'false',
         'aria-label': CIRCLED[i] + ' ' + text,
         onclick: function () { answer(i); },
       }, h('span', { class: 'bubble', 'aria-hidden': 'true' }, String(i + 1)), body)));
     });
     card.appendChild(list);
+    if (q.pend) card.appendChild(whyBox(it, q));
     if (q.answered) card.appendChild(extras(it, q));
   }
 
@@ -2689,12 +2949,13 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     if (q.answered) card.appendChild(verdict(it, q));
     function btn(val) {
       return h('button', {
-        class: 'tf-btn' + (q.choice === val ? ' picked' : ''), type: 'button', disabled: q.answered,
+        class: 'tf-btn' + (q.choice === val ? ' picked' : ''), type: 'button', disabled: q.answered || q.pend,
         'aria-pressed': q.choice === val ? 'true' : 'false',
         onclick: function () { answer(val); },
       }, h('span', { class: 'big', 'aria-hidden': 'true' }, val ? '○' : '×'), h('span', { class: 'small' }, val ? '正しい' : 'まちがい'));
     }
     card.appendChild(h('div', { class: 'tf-row' }, btn(true), btn(false)));
+    if (q.pend) card.appendChild(whyBox(it, q));
     if (q.answered) card.appendChild(extras(it, q));
   }
 
@@ -2727,6 +2988,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var sc = mapScore(it, q);
     q.answered = true;
     q.correct = sc.n === sc.tot;
+    if (!q.ta) q.ta = Date.now();
+    slowCheck(it, q);
     render();
   }
   function mapVerdict(it, q) {
@@ -2959,31 +3222,44 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         it.t === 'essay' ? '模範解答を見る' : '答えを見る', kbd('Space')));
     }
     if (self) {
-      return h('div', { class: 'actions two' },
+      return h('div', { class: 'actions three' },
         h('button', { class: 'primary ghost', type: 'button', onclick: function () { selfGrade(false); } },
-          it.t === 'essay' ? 'まだ ×' : 'わからない ×', kbd('X')),
+          it.t === 'essay' ? '× まだ' : '× わからない', kbd('X')),
+        h('button', { class: 'primary mid', type: 'button', onclick: function () { selfGrade(true, 'lucky'); } }, '△ 迷った', kbd('M')),
         h('button', { class: 'primary red', type: 'button', onclick: function () { selfGrade(true); } },
-          it.t === 'essay' ? '書けた ○' : 'わかった ○', kbd('O')));
+          it.t === 'essay' ? '◎ 書けた' : '◎ 即答', kbd('O')));
     }
     if ((it.t === 'sort' || it.t === 'order') && !q.answered) {
       var ready = mapReady(it, q);
       return h('div', { class: 'actions' }, h('button', { class: 'primary red', type: 'button', disabled: !ready, onclick: checkMap },
         ready ? '答え合わせ' : (it.t === 'sort' ? '全部の仕分け先を選ぼう' : '全部を並べよう'), ready ? kbd('Enter') : null));
     }
+    if (q.pend) {
+      return h('div', { class: 'actions' },
+        h('button', { class: 'primary red', type: 'button', disabled: !q.why, onclick: function () { whyDone(false); } },
+          q.why ? '答え合わせ（解説を見る）' : 'まず理由をえらぶ', q.why ? kbd('Enter') : null),
+        h('button', { class: 'link', type: 'button', onclick: function () { whyDone(true); } }, '理由をとばして答え合わせ'));
+    }
     if (!q.answered) {
       return h('div', { class: 'actions' }, h('p', { class: 'note' },
         it.t === 'mcq' ? '正しいと思う番号を押す。' : '○か×を押す。', kbd(it.t === 'mcq' ? 'キー 1〜5' : 'キー O / X')));
     }
-    var last = s.pos >= s.queue.length - 1 && !(q.lucky || !q.correct);
-    return h('div', { class: 'actions' }, h('button', { class: 'primary', type: 'button', onclick: next },
-      last ? '結果を見る' : '次へ', kbd('Enter')));
+    if (!q.correct) {
+      return h('div', { class: 'actions' }, h('button', { class: 'primary', type: 'button', onclick: function () { next(); } },
+        '× 次へ', kbd('Enter')));
+    }
+    var why3 = q.slow ? '時間がかかったので△にしておきます（即答できたなら◎）。' : q.lucky ? '理由が「勘・消去法」なので△にしておきます。' : 'すぐ答えられた？迷った？';
+    return h('div', { class: 'actions two' },
+      h('p', { class: 'g3-note' }, why3),
+      h('button', { class: 'primary mid', type: 'button', 'aria-pressed': q.lucky ? 'true' : 'false', onclick: function () { next('lucky'); } }, '△ 迷った', q.lucky ? kbd('Enter') : kbd('M')),
+      h('button', { class: 'primary ok', type: 'button', 'aria-pressed': q.lucky ? 'false' : 'true', onclick: function () { next('good'); } }, '◎ 即答できた', q.lucky ? kbd('O') : kbd('Enter')));
   }
 
   function answer(v) {
     var s = ui.session;
     var it = cur();
     var q = s.st;
-    if (q.answered) return;
+    if (q.answered || q.pend) return;
     if (it.t === 'mcq' && it.aa) {
       q.mp = Array.isArray(q.mp) ? q.mp : [];
       var pi = q.mp.indexOf(v);
@@ -2992,15 +3268,19 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       if (!q.ta) q.ta = Date.now();
       var bad = q.mp.filter(function (k) { return it.aa.indexOf(k) < 0; });
       q.choice = bad.length ? bad[0] : it.aa[0];
-      q.answered = true;
       q.correct = !bad.length;
+      if (whyOn(it)) { q.pend = true; render(); return; }
+      q.answered = true;
+      slowCheck(it, q);
       render();
       return;
     }
     if (!q.ta) q.ta = Date.now();
     q.choice = v;
-    q.answered = true;
     q.correct = it.t === 'mcq' ? v === it.a : v === it.v;
+    if (whyOn(it)) { q.pend = true; render(); var wi = document.getElementById('why-input'); return; }
+    q.answered = true;
+    slowCheck(it, q);
     render();
   }
   function reveal() {
@@ -3020,6 +3300,12 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var before = state.items[it.id];
     var was = S.isMastered(before);
     state.items[it.id] = S.grade(before, result, today(), dleft(), Date.now());
+    var g3 = G3[result] || '×', nr3 = state.items[it.id];
+    var c3 = before && Array.isArray(before.c3) ? before.c3.slice(0, 3) : [0, 0, 0];
+    c3[g3 === '◎' ? 0 : g3 === '△' ? 1 : 2]++;
+    nr3.g3 = g3; nr3.c3 = c3;
+    if (!s.g3first) s.g3first = {};
+    if (!(it.id in s.g3first)) s.g3first[it.id] = g3;
     if (result === 'again' && (it.t === 'mcq' || it.t === 'tf') && s.st.choice !== null) state.items[it.id].x = s.st.choice;
     if (!was && S.isMastered(state.items[it.id])) s.newlyMastered++;
     if (!(it.id in s.first)) s.first[it.id] = result === 'good';
@@ -3036,14 +3322,14 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     if (s.pos >= s.queue.length) finishSession();
     else { render(); top(); }
   }
-  function next() {
+  function next(res) {
     var q = ui.session.st;
-    if (!q.answered) return;
-    record(cur(), q.correct ? (q.lucky ? 'lucky' : 'good') : 'again');
+    if (!q.answered || q.pend) return;
+    record(cur(), q.correct ? (res || (q.lucky ? 'lucky' : 'good')) : 'again');
     advance();
   }
-  function selfGrade(ok) {
-    record(cur(), ok ? 'good' : 'again');
+  function selfGrade(ok, res) {
+    record(cur(), ok ? (res || 'good') : 'again');
     advance();
   }
   function closeSession() {
@@ -3064,6 +3350,9 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       ok: ids.filter(function (id) { return s.first[id]; }).length,
       newlyMastered: s.newlyMastered,
       missed: ids.filter(function (id) { return !s.first[id]; }),
+      g3: (function () { var o = { ok: 0, mid: 0, ng: 0 }; var f = s.g3first || {}; for (var k in f) { if (f[k] === '◎') o.ok++; else if (f[k] === '△') o.mid++; else o.ng++; } return o; })(),
+      loop: !!(s.opts && s.opts.loop), round: (s.opts && s.opts.round) || 1,
+      loopLeft: (s.opts && s.opts.loop) ? s.queue.filter(function (id, i, a) { return a.indexOf(id) === i && BYID[id] && g3of(state.items[id]) !== '◎'; }) : [],
     };
     if (window.DrillSfx) window.DrillSfx.result(ui.result.ok, ui.result.total);
     ui.session = null;
@@ -3119,7 +3408,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var dueTomorrow = ITEMS.filter(function (it) { var x = state.items[it.id]; return x && x.d <= tomorrow; }).length;
     var perfect = r.total > 0 && r.ok === r.total;
     var rate = r.total ? r.ok / r.total : 0;
-    var tc = todayCount(), goal = size(), sk = streak();
+    var tc = todayCount(), goal = goalN(), sk = streak();
     if (!r.celebrated && (perfect || (tc >= goal && tc - r.total < goal))) { r.celebrated = true; setTimeout(confetti, 50); }
     var out = [h('section', { class: 'card result-head' },
       perfect ? penMark(true) : null,
@@ -3128,6 +3417,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         : '今日の目標まで あと' + (goal - tc) + '問。' + (sk >= 2 ? '連続' + sk + '日目！' : '')),
       h('p', { class: 'stat-line' }, h('b', null, r.ok), '／' + r.total + '問 正解（1回目の答え）'),
       h('p', { class: 'stat-line' }, '新しく「覚えた」', h('b', null, r.newlyMastered), '問'),
+      r.g3 ? h('p', { class: 'g3-line' }, '1回目の評価　◎', h('b', null, String(r.g3.ok)), '△', h('b', null, String(r.g3.mid)), '×', h('b', null, String(r.g3.ng))) : null,
       h('p', { class: 'note' }, '明日の復習は' + dueTomorrow + '問。間違えた問題は早めにまた出ます。'),
       window.DrillSfx ? h('p', { class: 'note' }, h('button', { type: 'button', style: 'background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer',
         onclick: function () { window.DrillSfx.setOn(!window.DrillSfx.isOn()); render(); } },
@@ -3140,6 +3430,17 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       out.push(h('section', { class: 'section' },
         h('h2', { class: 'sec-title' }, '間違えた問題（タップで答えと解説）'),
         h('ul', { class: 'misses' }, r.missed.map(function (id) { return missItem(BYID[id], null); }))));
+    }
+    if (r.loop) {
+      out.push(h('section', { class: 'card' },
+        r.loopLeft.length ? h('p', { class: 'stat-line' }, 'このセットで、まだ△×が', h('b', null, String(r.loopLeft.length)), '問。全部◎になるまで回します。')
+          : h('p', { class: 'stat-line' }, 'このセットは全部◎になりました！'),
+        r.loopLeft.length ? h('button', { class: 'primary red', type: 'button', onclick: function () { startLoop(r.loopLeft, r.round + 1); } }, (r.round + 1) + '周目へ（△×の' + r.loopLeft.length + '問）')
+          : (loopIds().length ? h('button', { class: 'primary red', type: 'button', onclick: function () { startLoop(); } }, '次の△×のセットへ') : null)));
+    } else if (r.g3 && (r.g3.mid + r.g3.ng) > 0) {
+      out.push(h('section', { class: 'card' },
+        h('p', { class: 'note' }, '迷った・間違えた問題は、できるループで全部◎になるまで回せます。'),
+        h('button', { class: 'primary red', type: 'button', onclick: function () { startLoop(); } }, 'できるループ（△×だけ）')));
     }
     out.push(h('div', { class: 'actions two' },
       h('button', { class: 'primary ghost', type: 'button', onclick: goHome }, 'ホームへ'),
@@ -4934,6 +5235,18 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       h('div', { class: 'seg' }, [10, 20, 30].map(function (n) {
         return h('button', { type: 'button', 'aria-pressed': size() === n ? 'true' : 'false', onclick: function () { setSetting('size', n); } }, n + '問');
       }))));
+    p.appendChild(h('div', { class: 'field' },
+      h('span', null, '今日の目標の決め方'),
+      h('div', { class: 'seg' }, [['quota', '逆算（テストの日から）'], ['fixed', '固定（1回の問題数）']].map(function (f) {
+        return h('button', { type: 'button', 'aria-pressed': goalMode() === f[0] ? 'true' : 'false', onclick: function () { setSetting('goalMode', f[0]); } }, f[1]);
+      })),
+      h('p', { class: 'note' }, '逆算：テストの日までに大事な問題を全部◎にするには今日何問か、を朝に決めます（テストの前日は見直し用に空けます）。')));
+    p.appendChild(h('div', { class: 'field' },
+      h('span', null, '解説の前の「なぜ？」'),
+      h('div', { class: 'seg' }, [['all', '毎回聞く'], ['off', '聞かない']].map(function (f) {
+        return h('button', { type: 'button', 'aria-pressed': whyMode() === f[0] ? 'true' : 'false', onclick: function () { setSetting('whyMode', f[0]); } }, f[1]);
+      })),
+      h('p', { class: 'note' }, '五択と○×で、答えたあと解説の前に理由をえらびます。')));
     p.appendChild(xferField(true));
     var armed = ui.armed === 'reset';
     p.appendChild(h('div', { class: 'field' },
@@ -4978,9 +5291,14 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       else if (it.t === 'tf' && !q.answered && (k === 'o' || k === '1')) { e.preventDefault(); answer(true); }
       else if (it.t === 'tf' && !q.answered && (k === 'x' || k === '2')) { e.preventDefault(); answer(false); }
       else if (self && !q.revealed && (k === ' ' || k === 'enter')) { e.preventDefault(); reveal(); }
+      else if (q.pend && k === 'enter') { e.preventDefault(); whyDone(false); }
+      else if (q.pend) { return; }
+      else if (self && q.revealed && k === 'm') { e.preventDefault(); selfGrade(true, 'lucky'); }
       else if (self && q.revealed && (k === 'o' || k === '1')) { e.preventDefault(); selfGrade(true); }
       else if (self && q.revealed && (k === 'x' || k === '2')) { e.preventDefault(); selfGrade(false); }
       else if ((it.t === 'sort' || it.t === 'order') && !q.answered && k === 'enter') { e.preventDefault(); checkMap(); }
+      else if (!self && q.answered && !q.self && q.correct && k === 'm') { e.preventDefault(); next('lucky'); }
+      else if (!self && q.answered && !q.self && q.correct && k === 'o') { e.preventDefault(); next('good'); }
       else if (!self && q.answered && (k === 'enter' || k === ' ')) { e.preventDefault(); next(); }
     } else if (ui.view === 'mock' && ui.mock) {
       if (k >= '1' && k <= '5') { e.preventDefault(); mockPick(+k - 1); }
@@ -5015,6 +5333,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       restore(data || {});
       render();
       connectDb();
+      aiInit();
     }, function (e) {
       root.replaceChildren(h('div', { class: 'boot-error' },
         '問題を読みこめませんでした。ページを開きなおしてください。',
@@ -5034,5 +5353,5 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
 
 </script>
 
-<script src="../drill-fix.js?v=1"></script>
+<script src="../drill-fix.js?v=2"></script>
 </body></html>

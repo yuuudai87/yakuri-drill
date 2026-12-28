@@ -41,5 +41,17 @@
     sync();
     try { new MutationObserver(sync).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
+  // 答え合わせのあと、解説が「次へ」ボタンの下にかくれないよう、正解・不正解の行が画面の上のほうに来るまで送る
+  var lastV = null;
+  function seeVerdict() {
+    var v = document.querySelector('.verdict');
+    if (!v || v === lastV) { if (!v) lastV = null; return; }
+    lastV = v;
+    try {
+      var r = v.getBoundingClientRect(), vh = window.innerHeight || 600;
+      if (r.top > vh * 0.35) window.scrollBy(0, r.top - 64);
+    } catch (e) {}
+  }
+  function watch() { try { new MutationObserver(function () { setTimeout(seeVerdict, 30); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setup(); watch(); }); else { setup(); watch(); }
 })();
