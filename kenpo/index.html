@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>日本国憲法100点ドリル</title>
-<meta name="drill-build" content="20261229-0700">
+<meta name="drill-build" content="20261229-0905">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -1804,7 +1804,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   var WHY = [['mem', '覚えていた'], ['elim', '消去法で選んだ'], ['key', 'キーワードから連想'], ['guess', '勘']];
   var WHY_NAME = { mem: '覚えていた', elim: '消去法', key: 'キーワードから連想', guess: '勘', skip: 'とばした' };
   var WHY_KEY = LS_KEY + '-why';
-  function whyMode() { var m = state.settings.whyMode; return m === 'off' ? 'off' : 'all'; }
+  function whyMode() { var m = state.settings.whyMode; return m === 'all' ? 'all' : 'off'; }   // 「なぜ？」の選択欄は、設定で「出す」にしたときだけ（はじめは出さない）
   function whyOn(it) { return whyMode() === 'all' && ((it.t === 'mcq' && !it.aa) || it.t === 'tf'); }
   function whyLog() { try { var a = JSON.parse(localStorage.getItem(WHY_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function saveWhy(it, q) {
@@ -5239,10 +5239,10 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       h('p', { class: 'note' }, '逆算：テストの日までに大事な問題を全部◎にするには今日何問か、を朝に決めます（テストの前日は見直し用に空けます）。')));
     p.appendChild(h('div', { class: 'field' },
       h('span', null, '解説の前の「なぜ？」'),
-      h('div', { class: 'seg' }, [['all', '毎回聞く'], ['off', '聞かない']].map(function (f) {
+      h('div', { class: 'seg' }, [['off', '出さない'], ['all', '出す']].map(function (f) {
         return h('button', { type: 'button', 'aria-pressed': whyMode() === f[0] ? 'true' : 'false', onclick: function () { setSetting('whyMode', f[0]); } }, f[1]);
       })),
-      h('p', { class: 'note' }, '五択と○×で、答えたあと解説の前に理由をえらびます。')));
+      h('p', { class: 'note' }, '「出す」にすると、五択と○×で答えたあと、解説の前に理由をえらびます。はじめは出しません。')));
     p.appendChild(xferField(true));
     var armed = ui.armed === 'reset';
     p.appendChild(h('div', { class: 'field' },
