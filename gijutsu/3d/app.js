@@ -70,9 +70,10 @@ box(.86, .08, 1.9, mat('#8d949a', .5, .5), 0, .14, 0, bedBase);
 const casters = []; for (const [x, z] of [[-.42, -.92], [.42, -.92], [-.42, .92], [.42, .92]]) { const c = grp(bedBase); c.position.set(x, 0, z); cyl(.045, .045, .03, mat('#2b2e31', .6), 0, .045, 0, c).rotation.z = Math.PI / 2; box(.03, .12, .03, mat('#7d8489', .4, .6), 0, .12, 0, c); const pd = box(.06, .015, .05, mat('#c8402e', .5), x < 0 ? -.05 : .05, .1, 0, c); casters.push({ g: c, pd, x, z }); }
 const lift = box(.5, 1, .9, mat('#9aa1a6', .45, .4), 0, 0, 0, bedBase); // 高さで伸びる脚
 box(.98, .07, 2.04, mat('#a6adb2', .4, .5), 0, -.19, 0, bedG); // 台
-const matt = box(.92, .14, 1.96, mat('#7f9fbd', .85), 0, -.08, 0, bedG); // マットレス（シーツと見分けやすい青）
-const sheet = box(.95, .01, 1.99, mat('#f7f8f7', .95), 0, .0, 0, bedG); // シーツ
-box(.012, .14, 1.99, mat('#f4f5f3', .95), -.475, -.07, 0, bedG); box(.012, .14, 1.99, mat('#f4f5f3', .95), .475, -.07, 0, bedG);
+const mattG = grp(bedG); // マットレスとシーツ（角を少し持ち上げられるように分ける）
+const matt = box(.92, .14, 1.96, mat('#7f9fbd', .85), 0, -.08, 0, mattG); // マットレス（シーツと見分けやすい青）
+const sheet = box(.95, .01, 1.99, mat('#f7f8f7', .95), 0, .0, 0, mattG); // シーツ
+box(.012, .14, 1.99, mat('#f4f5f3', .95), -.475, -.07, 0, mattG); box(.012, .14, 1.99, mat('#f4f5f3', .95), .475, -.07, 0, mattG);
 const pillow = box(.55, .1, .34, mat('#f2f4f6', .95), 0, .05, -.80, bedG);
 const BOARDS = [box(.98, .5, .04, mat('#b8a07c', .55), 0, .12, -1.04, bedG), box(.98, .4, .04, mat('#b8a07c', .55), 0, .07, 1.04, bedG)]; // 頭側・足側の板
 box(.03, .03, 1.1, mat('#c6ccd0', .3, .7), .5, .2, -.25, bedG); for (const z of [-.75, -.25, .25]) box(.025, .2, .025, mat('#c6ccd0', .3, .7), .5, .1, z, bedG); // 奥側の柵
@@ -82,38 +83,46 @@ box(.97, .012, 1.32, BLM, 0, .232, 0, blanket); box(.012, .23, 1.32, BLM, -.486,
 const blanketF = grp(); box(.4, .07, .34, BLM, 0, .035, 0, blanketF); box(.4, .004, .34, mat('#d98ea3', .9), 0, .036, 0, blanketF); blanketF.visible = false; // たたんだ綿毛布
 const sw = box(.06, .1, .025, mat('#e1e3e4', .5), -.52, -.12, .35, bedG); box(.03, .02, .01, mat('#2f7a5b', .5, 0, .6), -.52, -.1, .34, bedG); // 高さのスイッチ
 // しわ
-const wr = []; for (const [x, z, r] of [[-.25, -.2, .3], [-.18, .55, -.4], [-.3, .2, .9], [.1, .65, .2]]) { const w = cyl(.012, .012, .32, mat('#eef0ef', .95), x, .012, z, bedG); w.rotation.set(Math.PI / 2, 0, 0); w.rotation.z = r; w.scale.set(1.2, 1, .7); wr.push(w); }
+const wr = []; for (const [x, z, r] of [[-.25, -.2, .3], [-.18, .55, -.4], [-.3, .2, .9], [-.15, -.55, -.3], [.25, -.3, .5], [.3, .45, -.6], [.2, .1, .2]]) { const w = cyl(.012, .012, .32, mat('#dfe3e1', .95), x, .012, z, mattG); w.userData.near = x < 0; w.rotation.set(Math.PI / 2, 0, 0); w.rotation.z = r; w.scale.set(1.2, 1, .7); wr.push(w); }
 // 三角コーナー（四つ角すべて）。角ごとに ①頭側（足側）の端を入れる ②側面のシーツを持ち上げて上に三角を作る
 // ③横に垂れた下の部分を入れる ④三角を下ろして、垂れた部分を入れる。動く布は色と輪郭で分ける（動きはClaudeの補足）
 // 角の中の向き: 上面 y=0、側面 x=0（外が +x）、端の面 z=0（外が -z）。ベッドの内側は x<0, z>0
 const FLAP = mat('#5fc6a5', .9, 0, .12), DRAPE = mat('#b9a6ee', .9, 0, .1), ENDF = mat('#f2d36b', .9, 0, .1), SHEETM = mat('#f7f8f7', .95), CREASE = mat('#3d5d55', .8);
-const triG = L => { const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, L, 0, -L, 0], 3)); g.computeVertexNormals(); return g; };
+// 持ち上げる三角: 角 C(0,0,0)・角から L の所 B(0,0,L)・その下の垂れた端 D(0,-L,L)。持ち上げると D が上面の内側 (-L,0,L) に来て、底辺 BD が内側を向く
+const triP = a => { const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); g.computeVertexNormals(); return g; };
+const triG = L => triP([0, 0, 0, 0, 0, L, 0, -L, L]);
 const EDGE = new THREE.LineBasicMaterial({ color: '#1f3b35' });
 const outline = (m) => { const l = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), EDGE); m.add(l); return m; };
 const CORN = [[-1, -1, '頭側・手前'], [-1, 1, '足側・手前'], [1, 1, '足側・奥'], [1, -1, '頭側・奥']].map(([sx, sz, name]) => {
-  const g = grp(bedG); g.position.set(sx * .482, 0, sz * .998); if (sx === 1 && sz === -1) g.rotation.y = 0; else if (sx === -1 && sz === 1) g.rotation.y = Math.PI; else { g.rotation.y = sx === 1 ? 0 : Math.PI; g.scale.z = -1; }
+  const g = grp(mattG); g.position.set(sx * .482, 0, sz * .998); if (sx === 1 && sz === -1) g.rotation.y = 0; else if (sx === -1 && sz === 1) g.rotation.y = Math.PI; else { g.rotation.y = sx === 1 ? 0 : Math.PI; g.scale.z = -1; }
   const tri = outline(new THREE.Mesh(triG(.3), FLAP)); tri.position.x = .007; g.add(tri);
   const side = outline(box(.006, .15, .3, DRAPE, .006, -.075, .15, g));
   const end = outline(box(.34, .15, .006, ENDF, -.17, -.075, -.006, g));
-  const fin = outline(new THREE.Mesh(triG(.15), SHEETM)); fin.position.x = .008; g.add(fin);
-  const cr = box(.005, .006, .2, CREASE, .011, -.07, .07, g); cr.rotation.x = -Math.PI / 4;
+  const fin = outline(new THREE.Mesh(triP([0, 0, 0, 0, -.15, .15, 0, -.15, 0]), SHEETM)); fin.position.x = .008; g.add(fin); // 仕上がり: 角から斜め下へ折り目
+  const cr = box(.005, .006, .21, CREASE, .011, -.075, .075, g); cr.rotation.x = Math.PI / 4;
   return { g, tri, side, end, fin, cr, sx, sz, name };
 });
 // 角ごとの進み q（0〜1）での布の形
-const CPH = { a: .22, b: .45, c: .7 }; // ①〜②〜③〜④ の境
+// 頭側・足側の端のシーツ（しわ伸ばしで引いて入れ込む）
+const ENDS = [-1, 1].map(sz => { const m = outline(box(.86, .15, .006, SHEETM, 0, -.075, sz * 1.004, mattG)); return { m, sz }; });
+const CPH = { a: .2, b: .42, c: .62 }; // ①〜②〜③〜④ の境
+// E=角の端に近い手（端側の手）、M=もう一方の手。看護師が手前にいるとき右手は足側、奥にいるとき右手は頭側
+const cornerHands = c => { const E = -c.sx === c.sz ? 'R' : 'L'; return { E, M: E === 'R' ? 'L' : 'R' }; };
+// マットレスの持ち上げ（その角だけ約4cm）: e=端の側 / s=横の側
+const mattLift = q => q < 0 ? { e: 0, s: 0 } : { e: .06 * (ss(.03, .08, q) - ss(.18, .21, q)), s: .06 * (ss(.8, .85, q) - ss(.96, 1, q)) };
 function cornerShape(c, q) {
   const done = q >= 1, none = q < 0; c.fin.visible = c.cr.visible = done;
   const qq = clamp(q, 0, 1);
-  // ① 端の布: 縮んで下に入る
-  const e = ss(.04, CPH.a - .02, qq); c.end.visible = !done && (none || e < .98); c.end.scale.y = 1 - e * .95; c.end.position.y = -.075 * c.end.scale.y - e * .01; c.end.material = !none && qq < CPH.a ? ENDF : SHEETM;
+  // ① 端の布: 持ち上げたマットレスの下に入る
+  const e = ss(.07, .18, qq); c.end.visible = !done && (none || e < .98); c.end.scale.y = 1 - e * .95; c.end.position.y = -.075 * c.end.scale.y - e * .01; c.end.material = !none && qq < CPH.a ? ENDF : SHEETM;
   // ② 三角を持ち上げる / ④ 下ろす
-  const up = ss(CPH.a + .02, CPH.b - .03, qq), dn = ss(CPH.c + .02, .86, qq); const ang = up * (1 - dn);
-  c.tri.visible = !done; c.tri.rotation.z = -Math.PI / 2 * ang; c.tri.position.y = .014 * ang; const k = lerp(1, .5, ss(.88, 1, qq)); c.tri.scale.set(1, k, 1); c.tri.material = !none && qq > CPH.a - .02 ? FLAP : SHEETM;
+  const up = ss(.24, .38, qq), dn = ss(.66, .78, qq); const ang = up * (1 - dn);
+  c.tri.visible = !done; c.tri.rotation.z = -Math.PI / 2 * ang; c.tri.position.y = .014 * ang; const k = lerp(1, .5, ss(.86, .98, qq)); c.tri.scale.set(1, k, 1); c.tri.material = !none && qq > CPH.a - .02 ? FLAP : SHEETM;
   // ③ 横に垂れた下の部分を入れる
-  const t = ss(CPH.b + .02, CPH.c - .02, qq); c.side.visible = !done && t < .98; c.side.scale.y = 1 - t * .95; c.side.position.y = -.075 * c.side.scale.y; c.side.material = !none && qq > CPH.a && qq < CPH.c ? DRAPE : SHEETM;
+  const t = ss(.45, .6, qq); c.side.visible = !done && t < .98; c.side.scale.y = 1 - t * .95; c.side.position.y = -.075 * c.side.scale.y; c.side.material = !none && qq > CPH.a && qq < CPH.c ? DRAPE : SHEETM;
 }
 // 三角コーナーの点（世界の位置）
-const cornerPts = i => { const c = CORN[i]; c.g.updateMatrixWorld(true); const W = (x, y, z) => c.g.localToWorld(v3(x, y, z)); return { tip: c.tri.localToWorld(v3(0, -.3, 0)), top: W(-.02, .01, .04), fold: W(.01, -.03, .03), endA: W(-.08, -.07, -.02), endB: W(-.26, -.07, -.02), endU: W(-.17, -.17, .06), side: W(.012, -.08, .17), sideU: W(-.05, -.17, .17), under: W(-.05, -.17, .2) }; };
+const cornerPts = i => { const c = CORN[i]; c.g.updateMatrixWorld(true); const W = (x, y, z) => c.g.localToWorld(v3(x, y, z)); return { tip: c.tri.localToWorld(v3(0, -.3, .3)), C: W(-.03, .012, .03), liftE: W(-.1, -.175, .05), endP: W(-.22, -.06, -.025), endU: W(-.22, -.18, .08), sideP: W(.016, -.07, .12), sideU: W(-.06, -.18, .12), fold: W(.014, -.02, .05), out: W(.09, -.06, .02), liftS: W(-.05, -.175, .36), triU: W(-.06, -.18, .22), triD: W(.015, -.12, .26) }; };
 // オーバーテーブル・床頭台・いす・ワゴン・ごみ箱
 const table = grp(); { box(.75, .03, .4, mat('#d8cdb9', .5), 0, .78, 0, table); box(.05, .75, .05, mat('#9aa1a6', .4, .6), -.32, .4, .15, table); box(.06, .03, .5, mat('#9aa1a6', .4, .6), -.32, .04, 0, table); for (const z of [-.2, .2]) cyl(.03, .03, .03, mat('#2b2e31', .6), -.32, .02, z, table).rotation.z = Math.PI / 2; }
 const tableStop = box(.04, .015, .04, mat('#c8402e', .5), -.27, .05, -.2, table);
@@ -337,28 +346,61 @@ def('vital/測定終了/1', (st) => { st.n = { ...st.n, ...TEACH, st: 'nurse', n
 def('vital/測定終了/2', (st) => { sit(st); st.place.cuff = 'deskFlat'; st.place.gauge = 'deskG'; st.place.bulb = 'deskB'; st.place.steth = 'neck'; st.place.chest = 'neck'; memoW(st); st.tags = [{ p: 'memo', l: '値・単位・アセスメントを記録' }]; });
 
 // ---- 環境整備
-const ENV_TABLE0 = { x: -.85, z: .62 }, ENV_TABLE1 = { x: -1.45, z: 1.55 }, ENV_CHAIR0 = { x: -1.3, z: .05 }, ENV_CHAIR1 = { x: -2.0, z: 1.25 };
+const ENV_TABLE0 = { x: -.85, z: .62 }, ENV_TABLE1 = { x: -1.45, z: 1.55 }, ENV_CHAIR0 = { x: -1.3, z: .05 }, ENV_CHAIR1 = { x: -2.0, z: 1.25 }, ENV_CAB0 = { x: -.85, z: -1.2 }, ENV_CAB1 = { x: -1.55, z: -1.3 }; // 床頭台は作業域の確保でベッドから離す
 const NHIGH = { ...NHOME, z: -.1 };
-const envMoved = (st, on) => { if (on) { st.table = ENV_TABLE1; st.chair = ENV_CHAIR1; } };
+const envMoved = (st, on) => { if (on) { st.table = ENV_TABLE1; st.chair = ENV_CHAIR1; st.cab = ENV_CAB1; } };
 def('env/準備/0', (st) => { st.n = { ...st.n, ...DOOR }; handRub(st, DOOR); st.cam = camAt(-1.2, 1.7, 2.4, -2.0, 1.0, 1.2); });
 def('env/準備/1', (st) => { st.cam = CAM_TOP; st.sub = 'ベッドサイドへ'; });
 def('env/説明/0', (st, ki) => { st.n.talk = 1; st.n.nu = { hd: .3, hy: -.15, lean: .08 }; st.cam = CAM_TALK; st.tags = [{ p: 'head', l: ['目的を説明', '同意を得る', '次に行うことを伝える'][ki] }]; });
 def('env/説明/1', (st, ki) => { st.n.talk = 1; st.n.nu = { hd: .3, hy: -.15, lean: .08 }; st.cam = CAM_TALK; st.tags = [{ p: 'head', l: ['排泄の有無', '食事・面会の予定'][ki] }]; });
 def('env/作業域の確保/0', (st) => { st.cam = CAM_TOP; st.n.nu = { hy: .35, hd: .2 }; st.tags = [{ p: () => [st.table.x, .95, st.table.z], l: '元の位置を覚える' }, { p: () => [-.2, st.bedH + .25, .3], l: 'ベッドの高さ' }, { p: () => [-.85, 1.0, -1.2], l: '床頭台' }]; });
-def('env/作業域の確保/1', (st) => { envMoved(st, 1); st.cam = CAM_TOP; st.moveT = 1; st.tags = [{ p: () => [ENV_TABLE1.x, .95, ENV_TABLE1.z], l: 'オーバーテーブル' }, { p: () => [ENV_CHAIR1.x, .95, ENV_CHAIR1.z], l: 'いす' }]; });
+def('env/作業域の確保/1', (st) => { envMoved(st, 1); st.cam = CAM_TOP; st.moveT = 1; st.tags = [{ p: () => [ENV_TABLE1.x, .95, ENV_TABLE1.z], l: 'オーバーテーブル' }, { p: () => [ENV_CHAIR1.x, .95, ENV_CHAIR1.z], l: 'いす' }, { p: () => [ENV_CAB1.x, 1.0, ENV_CAB1.z], l: '床頭台' }]; });
 def('env/作業域の確保/2', (st) => { envMoved(st, 1); st.n = { ...st.n, x: -.75, z: -.75, yaw: Math.PI * .75, nu: { knee: .55, lean: .35, hd: .3 } }; st.n.R = [-.47, .14, -.92]; st.cam = camAt(-.05, 1.05, -.15, -.5, .15, -.9); st.tags = [{ p: () => [-.47, .3, -.92], l: 'ストッパーがかかっている', k: 1 }]; });
 def('env/作業域の確保/3', (st) => { envMoved(st, 1); st.n = { ...st.n, x: -.85, z: .32, nu: { lean: .2, hd: .35 } }; st.n.R = () => [-.53, st.bedNow - .1, .35]; st.bedH = t => lerp(.45, .72, ss(.8, 3, t)); st.cam = camAt(.9, 1.35, 1.35, -.45, .5, .15); st.tags = [{ p: () => [-.2, st.bedNow + .25, .3], l: '作業しやすい高さへ' }]; });
 const ENVH = .72;
 def('env/環境整備/0', (st, ki, c) => { envMoved(st, 1); st.bedH = ENVH; st.n = { ...st.n, ...NHIGH, nu: { lean: .3, knee: .15, hd: .4, wide: .14 } };
-  if (ki === 0) { st.blk = t => ss(.2, 1.8, t); st.sub = t => t < 1.9 ? 'かけもの（綿毛布）をたたんで、いすにのせる（Claudeの補足）' : ''; st.wr = t => 1 - ss(2.2, 5.2, t); st.cam = CAM_BED; st.n.R = t => { if (t < 1.9) return [-.36, ENVH + .26, lerp(-.2, .9, ss(.2, 1.8, t))]; const u = ((t - 1.9) * .3) % 1; return [-.32, ENVH + .02, lerp(-.5, .8, u)]; }; st.n.L = t => { if (t < 1.9) return [-.4, ENVH + .26, lerp(-.3, .8, ss(.2, 1.8, t))]; const u = ((t - 1.9) * .3) % 1; return [-.36, ENVH + .02, lerp(-.6, .7, u) - .1]; }; st.tags = [{ p: () => [-.3, ENVH + .1, .2], l: 'しわを伸ばす' }]; }
+  if (ki === 0) { // しわ伸ばし: 患者（人形）は動かさない。手前側→奥側の順に、頭側から足側へ（動きはClaudeの補足）
+    const T1 = 1.9, T2 = 5.3, T3 = 6.6, T4 = 8.5, T5 = 10.4, T6 = 13.6, T7 = 15.4, F0 = 16.9, F1 = 19.7, H0 = 24.4, H1 = 27.2, Y = ENVH + .018;
+    const sd = t => t < T4 + .3 ? -1 : 1; // -1=手前 1=奥
+    st.blk = t => ss(.2, 1.8, t);
+    st.wr = t => ({ n: 1 - ss(T1 + .2, T2, t) * .75 - ss(T3, T4, t) * .25, f: 1 - ss(T5 + .1, T6, t) * .75 - ss(T6, T7, t) * .25 });
+    const zz = t => { const u = t < T4 ? (t - T1) / (T2 - T1) : (t - T5) / (T6 - T5); return lerp(-.55, .55, clamp(u)); }; // 頭側→足側
+    // 足側→頭側の端: シーツを端の方へ引いてしわを伸ばし、マットレスを少し持ち上げて入れ込む（ゆうの指定）
+    const endQ = t => t >= F0 && t < F1 ? { a: 'f', q: (t - F0) / (F1 - F0) } : t >= H0 && t < H1 ? { a: 'h', q: (t - H0) / (H1 - H0) } : null;
+    st.ends = t => { const e = endQ(t), f = t < F0 ? 0 : t >= F1 ? 1 : ss(.5, .9, e.q), h = t < H0 ? 0 : t >= H1 ? 1 : ss(.5, .9, e.q); return { f, h, a: e ? e.a : null }; };
+    st.noBoard = t => t > T7;
+    st.mlift = t => { const e = endQ(t); if (!e) return null; return { i: e.a === 'f' ? 1 : 0, e: .06 * (ss(.4, .5, e.q) - ss(.9, 1, e.q)), s: 0 }; };
+    const NX = t => t < T7 ? (sd(t) < 0 ? -.74 : .76) : t < F1 ? 0 : t < F1 + .9 ? .85 : t < H0 - 1.2 ? .85 : 0, NZ = t => t < T1 ? -.1 : t < T7 ? clamp(zz(t), -.45, .45) * .8 : t < F1 ? 1.33 : t < F1 + .9 ? 1.2 : t < H0 - 1.2 ? -1.15 : -1.33;
+    st.n = { ...st.n, x: NX, z: NZ, yaw: t => t < T7 ? (sd(t) < 0 ? Math.PI / 2 : -Math.PI / 2) : t < F1 + .5 ? Math.PI : t < H0 - 1 ? -Math.PI / 2 : 0, nu: t => ({ lean: .4, knee: (t > T3 && t < T4) || t > T6 ? .45 : .28, hd: .45, wide: .17 }) };
+    // ひとなで: 体の横から外へ、手のひらをベッドと平行にして少し足側へ
+    const stroke = (t, s, off) => { const z0 = zz(t) + off, ph = ((t - (t < T4 ? T1 : T5)) * 1.6) % 1; return [s * lerp(.16, .43, ss(.05, .85, ph)), Y + .02 * Math.sin(ph * Math.PI) * 0, z0 + .06 * ph]; };
+    const tuck = (t, s, z0, t0) => { const u = clamp((t - t0) / 1.7); return u < .5 ? [s * lerp(.47, .52, u * 2), ENVH - .07, z0 + .1 * u] : [s * lerp(.5, .4, (u - .5) * 2), ENVH - .17, z0 + .05]; };
+    const hand = side => t => { const s = sd(t), off = side === 'R' ? (s < 0 ? .09 : -.09) : (s < 0 ? -.09 : .09);
+      if (t < T1) return [s * .36 + (side === 'R' ? 0 : -.04) * s, ENVH + .26, lerp(-.2, .9, ss(.2, 1.8, t)) + (side === 'R' ? .1 : 0)];
+      if (t < T2 || (t > T5 && t < T6)) return c.tip(side, stroke(t, s, off));
+      if (t < T3) { const u = clamp((t - T2) / (T3 - T2)), zb = side === 'R' ? (s < 0 ? .05 : -.45) : (s < 0 ? -.45 : .05); return c.tip(side, [s * lerp(.1, .4, ss(.35, 1, u)), Y - .004, zb]); } // 背抜き
+      if (t < T4) return c.tip(side, tuck(t, s, side === 'R' ? (s < 0 ? .25 : -.25) : (s < 0 ? -.25 : .25), T3));
+      if (t < T5) return null;
+      if (t < T7 + .2) return c.tip(side, tuck(t, s, side === 'R' ? (s < 0 ? .25 : -.25) : (s < 0 ? -.25 : .25), T6));
+      const e = endQ(t); if (!e) return null; const sz = e.a === 'f' ? 1 : -1, xs = (side === 'R' ? 1 : -1) * (sz > 0 ? 1 : -1); // 端に向いて立ったときの左右
+      if (e.q < .4) { const u = ss(0, .4, e.q); return c.tip(side, [xs * .2, Y, sz * lerp(.7, .96, u)]); } // 端の方へ引いて伸ばす
+      return side === 'L' ? c.tip(side, [xs * .22, ENVH - .17, sz * .93]) : c.tip(side, [xs * .1, lerp(ENVH - .06, ENVH - .17, ss(.5, .85, e.q)), sz * lerp(1.03, .9, ss(.5, .85, e.q))]); }; // 左手でマットレスを持ち上げ、右手は手の甲を上にして入れ込む
+    st.n.R = hand('R'); st.n.L = hand('L');
+    st.gripOv = t => { const e = endQ(t); return e && e.q > .4 ? { R: .08, L: .35, tR: .1, tL: .2 } : { R: .06, L: .06, tR: .1, tL: .1 }; };
+    st.sub = t => (t < T1 ? 'かけもの（綿毛布）をたたんで、いすにのせる' : t < T2 ? '手前側：頭側から足側へ、手のひらをベッドと平行にして外へ伸ばす' : t < T3 ? '体の下は手を差し入れて、しわを外へ逃がす（患者は動かさない）' : t < T4 ? '横のシーツを対角線の方向に引き、手の甲を上にして入れ直す（張りすぎない）' : t < T5 ? '奥側へ回る' : t < T6 ? '奥側も、頭側から足側へ外へ伸ばす' : t < T7 ? '奥側も入れ直す' : t < F0 ? '足側へ回る' : t < F1 ? (endQ(t).q < .4 ? '足側：シーツを足側へ引いてしわを伸ばす' : '足側：左手でマットレスを少し持ち上げ、右手は手の甲を上にして入れ込む') : t < H0 ? '頭側へ回る' : (endQ(t)?.q ?? 1) < .4 ? '頭側：シーツを頭側へ引いてしわを伸ばす' : '頭側：左手でマットレスを少し持ち上げ、右手は手の甲を上にして入れ込む') + '（Claudeの補足）';
+    st.cam = t => t < T1 ? camAt(-1.6, 1.75, .9, -.1, ENVH, -.05) : t < T4 + .5 ? camAt(.95, 1.85, .95, -.35, ENVH, -.05) : t < T7 ? camAt(-.95, 1.85, .95, .35, ENVH, -.05) : t < F1 + .5 ? camAt(1.05, 1.45, 1.75, 0, ENVH - .06, .95) : camAt(1.05, 1.5, -1.5, 0, ENVH - .06, -.95); // 手前の作業は奥の上から、奥の作業は手前の上から映す
+    st.tags = [{ p: () => [0, ENVH + .32, .15], l: 'しわを伸ばす（患者は動かさない）' }]; }
   if (ki === 1) { st.wr = 0; st.blk = 1; st.noBoard = 1; const CT = 6, W0 = 1.3, ci = t => Math.min(3, Math.floor(t / CT)), C0 = t => CORN[ci(t)], lq = t => t >= 4 * CT ? 1 : clamp(((t % CT) - W0) / (CT - W0 - .2), 0, 1);
     st.corner = t => Math.min(4, ci(t) + lq(t));
-    st.n = { ...st.n, x: t => C0(t).sx < 0 ? -.8 : .82, z: t => C0(t).sz * .66, yaw: t => C0(t).sx < 0 ? Math.PI / 2 : -Math.PI / 2, nu: { lean: .35, knee: .25, hd: .5, wide: .16 } };
+    st.n = { ...st.n, x: t => C0(t).sx < 0 ? -.76 : .78, z: t => C0(t).sz * (lq(t) < .21 ? .8 : .68), yaw: t => C0(t).sx < 0 ? Math.PI / 2 : -Math.PI / 2, nu: t => { const q = lq(t), low = q < .21 || q > .8 || (q > .44 && q < .61); return { lean: low ? .55 : .35, knee: low ? .5 : .25, hd: .5, wide: .18 }; } }; // 低い所はひざを曲げて腰を落とす（ボディメカニクス）
     // 両手で布を持つ: 右手は横の布の先をつまんで持ち上げ・下ろす。左手は角を押さえ、垂れた布を下に入れる（手の動きはClaudeの補足）
     const A = v => [v.x, v.y, v.z];
-    st.n.R = t => { const i = ci(t), q = lq(t), P = cornerPts(i), a = CPH; if (q < a.a) return c.tip('R', A(P.endA.clone().lerp(P.endU, ss(.05, a.a - .03, q)))); if (q < .9) return c.tip('R', A(P.tip)); return c.tip('R', A(P.tip.clone().lerp(P.under, ss(.9, 1, q)))); };
-    st.n.L = t => { const i = ci(t), q = lq(t), P = cornerPts(i), a = CPH; if (q < a.a) return c.tip('L', A(P.endB.clone().lerp(P.endU, ss(.05, a.a - .03, q)))); if (q < a.b) return c.tip('L', A(P.top)); if (q < a.c) return c.tip('L', A(P.side.clone().lerp(P.sideU, ss(a.b + .03, a.c - .03, q)))); return c.tip('L', A(P.fold)); };
-    st.gripOv = t => { const q = lq(t); return { R: q < CPH.a ? .3 : q < .92 ? .72 : .3, L: q < CPH.a ? .3 : q < CPH.b ? .15 : q < CPH.c ? .45 : .12, tR: q < CPH.a ? .3 : q < .92 ? .95 : .3 }; };
+    const hE = (q, P) => q < .03 ? P.liftE.clone().lerp(P.endP, .5) : q < .2 ? P.liftE : q < .22 ? P.C : q < .42 ? P.C : q < .45 ? P.sideP : q < .61 ? P.sideP.clone().lerp(P.sideU, ss(.45, .6, q)) : q < .78 ? P.fold : q < .81 ? P.fold.clone().lerp(P.out, ss(.78, .81, q)) : q < .97 ? P.out.clone().lerp(P.liftS, ss(.81, .84, q)) : P.liftS.clone().lerp(P.out, ss(.97, 1, q));
+    const hM = (q, P) => q < .06 ? P.endP : q < .2 ? P.endP.clone().lerp(P.endU, ss(.07, .18, q)) : q < .24 ? P.endU.clone().lerp(P.tip, ss(.2, .24, q)) : q < .84 ? P.tip : q < .97 ? P.triD.clone().lerp(P.triU, ss(.85, .96, q)) : P.triU;
+    st.n.R = t => { const i = ci(t), q = lq(t), P = cornerPts(i), H = cornerHands(CORN[i]); return c.tip('R', A(H.E === 'R' ? hE(q, P) : hM(q, P))); };
+    st.n.L = t => { const i = ci(t), q = lq(t), P = cornerPts(i), H = cornerHands(CORN[i]); return c.tip('L', A(H.E === 'L' ? hE(q, P) : hM(q, P))); };
+    st.mlift = t => t >= 4 * CT ? null : { i: ci(t), ...mattLift(lq(t)) };
+    st.gripOv = t => { const i = ci(t), q = lq(t), H = cornerHands(CORN[i]); const gE = q < .2 ? .35 : q < .42 ? .05 : q < .62 ? .1 : q < .8 ? .05 : .35, gM = q < .2 ? .1 : q < .84 ? .72 : .1, tM = q >= .2 && q < .84 ? .95 : .25; const o = {}; o[H.E] = gE; o[H.M] = gM; o.tR = H.M === 'R' ? tM : .25; o.tL = H.M === 'L' ? tM : .25; return o; };
     st.cam = t => { const c = C0(t); return camAt(c.sx * 1.15, 1.42, c.sz * 1.45, c.sx * .46, ENVH - .07, c.sz * .9); };
     st.tags = [{ p: () => { const c = C0(stepT); return [c.sx * .5, ENVH + .14, c.sz * .98]; }, l: '四隅を三角に処理（三角コーナー）', k: 1 }]; }
   if (ki === 2) { st.wr = 0; st.corner = 4; st.blk = t => 1 - ss(3, 4.6, t); st.sub = t => t > 2.9 ? 'たたんだかけものを戻す（Claudeの補足）' : ''; st.cam = CAM_BED; st.n.R = t => { const a = c.pj('chest'); return c.tip('R', [a[0] - .06, a[1] + .13, a[2] + Math.sin(t * 2) * .08]); }; st.n.L = () => { const a = c.pj('armR', .3, 'foreR'); return c.tip('L', [a[0], a[1] + .07, a[2]]); }; st.tags = [{ p: 'pchest', l: '身体の位置・寝衣を整える' }]; }
@@ -386,7 +428,7 @@ function stateFor(i) {
 
 // ---------------------------------------------------------------- 動かす
 const clock = new THREE.Clock(); let T = 0, stepT = 0, playing = false, voiceOn = true;
-const cur = { bedH: .6, table: { x: -.85, z: .62 }, chair: { x: -1.3, z: .05 }, wr: 1, n: { x: -.8, z: -.28, yaw: Math.PI / 2, path: [], key: '' }, gauge: 0 };
+const cur = { bedH: .6, table: { x: -.85, z: .62 }, chair: { x: -1.3, z: .05 }, cab: { x: -.85, z: -1.2 }, wr: 1, n: { x: -.8, z: -.28, yaw: Math.PI / 2, path: [], key: '' }, gauge: 0 };
 const CH_F = { x: -.97, z: -.12 }, CH_W = { x: -.95, z: -.66 };
 const nearSeat = p => Math.hypot(p.x - SEATP.x, p.z - SEATP.z) < .12;
 function route(f, t) { if (test !== 'vital') { if (f.x * t.x < 0 && Math.abs(f.x) > .45 && Math.abs(t.x) > .45 && Math.abs(f.z) < 1.3) { const zz = 1.42; return [{ x: f.x, z: zz }, { x: t.x, z: zz }, t]; } return [t]; } const fs = nearSeat(f), ts = nearSeat(t); if (fs && ts) return [{ ...t, sit: 1 }]; if (ts) return [CH_W, CH_F, { x: t.x, z: t.z, sit: 1 }]; if (fs) return [CH_F, CH_W, t]; return [t]; }
@@ -400,7 +442,7 @@ let camSnap = true;
 function enter(i, sp = true, jump = false) {
   camHold = false; $('camR').style.display = 'none'; idx = clamp(i, 0, list.length - 1); const s = list[idx]; try { vpre(idx); } catch { } ST = stateFor(idx); const f = SC[test + '/' + s.sec + '/' + s.ii]; if (f) f(ST, s.ki, C);
   stepT = 0; setTags(ST.tags); ui(); if (sp) speak(s); else stopVoice();
-  if (jump) { const g = ST.n; cur.n.x = g.x; cur.n.z = g.z; cur.n.yaw = g.yaw; cur.n.path = []; cur.n.key = ''; camSnap = true; }
+  if (jump) { const g = ST.n; cur.n.x = ev(g.x, 0); cur.n.z = ev(g.z, 0); cur.n.yaw = ev(g.yaw, 0); cur.n.path = []; cur.n.key = ''; camSnap = true; }
 }
 // 物の置き場の世界の位置
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpV = v3(0, 0, 0), tmpS = v3(1, 1, 1), up = v3(0, 1, 0);
@@ -443,7 +485,7 @@ function placeProps() {
     if (where === 'deskG') { onTop(ob, GAUGE_D[0], GAUGE_D[1], GAUGE_D[2], -Math.PI / 2); return; } if (where === 'deskB') { onTop(ob, BULB_D[0], BULB_D[1], BULB_D[2], Math.PI / 2); return; }
     if (where === 'desk') { onTop(ob, MEMO_D[0], MEMO_D[1], MEMO_D[2], 0); return; }
     if (where === 'bin1') { onTop(ob, -2.25, .3, -.25, .5); return; } if (where === 'bin2') { onTop(ob, -2.25, .3, .2, .5); return; }
-    if (where === 'cabinet') { onTop(ob, -.85, .77, -1.12, .3); return; }
+    if (where === 'cabinet') { onTop(ob, cur.cab.x, .77, cur.cab.z + .08, .3); return; }
     ob.visible = false; };
   // 体温計
   const th = plc('thermo'); if (th === 'axilla') { const ob = P.thermo, a = v3(...AM.ax), dir = v3(.55, .2, .8).normalize(); ob.visible = true; ob.scale.set(1, 1, 1); ob.position.copy(a).addScaledVector(dir, -.045); ob.quaternion.setFromUnitVectors(v3(0, 0, -1), dir); } else put('thermo', th);
@@ -501,7 +543,9 @@ function hud(dt) {
   const ck = ST.clock ? ev(ST.clock, stepT) : null; $('clock').style.display = ck ? 'block' : 'none'; if (ck) $('clock').textContent = ck;
   const sub = (ST.sub ? ev(ST.sub, stepT) : '') || (ST.corner !== -1 && typeof ST.corner === 'function' && ev(ST.corner, stepT) < 4 ? cornerText(ev(ST.corner, stepT)) : ''); $('sub').style.display = sub ? 'block' : 'none'; if (sub) $('sub').textContent = sub;
 }
-function cornerText(p) { const i = Math.min(3, Math.floor(p)), q = p - i; return (i + 1) + '/4 ' + CORN[i].name + '　' + (q < CPH.a ? '① 頭側（足側）の端をマットレスの下に入れる' : q < CPH.b ? '② 角から約30cmの所で側面のシーツを持ち上げ、上に三角を作る' : q < CPH.c ? '③ 横に垂れた下の部分をマットレスの下に入れる' : '④ 三角を下ろし、垂れた部分を下に入れる') + '（動きはClaudeの補足。見やすいように頭側・足側の板を消しています）'; }
+function cornerText(p) { const i = Math.min(3, Math.floor(p)), q = p - i, H = cornerHands(CORN[i]), N = { R: '右手', L: '左手' }, E = N[H.E], M = N[H.M];
+  const t = q < CPH.a ? `① ${E}でマットレスの端を少し持ち上げ、${M}は手の甲を上にして端のシーツを押し込む` : q < CPH.b ? `② ${M}で角から約30〜45cmの端を持ち、縁と直角に持ち上げて上に三角を作る。${E}は角を押さえる` : q < CPH.c ? `③ ${M}で三角を上にのせたまま、${E}で垂れた下の部分を手の甲を上にして入れる` : q < .8 ? `④ ${E}の手のひらで角の交点を押さえ、${M}で三角をその上に下ろす` : `④ ${E}を抜いてマットレスを少し上げ、${M}で角から対角線の方向に引きながら入れる`;
+  return (i + 1) + '/4 ' + CORN[i].name + '　' + t + '（動きはClaudeの補足）'; }
 { const g = $('ticks'); let s = ''; for (let i = 0; i <= 30; i++) { const a = (-135 + i * 9) * Math.PI / 180, r1 = i % 5 ? 40 : 36; s += `<line x1="${50 + Math.sin(a) * r1}" y1="${50 - Math.cos(a) * r1}" x2="${50 + Math.sin(a) * 44}" y2="${50 - Math.cos(a) * 44}" stroke="#333" stroke-width="${i % 5 ? .8 : 1.6}"/>`; if (i % 5 === 0) s += `<text x="${50 + Math.sin(a) * 28}" y="${52 - Math.cos(a) * 28}" font-size="7" text-anchor="middle" fill="#333">${i * 10}</text>`; } g.innerHTML = s; }
 
 const camGoal = { p: cam.position.clone(), t: ctl.target.clone() };
@@ -511,11 +555,11 @@ function frame() {
   const k = 1 - Math.exp(-dt * 3.5);
   // ベッド・テーブル・いす
   const bh = ev(ST.bedH, stepT); cur.bedH = typeof ST.bedH === 'function' ? bh : lerp(cur.bedH, bh, k); ST.bedNow = cur.bedH; bedG.position.y = cur.bedH; lift.scale.y = Math.max(.05, cur.bedH - .3); lift.position.y = .18 + (cur.bedH - .3) / 2;
-  const mt = ST.moveT ? ss(.3, 2.5, stepT) : 1; for (const [o, key] of [[table, 'table'], [chair, 'chair']]) { const g = ST[key]; const kk = ST.moveT ? 1 - Math.exp(-dt * 2) : k; cur[key].x = lerp(cur[key].x, g.x, kk); cur[key].z = lerp(cur[key].z, g.z, kk); o.position.set(cur[key].x, 0, cur[key].z); }
-  cabinet.position.set(-.85, 0, -1.2);
-  const wv = ev(ST.wr, stepT); cur.wr = typeof ST.wr === 'function' ? wv : lerp(cur.wr, wv, k); wr.forEach(w => { w.visible = cur.wr > .02; w.scale.set(1.2 * cur.wr + .01, 1, .7); });
+  const mt = ST.moveT ? ss(.3, 2.5, stepT) : 1; for (const [o, key] of [[table, 'table'], [chair, 'chair'], [cabinet, 'cab']]) { const g = ST[key] || ENV_CAB0; const kk = ST.moveT ? 1 - Math.exp(-dt * 2) : k; cur[key].x = lerp(cur[key].x, g.x, kk); cur[key].z = lerp(cur[key].z, g.z, kk); o.position.set(cur[key].x, 0, cur[key].z); }
+  const wv = ev(ST.wr, stepT), wn = typeof wv === 'object' ? wv.n : wv, wf = typeof wv === 'object' ? wv.f : wv; cur.wrN = typeof ST.wr === 'function' ? wn : lerp(cur.wrN ?? wn, wn, k); cur.wrF = typeof ST.wr === 'function' ? wf : lerp(cur.wrF ?? wf, wf, k); wr.forEach(w => { const v = w.userData.near ? cur.wrN : cur.wrF; w.visible = v > .02; w.scale.set(1.2 * v + .01, 1, .7); });
   const cp = ev(ST.corner, stepT);
-  CORN.forEach((c, i) => cornerShape(c, cp < 0 || cp < i ? -1 : Math.min(1, cp - i))); BOARDS.forEach(b => { b.visible = !ST.noBoard; });
+  CORN.forEach((c, i) => cornerShape(c, cp < 0 || cp < i ? -1 : Math.min(1, cp - i)));
+  { const ml = ST.mlift ? ev(ST.mlift, stepT) : null; if (ml && (ml.e > 1e-4 || ml.s > 1e-4)) { const c = CORN[ml.i], ax = -ml.e / (c.sz * 1.96), az = ml.s / (c.sx * .94), p = v3(-c.sx * .47, -.15, -c.sz * .98); mattG.quaternion.setFromEuler(new THREE.Euler(ax, 0, az)); mattG.position.copy(p).sub(p.clone().applyQuaternion(mattG.quaternion)); } else { mattG.quaternion.identity(); mattG.position.set(0, 0, 0); } } BOARDS.forEach(b => { b.visible = !ev(ST.noBoard, stepT); }); { const ee = ST.ends ? ev(ST.ends, stepT) : null; ENDS.forEach(E => { const v = ee ? ee[E.sz < 0 ? 'h' : 'f'] : 1, act = ee && ee.a === (E.sz < 0 ? 'h' : 'f'); E.m.visible = v < .98; E.m.scale.y = 1 - clamp(v) * .95; E.m.position.y = -.075 * E.m.scale.y; E.m.material = act ? ENDF : SHEETM; }); }
   { const bo = clamp(ev(ST.blk, stepT) || 0, 0, 1); cur.blk = typeof ST.blk === 'function' ? bo : lerp(cur.blk ?? bo, bo, k); const o = cur.blk; const f = ss(0, .55, o);
     blanket.visible = test === 'env' && o < .6; blanket.scale.set(1, 1, Math.max(.08, 1 - f * .92)); blanket.position.set(0, .01 * f, .34 + .66 * f * .92);
     blanketF.visible = test === 'env' && o >= .6; if (blanketF.visible) { bedG.updateMatrixWorld(true); const a = bedG.localToWorld(v3(0, .26, 1.0)), b = v3(cur.chair.x, .47, cur.chair.z), u = ss(.6, 1, o); blanketF.position.copy(a.lerp(b, u)); blanketF.position.y += Math.sin(u * Math.PI) * .25; } }
@@ -539,10 +583,10 @@ function frame() {
   const kindOf = side => { for (const k of ['thermo', 'swab', 'wrap', 'memo', 'pen', 'bulb', 'cloth']) if (plc(k) === 'hand' + side) return GRIP[k].k; if (plc('chest') === 'hand' + side) return 'pinch'; if (plc('tray') === 'hands') return 'flat'; return null; };
   const go = ST.gripOv ? ev(ST.gripOv, stepT) : null;
   const gq = side => { if (go) return go[side]; if (ST.squeeze === side) return .75 + ping(stepT, .55) * .25; const k = kindOf(side); return k ? GQ[k][0] : ST.hold.rub ? .1 : null; };
-  const tq = side => { if (go) return side === 'R' ? go.tR : .2; if (ST.squeeze === side) return .75; const k = kindOf(side); return k ? GQ[k][1] : ST.hold.rub ? .2 : 0; };
+  const tq = side => { if (go) return side === 'R' ? go.tR : (go.tL ?? .2); if (ST.squeeze === side) return .75; const k = kindOf(side); return k ? GQ[k][1] : ST.hold.rub ? .2 : 0; };
   nurse.talk = g.talk && (stepT % 3.2) < 2.4 && !walking ? .12 : 0; nurse.mood = .35; nurse.wantL = true;
   let lk = null; if (!walking && (g.lookAt === 'head' || g.talk)) lk = [0, 0];
-  nurse.pose(walking ? 'walk' : st, dt, sp, T, { nu: g.nu, arm, look: lk, gripR: gq('R'), gripL: gq('L'), thumbR: tq('R'), thumbL: tq('L') });
+  nurse.pose(walking ? 'walk' : st, dt, sp, T, { nu: typeof g.nu === 'function' ? g.nu(stepT) : g.nu, arm, look: lk, gripR: gq('R'), gripL: gq('L'), thumbR: tq('R'), thumbL: tq('L') });
   // 患者（人形）
   if (test === 'env') { pat.m.makeRotationY(0).setPosition(0, cur.bedH + .015, -.1); const pr = ST.pat; pat.pose('bedP', dt, 0, T, { bed: { R: pr.R || ARM.side, L: pr.L || ARM.L, hd: -.12 } }); }
   // 指導者
@@ -563,7 +607,7 @@ function frame() {
 }
 const TEACH_POS = { x: -2.55, z: .6, yaw: Math.PI * .35 };
 const angD = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
-const stepDur = s => s.sec === '物品準備' && s.ii === 4 && s.ki === 2 ? 7 : /1分間|呼吸数を測定/.test(s.t) ? 6 : /三角/.test(s.t) ? 24.5 : /シーツのしわ/.test(s.t) ? 6.5 : /身体の位置や寝衣/.test(s.t) ? 6 : 5;
+const stepDur = s => s.sec === '物品準備' && s.ii === 4 && s.ki === 2 ? 7 : /1分間|呼吸数を測定/.test(s.t) ? 6 : /三角/.test(s.t) ? 24.5 : /シーツのしわ/.test(s.t) ? 27.7 : /身体の位置や寝衣/.test(s.t) ? 6 : 5;
 
 // ---------------------------------------------------------------- 声（オン/オフ）
 // アオナギの声はゲームの決まったセリフだけで、看護の声かけは入っていない。
@@ -719,5 +763,5 @@ $('mW').onclick = () => setMode('watch'); $('mG').onclick = () => setMode('game'
   $('load').style.display = 'none';
   let t0 = 'vital'; try { t0 = localStorage.getItem('gj3d-test') || 'vital'; } catch { } const h = location.hash.slice(1); if (h === 'env' || h === 'vital') t0 = h;
   setTest(t0 === 'env' ? 'env' : 'vital'); let m0 = 'watch'; try { m0 = localStorage.getItem('gj3d-mode') || 'watch'; } catch { } if (m0 === 'game') setMode('game');
-  frame(); window.GJ3D = { bk: () => [blanket.visible, blanketF.visible, cur.blk, stepT.toFixed(2)].join(","), mk: (pts) => { (window.__MK || []).forEach(m => scene.remove(m)); window.__MK = pts.map((p, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.004, 8, 6), new THREE.MeshBasicMaterial({ color: ['#f00', '#0a0', '#00f', '#f0f'][i % 4], depthTest: false })); m.position.copy(p); m.renderOrder = 99; scene.add(m); return m; }); }, vb: async () => { const r = []; for (const [k, p] of VBUF) { try { const b = await p; r.push(k + ":" + b.duration.toFixed(2)); } catch (e) { r.push(k + ":err"); } } return r.join(" ") + " spk=" + speaking + " ac=" + (AC && AC.state); }, hold: (a, b, c, x, y, z) => { camHold = true; cam.position.set(a, b, c); ctl.target.set(x, y, z); ctl.update(); }, cur, insp: (who, j, f, u, r) => { const P0 = (who === 'n' ? nurse : pat).jw(j); const n = { x: P0.x, z: P0.z, yaw: cur.n.yaw }; const q = nw(n, f, P0.y + u, r); userCam = performance.now() + 1e9; cam.position.set(q[0], q[1], q[2]); ctl.target.copy(P0); }, cam, ctl, st: () => ST, P, pat: () => pat, nurse: () => nurse, lockJ: (n, a, b, c) => { const j = pat.jw(n); userCam = performance.now() + 1e9; cam.position.set(j.x + a, j.y + b, j.z + c); ctl.target.copy(j); }, lock: (a, b, c, d, e, f) => { userCam = performance.now() + 1e9; cam.position.set(a, b, c); ctl.target.set(d, e, f); }, enter, setTest, setMode, G, ask, answerFirst: ok => { const b = [...document.querySelectorAll('#game .opt')].find(x => ok ? x.textContent === list[G.i].t : x.textContent !== list[G.i].t); b && b.click(); }, get i() { return idx; }, list: () => list };
+  frame(); window.GJ3D = { seek: t => { stepT = t; }, bk: () => [blanket.visible, blanketF.visible, cur.blk, stepT.toFixed(2)].join(","), mk: (pts) => { (window.__MK || []).forEach(m => scene.remove(m)); window.__MK = pts.map((p, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.004, 8, 6), new THREE.MeshBasicMaterial({ color: ['#f00', '#0a0', '#00f', '#f0f'][i % 4], depthTest: false })); m.position.copy(p); m.renderOrder = 99; scene.add(m); return m; }); }, vb: async () => { const r = []; for (const [k, p] of VBUF) { try { const b = await p; r.push(k + ":" + b.duration.toFixed(2)); } catch (e) { r.push(k + ":err"); } } return r.join(" ") + " spk=" + speaking + " ac=" + (AC && AC.state); }, hold: (a, b, c, x, y, z) => { camHold = true; cam.position.set(a, b, c); ctl.target.set(x, y, z); ctl.update(); }, cur, insp: (who, j, f, u, r) => { const P0 = (who === 'n' ? nurse : pat).jw(j); const n = { x: P0.x, z: P0.z, yaw: cur.n.yaw }; const q = nw(n, f, P0.y + u, r); userCam = performance.now() + 1e9; cam.position.set(q[0], q[1], q[2]); ctl.target.copy(P0); }, cam, ctl, st: () => ST, P, pat: () => pat, nurse: () => nurse, lockJ: (n, a, b, c) => { const j = pat.jw(n); userCam = performance.now() + 1e9; cam.position.set(j.x + a, j.y + b, j.z + c); ctl.target.copy(j); }, lock: (a, b, c, d, e, f) => { userCam = performance.now() + 1e9; cam.position.set(a, b, c); ctl.target.set(d, e, f); }, enter, setTest, setMode, G, ask, answerFirst: ok => { const b = [...document.querySelectorAll('#game .opt')].find(x => ok ? x.textContent === list[G.i].t : x.textContent !== list[G.i].t); b && b.click(); }, get i() { return idx; }, list: () => list };
 })().catch(e => { $('lmsg').textContent = '3Dを読みこめませんでした。' + (e && e.message || e); });
