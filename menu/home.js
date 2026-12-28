@@ -249,23 +249,37 @@
       h('span', { class: 'dh-arrow', 'aria-hidden': 'true' }, '›')));
   }
 
+  // 今日の分を、各ドリルが読めるように残す（ドリルの「今日の勉強」の問題数になる）
+  function saveToday(d0) {
+    var q = {};
+    if (d0 && !d0.off) d0.items.forEach(function (it) { if (it.kind !== 'last' && it.a.s.key) q[it.a.s.key] = it.q; });
+    writeLS('drill-plan-today', { date: today(), q: q });
+  }
+
+  // 「今日の1枚」：今日やる教科と問題数、大きな開始ボタン。スケジュールを作っていなければ、ふつうの時間（平日1時間・土日2時間）で出す
   function todayBox(plan, big) {
+    var auto = !plan;
+    plan = plan || newPlan();
     var box = h('section', { class: 'dh-today' + (big ? ' big' : '') });
-    if (!plan) {
-      add(box, [
-        h('h2', null, 'おすすめの勉強スケジュール'),
-        h('p', null, '試験の日、得意・苦手、使える時間から、毎日どの教科を何問やるかを決めます。ドリルの成績に合わせて毎日見直されます。'),
-        h('a', { class: 'dh-btn primary', href: '#plan-edit' }, 'スケジュールを作る')]);
-      return box;
-    }
-    if (!SUM) { add(box, [h('h2', null, '今日のおすすめ'), h('p', { class: 'dh-note' }, sumErr ? '問題の数を読みこめませんでした。通信のよい所で開きなおしてください。' : '読みこみ中…')]); return box; }
+    if (!SUM) { add(box, [h('h2', null, '今日やること'), h('p', { class: 'dh-note' }, sumErr ? '問題の数を読みこめませんでした。通信のよい所で開きなおしてください。' : '読みこみ中…')]); return box; }
     var sim = simulate(plan);
     var d0 = sim.days[0];
-    add(box, h('h2', null, '今日のおすすめ ', h('small', null, md(today()) + (d0 && d0.cap ? '・' + hm(d0.cap) : ''))));
+    saveToday(d0);
+    add(box, h('h2', null, '今日やること ', h('small', null, md(today()) + (d0 && d0.cap ? '・' + hm(d0.cap) : ''))));
     if (!sim.subs.length) add(box, h('p', { class: 'dh-note' }, 'これから試験がある教科がありません。設定で教科と試験の日を確かめてください。'));
     else if (!d0 || d0.off) add(box, h('p', { class: 'dh-note' }, '今日は休みの日にしています。'));
     else if (!d0.items.length) add(box, h('p', { class: 'dh-note' }, '今日の予定はありません。'));
     else {
+      // 開始ボタンは、今日の分のうち試験がいちばん近い教科から
+      var first = null;
+      d0.items.forEach(function (it) { if (it.kind !== 'last' && it.a.x.doneToday < it.q && (!first || it.a.exam < first.a.exam)) first = it; });
+      if (!first) first = d0.items.filter(function (it) { return it.kind === 'last'; })[0] || null;
+      if (first) {
+        var fs = first.a.s, left = first.kind === 'last' ? 0 : Math.max(0, first.q - first.a.x.doneToday);
+        add(box, h('a', { class: 'dh-start', href: hrefOf(fs), style: '--c:' + fs.color },
+          h('span', { class: 'dh-st1' }, 'はじめる：' + fs.name),
+          h('span', { class: 'dh-st2' }, first.kind === 'last' ? '試験の日：まちがいノートと復習を' + first.min + '分' : 'のこり ' + left + '問・約' + Math.max(5, r5(first.min * left / Math.max(1, first.q))) + '分')));
+      } else add(box, h('p', { class: 'dh-donebig' }, '今日の分はぜんぶできました'));
       var ul = h('ul', { class: 'dh-todo' });
       d0.items.forEach(function (it) {
         var s = it.a.s, done = it.a.x.doneToday;
@@ -277,14 +291,36 @@
               h('span', { class: 'dh-name' }, s.name, fin ? h('span', { class: 'dh-done' }, ' ✓ できた') : null),
               h('span', { class: 'dh-sub' }, it.kind === 'last'
                 ? '試験の日：まちがいノートと復習を' + it.min + '分'
-                : (it.kind === 'eve' ? '明日が試験：' : '') + it.q + '問・約' + it.min + '分' + (done ? '（今日 ' + done + '問 解いた）' : ''))),
-            h('span', { class: 'dh-go' }, '開く'))));
+                : (it.kind === 'eve' ? '明日が試験：' : '') + (done ? done + ' / ' : '') + it.q + '問・約' + it.min + '分')),
+            h('span', { class: 'dh-go' }, fin ? '✓' : '開く'))));
       });
       add(box, ul);
-      if (sim.got + 0.5 < sim.need) add(box, h('p', { class: 'dh-note' }, 'どの教科も、ドリルの「今日の勉強」から始めると、大事な問題と復習が先に出ます。'));
     }
-    if (!big) add(box, h('a', { class: 'dh-link', href: '#plan' }, 'スケジュール全体を見る ›'));
+    add(box, h('p', { class: 'dh-links' },
+      auto ? h('a', { class: 'dh-link', href: '#plan-edit' }, '使える時間・苦手を入れる ›') : (big ? null : h('a', { class: 'dh-link', href: '#plan' }, 'スケジュール全体 ›')),
+      auto ? null : h('a', { class: 'dh-link', href: '#plan-edit' }, '設定を変える ›')));
+    if (auto) add(box, h('p', { class: 'dh-small' }, 'いまは平日1時間・土日2時間で計算しています。'));
     return box;
+  }
+
+  function tile(s, plan) {
+    var x = stats(s);
+    var meta = '';
+    if (x) {
+      var p = Math.round(x.nd ? x.md / x.nd * 100 : 0);
+      meta = x.doneToday ? '今日 ' + x.doneToday + '問' : x.due ? '復習 ' + x.due + '問' : '覚えた ' + p + '%';
+    } else if (s.sub) meta = s.sub;
+    return h('li', null, h('a', { class: 'dh-tile', href: hrefOf(s), style: '--c:' + s.color },
+      dot(s),
+      h('span', { class: 'dh-txt' },
+        h('span', { class: 'dh-tn' }, s.short || s.name),
+        meta ? h('span', { class: 'dh-tm' + (x && x.doneToday ? ' ok' : '') }, meta) : null,
+        x ? bar(x.nd ? x.md / x.nd : 0, s.color) : null)));
+  }
+  function dayHead(ex) {
+    var dl = between(today(), ex);
+    var txt = dl === 0 ? '今日が試験' : dl === 1 ? '明日が試験' : 'あと' + dl + '日';
+    return h('h3', { class: 'dh-dh' + (dl <= 3 ? ' hot' : dl <= 10 ? ' warm' : '') }, md(ex), h('span', null, txt));
   }
 
   function renderHome() {
@@ -295,20 +331,19 @@
     var others = list.filter(function (s) { return withExam.indexOf(s) < 0; });
     withExam.sort(function (a, b) { var x = examOf(a, plan), y = examOf(b, plan); return x < y ? -1 : x > y ? 1 : SUBJ.indexOf(a) - SUBJ.indexOf(b); });
     var past = SUBJ.filter(isPast);
-    var recent = list.map(function (s) { var x = stats(s); return { s: s, t: x ? x.last : 0 }; })
-      .filter(function (r) { return r.t > 0; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 3);
 
-    var out = [
-      h('h1', null, '教科をえらぶ'),
-      todayBox(plan, false)];
-    if (recent.length) out.push(h('div', { class: 'dh-recent' }, h('span', { class: 'dh-rl' }, 'さいきん'),
-      recent.map(function (r) { return h('a', { href: hrefOf(r.s), style: '--c:' + r.s.color }, r.s.name); })));
-    if (withExam.length) out.push(h('h2', { class: 'dh-h' }, '試験が近い順'), h('ul', { class: 'dh-list' }, withExam.map(function (s) { return subjCard(s, plan); })));
-    if (others.length) out.push(h('h2', { class: 'dh-h' }, 'そのほか'), h('ul', { class: 'dh-list' }, others.map(function (s) { return subjCard(s, plan); })));
-    if (past.length) out.push(h('ul', { class: 'dh-list' }, h('li', null, h('a', { class: 'dh-card', href: '#past', style: '--c:#6b7680' },
+    var out = [h('h1', null, '勉強ドリル'), todayBox(plan, false)];
+    if (withExam.length) {
+      out.push(h('h2', { class: 'dh-h' }, '試験の日ごと'));
+      var groups = [];
+      withExam.forEach(function (s) { var e = examOf(s, plan); var g = groups[groups.length - 1]; if (g && g.ex === e) g.s.push(s); else groups.push({ ex: e, s: [s] }); });
+      groups.forEach(function (g) { out.push(h('div', { class: 'dh-day' }, dayHead(g.ex), h('ul', { class: 'dh-grid' }, g.s.map(function (s) { return tile(s, plan); })))); });
+    }
+    var more = others.map(function (s) { return tile(s, plan); });
+    if (past.length) more.push(h('li', null, h('a', { class: 'dh-tile', href: '#past', style: '--c:#6b7680' },
       h('span', { class: 'dh-dot', style: '--c:#6b7680', 'aria-hidden': 'true' }, '過'),
-      h('span', { class: 'dh-txt' }, h('span', { class: 'dh-name' }, '過去の試験'), h('span', { class: 'dh-sub' }, '試験が終わった教科（' + past.length + '）')),
-      h('span', { class: 'dh-arrow', 'aria-hidden': 'true' }, '›')))));
+      h('span', { class: 'dh-txt' }, h('span', { class: 'dh-tn' }, '過去の試験'), h('span', { class: 'dh-tm' }, past.length + '教科')))));
+    if (more.length) out.push(h('h2', { class: 'dh-h' }, 'そのほか'), h('ul', { class: 'dh-grid' }, more));
     if (H.foot) out.push(h('p', { class: 'dh-foot' }, H.foot));
     return out;
   }

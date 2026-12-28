@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>勉強ドリル 教科をえらぶ</title>
-<meta name="drill-build" content="20261229-0410">
+<meta name="drill-build" content="20261229-0610">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -66,16 +66,16 @@ var SUBJECTS = [
     key: 'sk100-state-v1', exam: '2027-01-22', past: { from: '2027-01-23T00:00:00+09:00', year: '2026' } },
   { id: 'kaibou', name: '解剖学', sub: '感覚器・春学期・国試', mark: '解', color: '#a3492b', path: '../kaibou/',
     key: 'kb100-state-v1', exam: '2027-01-27', past: { from: '2027-01-28T00:00:00+09:00', year: '2026' } },
-  { id: 'ronen', name: '老年看護学概論', sub: '老年看護の国試', mark: '老', color: '#5c6bb0', path: '../ronen/',
+  { id: 'ronen', name: '老年看護学概論', short: '老年看護', sub: '老年看護の国試', mark: '老', color: '#5c6bb0', path: '../ronen/',
     key: 'rn100-state-v1', exam: '2027-01-28', past: { from: '2027-01-29T00:00:00+09:00', year: '2026' } },
   { id: 'jisshu', name: '実習要項', sub: '実習オリエンテーションの小テスト', mark: '実', color: '#6a7d2a', path: '../jisshu/',
     key: 'js100-state-v1', past: { from: '2026-12-25T00:00:00+09:00', year: '2026' } },
-  { id: 'gijutsu', name: '技術テスト 実技練習', sub: '方法論Ⅳ バイタルサイン測定・環境整備', mark: '技', color: '#2f7a5b', path: '../gijutsu/',
+  { id: 'gijutsu', name: '技術テスト 実技練習', short: '技術テスト', sub: '方法論Ⅳ バイタルサイン測定・環境整備', mark: '技', color: '#2f7a5b', path: '../gijutsu/',
     exam: '2027-01-20', past: { from: '2027-01-21T00:00:00+09:00', year: '2026' } },
   { id: 'kenpo', name: '日本国憲法', sub: '過去のテスト・プリント・条文', mark: '憲', color: '#3d5a99', path: '../kenpo/',
     key: 'kp100-state-v1', exam: '2027-01-29', past: { from: '2027-01-30T00:00:00+09:00', year: '2026' } },
-  { id: 'zouki', name: '臓器名 漢字ドリル', sub: '臓器や体の部位の漢字', mark: '臓', color: '#9a4f86', path: '../zouki/' },
-  { id: 'game', name: 'ゲーム', sub: 'まなび城バトル（試作・ドリルでコインを集める）', mark: '遊', color: '#c98a00', path: '../game/' }
+  { id: 'zouki', name: '臓器名 漢字ドリル', short: '臓器名の漢字', sub: '臓器や体の部位の漢字', mark: '臓', color: '#9a4f86', path: '../zouki/' },
+  { id: 'game', name: 'ゲーム', sub: 'まなび城バトル', mark: '遊', color: '#c98a00', path: '../game/' }
 ];
 (function () {
   var inLine = /\bLine\//i.test(navigator.userAgent);

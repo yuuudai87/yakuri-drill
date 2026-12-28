@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>日本国憲法100点ドリル</title>
-<meta name="drill-build" content="20261225-0400">
+<meta name="drill-build" content="20261229-0610">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -1718,7 +1718,9 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   var EXAM = { date: '2027-01-29', label: '1月29日（金）5限 16:50・2101（六法持込可）' };
   function examDate() { return state.settings.testDate || (EXAM.date >= today() ? EXAM.date : null); }
   function dleft() { return S.daysLeft(examDate(), today()); }
-  function size() { var n = +state.settings.size; return n === 10 || n === 30 ? n : 20; }
+  function planSize() { try { var p = JSON.parse(localStorage.getItem('drill-plan-today') || 'null'); var n = p && p.date === today() && p.q ? +p.q[LS_KEY] : 0; return n >= 5 ? Math.min(60, Math.round(n)) : 0; } catch (e) { return 0; } }
+  // スケジュール（教科をえらぶ）で今日の問題数が決まっていれば、それを今日の目標にする
+  function size() { var ps = planSize(); if (ps) return ps; var n = +state.settings.size; return n === 10 || n === 30 ? n : 20; }
   var ZOOMS = { 1: 1, 2: 1.12, 3: 1.25 };
   function fontLv() { var n = +state.settings.font; return n === 2 || n === 3 ? n : 1; }
   function applyZoom(el) { var z = ZOOMS[fontLv()]; el.style.zoom = z === 1 ? '' : String(z); el.classList.remove('z2', 'z3'); if (fontLv() > 1) el.classList.add('z' + fontLv()); }
@@ -1809,9 +1811,10 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     return out;
   }
   // 文の中の語句を、押すと説明が出る形にする（同じ語は最初の1回だけ）
+  var LINK_ON = true;   // 問題を解く前は、問題文の語句を押せないようにする（答えのヒントになるため）
   function linkify(str) {
     var text = String(str || '');
-    if (!TERM_RX) return text;
+    if (!TERM_RX || !LINK_ON) return text;
     var out = [], last = 0, used = {}, m;
     TERM_RX.lastIndex = 0;
     while ((m = TERM_RX.exec(text))) {
@@ -2567,6 +2570,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     if (!it) { setTimeout(finishSession, 0); return []; }
     var q = s.st;
     var card = h('article', { class: 'card' }, tags(it));
+    LINK_ON = !!(q.answered || q.revealed);
     if (it.t === 'mcq') fillMcq(card, it, q);
     else if (it.t === 'tf') fillTf(card, it, q);
     else if (it.t === 'cloze') fillCloze(card, it, q);
@@ -2574,7 +2578,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     else if (it.t === 'order') fillOrder(card, it, q);
     else if (it.t === 'recall') fillRecall(card, it, q);
     else fillEssay(card, it, q);
-    var tw = termsIn(cardTexts(it, q));
+    LINK_ON = true;
+    var tw = (q.answered || q.revealed) ? termsIn(cardTexts(it, q)) : [];
     if (tw.length) {
       card.firstChild.appendChild(h('button', { class: 'termbtn', type: 'button',
         onclick: function () {
@@ -5025,4 +5030,5 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
 
 </script>
 
+<script src="../drill-fix.js?v=1"></script>
 </body></html>
