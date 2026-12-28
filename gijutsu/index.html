@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="drill-build" content="20261229-0400">
+<script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
+   ページや data.js を直したら drill-build の値を新しくすること。 */
+(function () { try {
+  var m = document.querySelector('meta[name="drill-build"]'); if (!m || !window.fetch) return;
+  var cur = m.getAttribute('content');
+  fetch(location.pathname, { cache: 'no-cache' })
+    .then(function (r) { return r.ok ? r.text() : ''; })
+    .then(function (t) {
+      var x = t.match(/<meta name="drill-build" content="([^"]+)"/);
+      if (!x || x[1] === cur) return;
+      var k = 'drill_reload_' + location.pathname + '_' + x[1];
+      try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+      var q = location.search.replace(/^\?/, '').split('&').filter(function (p) { return p && p.indexOf('v=') !== 0; }).join('&');
+      location.replace(location.pathname + '?' + (q ? q + '&' : '') + 'v=' + encodeURIComponent(x[1]) + location.hash);
+    }).catch(function () {});
+} catch (e) {} })();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>技術テスト 実技練習（方法論Ⅳ）</title>
+<meta name="claude:search" content="基礎看護学方法論Ⅳ 技術習熟度テスト（バイタルサイン測定・環境整備）の実技練習。通し練習、ペア採点チェックリスト、並べかえ、数字、声かけ、報告文。">
+<!--
+ 作り方メモ — 方法論Ⅳ 技術習熟度テストの実技練習（2026-12-29）
+ ・中身は data.js（ゆうさんが送った練習表の写真3枚から、書いてあるとおりに写した）。写真にないことは足していない。
+ ・ほかのドリルとちがい、実技のための単独ページ。記録は localStorage 'gj-state-v1'（この端末だけ）。
+ ・k:1（抜けやすそうな動作）は Claude が練習表の中から選んだ印。
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141618);--ink:light-dark(#151515,#f1efec);--sub:light-dark(#5b5f63,#a9adb1);--line:light-dark(#e2e4e6,#2c3034);--panel:light-dark(#f3f5f2,#1d2023);--main:light-dark(#2f7a5b,#5fbf93);--mainbg:#2f7a5b;--ok:light-dark(#1d7a3e,#57c27e);--mid:light-dark(#b26b00,#e3a33c);--ng:light-dark(#c0392b,#ef7a6d);--say:light-dark(#1f5fbf,#79a8f0);--key:light-dark(#b8325b,#f07fa3)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+header{background:var(--mainbg);color:#fff;padding:16px 16px 12px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+header .in,main{max-width:760px;margin:0 auto}
+header h1{margin:0;font-size:clamp(22px,5.4vw,32px);line-height:1.15;font-weight:900}
+header p{margin:4px 0 0;font-size:14px;opacity:.92}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.hb{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;min-height:40px;cursor:pointer;white-space:nowrap}
+main{padding:14px 14px calc(40px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit}
+.btn{border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 16px;font-weight:700;min-height:48px;cursor:pointer}
+.btn.p{background:var(--main);border-color:var(--main);color:#fff}
+.btn.ok{border-color:var(--ok);color:var(--ok)}.btn.mid{border-color:var(--mid);color:var(--mid)}.btn.ng{border-color:var(--ng);color:var(--ng)}
+.btn.wide{width:100%}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--say);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:42px;cursor:pointer;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.modes{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:620px){.modes{grid-template-columns:1fr 1fr}}
+.mode{display:block;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:16px;padding:14px 16px;cursor:pointer}
+.mode b{display:block;font-size:18px;font-weight:900}
+.mode span{display:block;font-size:14px;color:var(--sub);margin-top:2px}
+.mode.big{border-color:var(--main);border-width:2px}
+.mode .tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--main);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+h2{font-size:18px;margin:18px 0 6px}
+.note{font-size:14px;color:var(--sub)}
+.card{background:var(--panel);border-radius:18px;padding:18px 16px;margin:8px 0}
+.where{font-size:14px;color:var(--main);font-weight:700}
+.prompt{font-size:clamp(19px,4.8vw,24px);font-weight:900;line-height:1.4;margin:6px 0 4px}
+.step{font-size:clamp(18px,4.6vw,22px);font-weight:700;line-height:1.5;margin:10px 0 4px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--main)}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--sub);flex-wrap:wrap}
+.timer{font-variant-numeric:tabular-nums;font-weight:900;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row>.btn{flex:1 1 0}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px;vertical-align:1px}
+.b-say{color:var(--say);border:1.5px solid var(--say)}.b-key{color:var(--key);border:1.5px solid var(--key)}.b-ex{color:var(--mid);border:1.5px solid var(--mid)}
+.prev{font-size:14px;color:var(--sub);border-left:3px solid var(--line);padding-left:8px;margin:8px 0}
+.sheet h3{font-size:17px;margin:16px 0 4px;color:var(--main)}
+.sheet .it{margin:6px 0 2px;font-weight:900}
+.sheet ol{margin:2px 0 6px;padding-left:1.6em}.sheet li{margin:2px 0}
+.small{font-size:13px;color:var(--sub)}
+.ck{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;margin:5px 0;cursor:pointer;min-height:48px}
+.ck .bx{flex:0 0 26px;height:26px;border:2px solid var(--sub);border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:900}
+.ck[aria-pressed=true]{border-color:var(--ok)}.ck[aria-pressed=true] .bx{background:var(--ok);border-color:var(--ok);color:#fff}
+.ck .tx{flex:1}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 14px;margin:7px 0;cursor:pointer;font-weight:700;min-height:52px;line-height:1.45}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opt.ng{border-color:var(--ng);background:color-mix(in srgb,var(--ng) 10%,var(--bg))}
+.res{font-weight:900;font-size:19px;margin-top:8px}.res.ok{color:var(--ok)}.res.ng{color:var(--ng)}
+.pool .opt,.picked .opt{font-weight:500;font-size:15px}
+.picked .opt{border-style:solid;border-color:var(--main)}
+.num{display:inline-block;min-width:1.6em;font-weight:900;color:var(--main)}
+textarea,input[type=text],input[type=number]{width:100%;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:9px 11px;font-size:16px}
+textarea{min-height:70px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.f{display:block;font-size:14px;font-weight:700;margin-top:6px}
+.out{background:var(--bg);border:2px solid var(--main);border-radius:14px;padding:12px 14px;font-size:17px;line-height:1.7;margin-top:10px}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:10px 0}
+.big3 div{background:var(--panel);border-radius:14px;padding:10px 4px}.big3 b{display:block;font-size:26px;font-weight:900}
+.list li{margin:4px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="top"><h1>技術テスト 実技練習</h1><button class="hb" id="homeBtn" type="button">はじめに戻る</button></div>
+  <p id="sub">基礎看護学方法論Ⅳ 技術習熟度テスト（20日）　バイタルサイン測定・環境整備</p>
+</div></header>
+<main id="app"></main>
+<script src="data.js?v=20261229-0400"></script>
+<script src="../sfx.js?v=3"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.GJ_DATA;
+  var LS = 'gj-state-v1';
+  var st = load();
+  function load() { try { var o = JSON.parse(localStorage.getItem(LS) || 'null'); if (o && o.v === 1) return o; } catch (e) {} return { v: 1, test: 'vital', weak: {}, own: {}, hist: [], best: {} }; }
+  function save() { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) {} }
+  var app = document.getElementById('app');
+  var timerId = 0;
+
+  // ---------- 手順を平らに並べる ----------
+  var ALL = {};
+  function flat(test, withExtra) {
+    var out = [];
+    D[test].secs.forEach(function (sec, si) {
+      sec.items.forEach(function (it, ii) {
+        if (it.extra && !withExtra) return;
+        it.steps.forEach(function (s, ki) {
+          var id = test.charAt(0) + si + '-' + ii + '-' + ki;
+          var o = { id: id, test: test, sec: sec.name, item: it.name, si: si, ii: ii, ki: ki, n: it.steps.length, t: s.t, k: s.k, say: s.say, note: s.note, extra: it.extra };
+          ALL[id] = o; out.push(o);
+        });
+      });
+    });
+    return out;
+  }
+  flat('vital', true); flat('env', true);
+  function items(test, withExtra) {
+    var out = [];
+    D[test].secs.forEach(function (sec, si) { sec.items.forEach(function (it, ii) { if (!it.extra || withExtra) out.push({ sec: sec.name, si: si, ii: ii, name: it.name, steps: it.steps, extra: it.extra }); }); });
+    return out;
+  }
+  function tests() { return st.test === 'both' ? ['vital', 'env'] : [st.test]; }
+  function testName() { return st.test === 'both' ? '両方' : D[st.test].name; }
+
+  // ---------- 小さな道具 ----------
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === 'class') el.className = attrs[k];
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), attrs[k]);
+      else if (k === 'html') el.innerHTML = attrs[k];
+      else el.setAttribute(k, attrs[k] === true ? '' : attrs[k]);
+    }
+    for (var i = 2; i < arguments.length; i++) add1(el, arguments[i]);
+    return el;
+  }
+  function add(el) { for (var i = 1; i < arguments.length; i++) add1(el, arguments[i]); }
+  function add1(el, c) { if (c == null || c === false) return; if (Array.isArray(c)) { c.forEach(function (x) { add1(el, x); }); return; } el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c); }
+  function clear() { clearInterval(timerId); timerId = 0; app.innerHTML = ''; window.scrollTo(0, 0); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function mmss(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + '分' + ('0' + (s % 60)).slice(-2) + '秒'; }
+  function badges(s) { return [s.say ? h('span', { class: 'badge b-say' }, '声かけ') : null, s.k ? h('span', { class: 'badge b-key' }, '抜けやすい') : null, s.extra ? h('span', { class: 'badge b-ex' }, 'うまくいかない時') : null]; }
+  function rate(id, r) { var w = st.weak[id] || 0; w = r === 2 ? Math.max(0, w - 1) : r === 1 ? w + 1 : w + 2; if (w) st.weak[id] = w; else delete st.weak[id]; save(); }
+  function weakList() { var out = []; tests().forEach(function (t) { flat(t, true).forEach(function (s) { if (st.weak[s.id]) out.push(s); }); }); return out; }
+  function hist(mode, sec, ok, total, extra) { st.hist.unshift({ m: mode, t: st.test, at: Date.now(), sec: sec, ok: ok, n: total, x: extra || '' }); st.hist = st.hist.slice(0, 40); save(); }
+  function sfx(ok, n) { try { if (window.DrillSfx && n) window.DrillSfx.result(ok, n); } catch (e) {} }
+  function daysLeft() {
+    var ex = new Date(2027, 0, 20); var now = new Date(); now.setHours(0, 0, 0, 0);
+    return Math.round((ex - now) / 86400000);
+  }
+  function testPicker(onChange) {
+    return h('div', { class: 'seg', role: 'group', 'aria-label': '練習する技術' },
+      [['vital', 'バイタルサイン測定'], ['env', '環境整備'], ['both', '両方つづけて']].map(function (p) {
+        return h('button', { class: 'chip', type: 'button', 'aria-pressed': st.test === p[0] ? 'true' : 'false', onclick: function () { st.test = p[0]; save(); onChange(); } }, p[1]);
+      }));
+  }
+  function startTimer(el, t0) { clearInterval(timerId); var f = function () { el.textContent = mmss(Date.now() - t0); }; f(); timerId = setInterval(f, 500); }
+
+  // ---------- はじめの画面 ----------
+  function home() {
+    clear(); location.hash = '';
+    var dl = daysLeft();
+    add(app, h('p', { class: 'note' }, dl > 0 ? 'テストまで あと' + dl + '日（1月20日と考えて計算。日にちは授業の連絡で確かめてね）' : dl === 0 ? '今日がテストの日（1月20日と考えて計算）' : ''));
+    add(app, h('h2', null, 'どの技術を練習する？'));
+    add(app, testPicker(home));
+    var wl = weakList().length;
+    add(app, h('h2', null, '実技の練習'));
+    add(app, h('div', { class: 'modes' },
+      mode('flow', '通し練習（声に出して）', '次の動作を声に出して・手を動かしてから、タップで答え合わせ。タイマーつき。', true),
+      mode('check', 'ペア採点チェックリスト', '友だちに先生役をしてもらい、できた動作をタップ。抜けた動作とかかった時間が出る。', true),
+      mode('say', '声かけの練習', '説明・同意・了承・ねぎらいなど、対象者に言う場面だけを練習。自分のセリフをメモできる。'),
+      mode('key', '抜けやすい動作の重点チェック', '手指消毒・0点確認・再加圧しない・ストッパーなど' + countKey() + 'か所だけ。'),
+      wl ? mode('weak', 'あやしい所だけもう一度', '通し練習などで△×にした動作 ' + wl + 'か所') : null
+    ));
+    add(app, h('h2', null, '頭に入れる練習'));
+    add(app, h('div', { class: 'modes' },
+      mode('order', '手順の並べかえ', '項目の中の手順、項目どうしの順番をタップで並べる。'),
+      mode('next', '次は何をする？', '前の動作を見て、次の動作を4つから選ぶ。'),
+      mode('cloze', '数字・ことばの穴うめ', '30〜45°、2〜3cm、20〜30mmHg、観音開きなど ' + D.cloze.length + '問。'),
+      mode('report', '報告文の練習', '測った値を入れると練習表の報告例の文ができる。読み上げ練習用。'),
+      mode('sheet', '練習表を見る', '手順を全部ひとまとめで見る。')
+    ));
+    if (st.hist.length) {
+      add(app, h('h2', null, 'これまでの練習（この端末）'));
+      var names = { flow: '通し練習', check: 'ペア採点', say: '声かけ', key: '重点チェック', weak: 'あやしい所', order: '並べかえ', next: '次は？', cloze: '穴うめ' };
+      add(app, h('ul', { class: 'list small' }, st.hist.slice(0, 8).map(function (x) {
+        var d = new Date(x.at);
+        return h('li', null, (d.getMonth() + 1) + '/' + d.getDate() + ' ' + (names[x.m] || x.m) + '（' + ({ vital: 'バイタル', env: '環境整備', both: '両方' }[x.t] || '') + '）' +
+          (x.n ? ' ' + x.ok + '/' + x.n : '') + (x.sec ? ' ' + mmss(x.sec * 1000) : '') + (x.x ? ' ' + x.x : ''));
+      })));
+    }
+    add(app, h('p', { class: 'small' }, '中身は配られた「技術習熟度テスト練習表」をそのまま写したもの。練習表にないことは入れていません。「抜けやすい」の印は、練習表の中からClaudeが選んだものです（先生の指定ではありません）。'));
+  }
+  function countKey() { var n = 0; tests().forEach(function (t) { flat(t, true).forEach(function (s) { if (s.k) n++; }); }); return n; }
+  function mode(k, title, desc, big) { return h('button', { class: 'mode' + (big ? ' big' : ''), type: 'button', onclick: function () { go(k); } }, h('b', null, title, big ? h('span', { class: 'tag' }, '実技') : null), h('span', null, desc)); }
+  function go(k) { location.hash = k; route(); }
+  function route() {
+    var k = location.hash.replace('#', '');
+    var f = { flow: flowSetup, check: check, say: sayMode, key: keyMode, weak: weakMode, order: orderSetup, next: nextMode, cloze: clozeMode, report: report, sheet: sheet }[k];
+    if (f) f(); else home();
+  }
+  document.getElementById('homeBtn').addEventListener('click', function () { location.hash = ''; home(); });
+  window.addEventListener('hashchange', route);
+
+  // ---------- 通し練習 ----------
+  var flowOpt = { unit: 'step', heads: 'show' };
+  function flowSetup() {
+    clear();
+    add(app, h('h2', null, '通し練習（声に出して）'));
+    add(app, h('p', { class: 'note' }, '本番と同じ順番で進みます。画面の見出しを見て、次の動作を声に出して（できれば実際に手を動かして）から「答えを見る」。そのあと ◯ できた ／ △ あやしい ／ × 出てこなかった を自分で付けます。'));
+    add(app, testPicker(flowSetup));
+    add(app, h('p', { class: 'where' }, '進み方'));
+    add(app, seg([['step', '1動作ずつ'], ['item', '項目ごとにまとめて']], flowOpt.unit, function (v) { flowOpt.unit = v; flowSetup(); }));
+    add(app, h('p', { class: 'where' }, '見出し'));
+    add(app, seg([['show', '項目名を見せる'], ['hide', '項目名もかくす（本番に近い）']], flowOpt.heads, function (v) { flowOpt.heads = v; flowSetup(); }));
+    var b = st.best['flow-' + st.test + '-' + flowOpt.unit];
+    if (b) add(app, h('p', { class: 'note' }, 'この進み方の最高記録：全部◯で ' + mmss(b * 1000)));
+    add(app, h('button', { class: 'btn p wide', type: 'button', onclick: flowRun }, 'スタート（タイマーが動きます）'));
+  }
+  function seg(opts, cur, on) { return h('div', { class: 'seg' }, opts.map(function (o) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': cur === o[0] ? 'true' : 'false', onclick: function () { on(o[0]); } }, o[1]); })); }
+  function flowCards() {
+    var cards = [];
+    tests().forEach(function (t) {
+      if (flowOpt.unit === 'step') flat(t, false).forEach(function (s) { cards.push({ steps: [s], s0: s }); });
+      else items(t, false).forEach(function (it) { var f = flat(t, false).filter(function (s) { return s.si === it.si && s.ii === it.ii; }); cards.push({ steps: f, s0: f[0] }); });
+    });
+    return cards;
+  }
+  function flowRun() {
+    var cards = flowCards(), i = 0, t0 = Date.now(), res = [];
+    var timerEl = h('span', { class: 'timer' });
+    function show() {
+      clear();
+      if (i >= cards.length) return flowEnd();
+      var c = cards[i], s = c.s0;
+      add(app, h('div', { class: 'meta' }, h('span', null, testName() + '　' + (i + 1) + ' / ' + cards.length), timerEl));
+      startTimer(timerEl, t0);
+      add(app, h('div', { class: 'bar' }, h('i', { style: 'width:' + Math.round(i / cards.length * 100) + '%' })));
+      var prev = i > 0 ? cards[i - 1].steps[cards[i - 1].steps.length - 1] : null;
+      var card = h('div', { class: 'card' });
+      add(card, h('div', { class: 'where' }, (cards.length && tests().length > 1 ? D[s.test].short + '　' : '') + s.sec));
+      if (flowOpt.unit === 'step') {
+        if (flowOpt.heads === 'show') add(card, h('div', { class: 'prompt' }, s.item + (s.n > 1 ? '（' + (s.ki + 1) + '/' + s.n + '）' : '')));
+        else add(card, h('div', { class: 'prompt' }, s.ki === 0 ? '次の項目は？ その最初の動作は？' : '「' + s.item + '」の続き（' + (s.ki + 1) + '/' + s.n + '）'));
+      } else {
+        add(card, h('div', { class: 'prompt' }, flowOpt.heads === 'show' ? s.item + '（動作' + c.steps.length + 'つ）' : '次の項目は何？ 動作を全部言ってみよう（' + c.steps.length + 'つ）'));
+      }
+      if (prev) add(card, h('div', { class: 'prev' }, '前の動作：' + prev.t));
+      var ans = h('div', { class: 'hidden' });
+      if (flowOpt.unit === 'step') add(ans, h('div', { class: 'step' }, badges(s), s.t), s.note ? h('p', { class: 'small' }, s.note) : null);
+      else add(ans, flowOpt.heads === 'hide' ? h('div', { class: 'step' }, s.item) : null, h('ol', null, c.steps.map(function (x) { return h('li', null, badges(x), x.t); })));
+      var btns = h('div', { class: 'row hidden' },
+        h('button', { class: 'btn ok', type: 'button', onclick: function () { next(2); } }, '◯ できた'),
+        h('button', { class: 'btn mid', type: 'button', onclick: function () { next(1); } }, '△ あやしい'),
+        h('button', { class: 'btn ng', type: 'button', onclick: function () { next(0); } }, '× 出てこない'));
+      var reveal = h('button', { class: 'btn p wide', type: 'button', onclick: function () { ans.classList.remove('hidden'); btns.classList.remove('hidden'); reveal.classList.add('hidden'); } }, '言えた・やれた → 答えを見る');
+      add(card, reveal, ans, btns);
+      add(app, card);
+      add(app, h('div', { class: 'row' }, i > 0 ? h('button', { class: 'btn', type: 'button', onclick: function () { i--; res.pop(); show(); } }, '1つ戻る') : null,
+        h('button', { class: 'btn', type: 'button', onclick: function () { flowEnd(); } }, 'ここで終わる')));
+      function next(r) { c.steps.forEach(function (x) { rate(x.id, r); }); res.push({ c: c, r: r }); i++; show(); }
+    }
+    function flowEnd() {
+      var sec = Math.round((Date.now() - t0) / 1000);
+      clear();
+      var ok = res.filter(function (x) { return x.r === 2; }).length, mid = res.filter(function (x) { return x.r === 1; }).length, ng = res.filter(function (x) { return x.r === 0; }).length;
+      var all = res.length === cards.length && ok === cards.length;
+      var bk = 'flow-' + st.test + '-' + flowOpt.unit;
+      var newBest = all && (!st.best[bk] || sec < st.best[bk]);
+      if (newBest) st.best[bk] = sec;
+      hist('flow', sec, ok, res.length, flowOpt.unit === 'item' ? '項目ごと' : '');
+      sfx(ok, res.length);
+      add(app, h('h2', null, '通し練習の結果'));
+      add(app, h('p', null, 'かかった時間 ', h('b', { class: 'timer' }, mmss(sec * 1000)), newBest ? '（最高記録）' : '', res.length < cards.length ? '　途中で終了（' + res.length + '/' + cards.length + '）' : ''));
+      add(app, h('div', { class: 'big3' }, h('div', null, h('b', { style: 'color:var(--ok)' }, ok), '◯'), h('div', null, h('b', { style: 'color:var(--mid)' }, mid), '△'), h('div', null, h('b', { style: 'color:var(--ng)' }, ng), '×')));
+      var bad = res.filter(function (x) { return x.r < 2; });
+      if (bad.length) {
+        add(app, h('h2', null, 'もう一度やる所'));
+        add(app, h('ul', { class: 'list' }, bad.map(function (x) { return h('li', null, h('b', null, x.r ? '△ ' : '× '), x.c.s0.sec + '・' + x.c.s0.item + (flowOpt.unit === 'step' ? '：' + x.c.s0.t : '')); })));
+      } else if (res.length) add(app, h('p', { class: 'res ok' }, '全部◯！ 次は「項目名もかくす」や「ペア採点」で本番に近づけよう。'));
+      add(app, h('div', { class: 'row' }, h('button', { class: 'btn p', type: 'button', onclick: flowRun }, 'もう一回'), bad.length ? h('button', { class: 'btn', type: 'button', onclick: function () { go('weak'); } }, 'あやしい所だけ') : null, h('button', { class: 'btn', type: 'button', onclick: home }, 'はじめに戻る')));
+    }
+    show();
+  }
+
+  // ---------- ペア採点チェックリスト ----------
+  function check() {
+    clear();
+    add(app, h('h2', null, 'ペア採点チェックリスト'));
+    add(app, h('p', { class: 'note' }, '先生役の人がこの画面を持ち、やる人は何も見ずに実技をします。先生役は、できた動作をタップ（もう一度押すと取り消し）。最後に「採点する」で、抜けた動作と時間が出ます。'));
+    add(app, testPicker(check));
+    var done = {}, t0 = 0;
+    var timerEl = h('span', { class: 'timer' }, '0分00秒');
+    var startBtn = h('button', { class: 'btn p', type: 'button', onclick: function () { if (t0) return; t0 = Date.now(); startTimer(timerEl, t0); startBtn.textContent = '計測中'; } }, 'タイマー開始');
+    var cnt = h('span', null);
+    var list = [];
+    tests().forEach(function (t) { list = list.concat(flat(t, false)); });
+    function upd() { cnt.textContent = Object.keys(done).length + ' / ' + list.length + ' できた'; }
+    add(app, h('div', { class: 'sticky' }, h('div', { class: 'meta' }, cnt, timerEl), h('div', { class: 'row' }, startBtn, h('button', { class: 'btn ok', type: 'button', onclick: score }, '採点する'))));
+    var lastSec = '', lastItem = '';
+    list.forEach(function (s) {
+      if (s.test + s.sec !== lastSec) { add(app, h('h2', null, (tests().length > 1 ? D[s.test].short + '　' : '') + s.sec)); lastSec = s.test + s.sec; lastItem = ''; }
+      if (s.item !== lastItem) { add(app, h('div', { class: 'where' }, s.item)); lastItem = s.item; }
+      var b = h('button', { class: 'ck', type: 'button', 'aria-pressed': 'false', onclick: function () { if (done[s.id]) { delete done[s.id]; b.setAttribute('aria-pressed', 'false'); } else { done[s.id] = 1; b.setAttribute('aria-pressed', 'true'); } upd(); } },
+        h('span', { class: 'bx', 'aria-hidden': 'true' }, '✓'), h('span', { class: 'tx' }, badges(s), s.t));
+      add(app, b);
+    });
+    if (st.test !== 'env') {
+      add(app, h('h2', null, 'うまくいかなかった時（あてはまれば）'));
+      flat('vital', true).filter(function (s) { return s.extra; }).forEach(function (s) { add(app, h('p', { class: 'small' }, '・' + s.t)); });
+    }
+    add(app, h('button', { class: 'btn ok wide', type: 'button', onclick: score, style: 'margin-top:14px' }, '採点する'));
+    upd();
+    function score() {
+      var sec = t0 ? Math.round((Date.now() - t0) / 1000) : 0;
+      var miss = list.filter(function (s) { return !done[s.id]; });
+      list.forEach(function (s) { if (!done[s.id]) rate(s.id, 0); });
+      hist('check', sec, list.length - miss.length, list.length);
+      sfx(list.length - miss.length, list.length);
+      clear();
+      add(app, h('h2', null, 'ペア採点の結果'));
+      add(app, h('div', { class: 'big3' }, h('div', null, h('b', null, list.length - miss.length), 'できた'), h('div', null, h('b', { style: 'color:var(--ng)' }, miss.length), '抜けた'), h('div', null, h('b', { class: 'timer', style: 'font-size:20px' }, sec ? mmss(sec * 1000) : '—'), '時間')));
+      if (miss.length) {
+        add(app, h('h2', null, '抜けた動作（あやしい所に入れました）'));
+        var ls = '';
+        add(app, h('ul', { class: 'list' }, miss.map(function (s) { return h('li', null, h('b', null, s.sec + '・' + s.item + '：'), s.t); })));
+      } else add(app, h('p', { class: 'res ok' }, '抜けなし！'));
+      add(app, h('div', { class: 'row' }, h('button', { class: 'btn p', type: 'button', onclick: check }, 'もう一回'), h('button', { class: 'btn', type: 'button', onclick: home }, 'はじめに戻る')));
+    }
+  }
+
+  // ---------- 1枚ずつ思い出すカード（声かけ・重点・あやしい所） ----------
+  function recallRun(title, list, mkey, help) {
+    clear();
+    add(app, h('h2', null, title));
+    if (help) add(app, h('p', { class: 'note' }, help));
+    if (mkey !== 'weak') add(app, testPicker(function () { route(); }));
+    if (!list.length) { add(app, h('p', null, 'ここに出す動作はありません。'), h('button', { class: 'btn', type: 'button', onclick: home }, 'はじめに戻る')); return; }
+    add(app, h('button', { class: 'btn p wide', type: 'button', onclick: run }, 'はじめる（' + list.length + 'か所）'));
+    function run() {
+      var i = 0, ok = 0;
+      function show() {
+        clear();
+        if (i >= list.length) {
+          hist(mkey, 0, ok, list.length); sfx(ok, list.length);
+          add(app, h('h2', null, title + ' おわり'), h('p', { class: 'res' }, '◯ ' + ok + ' / ' + list.length));
+          add(app, h('div', { class: 'row' }, h('button', { class: 'btn p', type: 'button', onclick: run }, 'もう一回'), h('button', { class: 'btn', type: 'button', onclick: home }, 'はじめに戻る')));
+          return;
+        }
+        var s = list[i];
+        var prev = s.ki > 0 ? ALL[s.id.replace(/-\d+$/, '-' + (s.ki - 1))] : null;
+        add(app, h('div', { class: 'meta' }, h('span', null, (i + 1) + ' / ' + list.length), h('span', null, D[s.test].short)));
+        var card = h('div', { class: 'card' });
+        add(card, h('div', { class: 'where' }, s.sec + '　' + s.item), h('div', { class: 'prompt' }, s.say ? 'ここで対象者に何を言う・確かめる？ 声に出して' : 'ここでやる動作は？（' + (s.ki + 1) + '/' + s.n + '）'));
+        if (prev) add(card, h('div', { class: 'prev' }, '前の動作：' + prev.t));
+        var ans = h('div', { class: 'hidden' }, h('div', { class: 'step' }, badges(s), s.t), s.note ? h('p', { class: 'small' }, s.note) : null);
+        if (s.say) {
+          var ta = h('textarea', { 'aria-label': '自分のセリフ', placeholder: '自分ならこう言う、をメモ（この端末に保存）', oninput: function () { st.own[s.id] = ta.value; save(); } });
+          ta.value = st.own[s.id] || '';
+          add(ans, h('label', { class: 'f' }, '自分のセリフ'), ta);
+        }
+        var btns = h('div', { class: 'row hidden' },
+          h('button', { class: 'btn ok', type: 'button', onclick: function () { rate(s.id, 2); ok++; i++; show(); } }, '◯ できた'),
+          h('button', { class: 'btn mid', type: 'button', onclick: function () { rate(s.id, 1); i++; show(); } }, '△ あやしい'),
+          h('button', { class: 'btn ng', type: 'button', onclick: function () { rate(s.id, 0); i++; show(); } }, '× 出てこない'));
+        var reveal = h('button', { class: 'btn p wide', type: 'button', onclick: function () { ans.classList.remove('hidden'); btns.classList.remove('hidden'); reveal.classList.add('hidden'); } }, '答えを見る');
+        add(card, reveal, ans, btns);
+        add(app, card, h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: function () { i = list.length; show(); } }, 'ここで終わる')));
+      }
+      show();
+    }
+  }
+  function pick(f, extra) { var out = []; tests().forEach(function (t) { flat(t, extra).forEach(function (s) { if (f(s)) out.push(s); }); }); return out; }
+  function sayMode() {
+    clear();
+    recallRun('声かけの練習', pick(function (s) { return s.say; }, false), 'say', '対象者に言う・確かめる場面だけを順番に出します。実際に声に出して言ってから答えを見て、自分のセリフもメモできます。練習表に書いてあるのは「何を言うか」までで、セリフそのものは自分で考える部分です。');
+    if (pick(function (s) { return s.say; }, false).length) {
+      add(app, h('h2', null, '自分のセリフ一覧'));
+      pick(function (s) { return s.say; }, false).forEach(function (s) {
+        var ta = h('textarea', { 'aria-label': s.item + 'のセリフ', placeholder: '（まだ書いていない）', oninput: function () { st.own[s.id] = ta.value; save(); } });
+        ta.value = st.own[s.id] || '';
+        add(app, h('div', { class: 'card' }, h('div', { class: 'where' }, D[s.test].short + '・' + s.sec + '・' + s.item), h('div', { class: 'small' }, s.t), ta));
+      });
+    }
+  }
+  function keyMode() { recallRun('抜けやすい動作の重点チェック', pick(function (s) { return s.k; }, true), 'key', '手指消毒、マノメーターの0点確認、再加圧しない、ストッパー確認など、本番で抜けると目立ちそうな動作だけを出します（練習表の中からClaudeが選びました）。'); }
+  function weakMode() { var l = weakList(); l.sort(function (a, b) { return (st.weak[b.id] || 0) - (st.weak[a.id] || 0); }); recallRun('あやしい所だけもう一度', l, 'weak', '△×にした動作です。◯を付けるたびに少しずつ消えていきます。'); }
+
+  // ---------- 並べかえ ----------
+  function orderSetup() {
+    clear();
+    add(app, h('h2', null, '手順の並べかえ'));
+    add(app, h('p', { class: 'note' }, '下のカードを、1番目から順にタップ。まちがえたらもう一度タップで戻せます。'));
+    add(app, testPicker(orderSetup));
+    var its = []; tests().forEach(function (t) { its = its.concat(items(t, false).map(function (x) { x.test = t; return x; })); });
+    var multi = its.filter(function (x) { return x.steps.length >= 2; });
+    add(app, h('div', { class: 'modes' },
+      h('button', { class: 'mode big', type: 'button', onclick: function () { orderSeries(shuffle(multi)); } }, h('b', null, '項目の中の手順を全部'), h('span', null, '手順が2つ以上ある ' + multi.length + '項目を、ランダムな順に')),
+      h('button', { class: 'mode', type: 'button', onclick: function () { orderSeries(tests().map(function (t) { return { q: D[t].name + '：項目を本番の順に', list: items(t, false).map(function (x) { return x.sec + '｜' + x.name; }) }; })); } }, h('b', null, '項目どうしの順番'), h('span', null, '物品準備から片付けまで、項目の名前を順に')),
+      h('button', { class: 'mode', type: 'button', onclick: function () { orderSeries(tests().map(function (t) { return { q: D[t].name + '：大きな区分を順に', list: D[t].secs.map(function (s) { return s.name; }) }; })); } }, h('b', null, '大きな区分の順番'), h('span', null, st.test === 'env' ? '準備→説明→作業域の確保→…' : '物品準備→説明→体温→脈拍→…'))
+    ));
+  }
+  function orderSeries(qs) {
+    var i = 0, ok = 0;
+    qs = qs.map(function (q) { return q.list ? q : { q: (tests().length > 1 ? D[q.test].short + '・' : '') + q.sec + '：「' + q.name + '」の手順を順に', list: q.steps.map(function (s) { return s.t; }) }; });
+    function show() {
+      clear();
+      if (i >= qs.length) {
+        hist('order', 0, ok, qs.length); sfx(ok, qs.length);
+        add(app, h('h2', null, '並べかえ おわり'), h('p', { class: 'res' }, '1回で全部正しく並べられた：' + ok + ' / ' + qs.length));
+        add(app, h('div', { class: 'row' }, h('button', { class: 'btn p', type: 'button', onclick: orderSetup }, 'もう一回'), h('button', { class: 'btn', type: 'button', onclick: home }, 'はじめに戻る')));
+        return;
+      }
+      var q = qs[i], picked = [], idx = shuffle(q.list.map(function (_, k) { return k; }));
+      if (q.list.length > 1) while (idx.every(function (v, k) { return v === k; })) idx = shuffle(idx);
+      add(app, h('div', { class: 'meta' }, h('span', null, (i + 1) + ' / ' + qs.length)));
+      var card = h('div', { class: 'card' }, h('div', { class: 'prompt' }, q.q));
+      var pk = h('div', { class: 'picked' }), pool = h('div', { class: 'pool' }), res = h('div');
+      add(card, h('div', { class: 'where' }, 'ならべた順'), pk, h('div', { class: 'where', style: 'margin-top:8px' }, 'のこり'), pool, res);
+      add(app, card);
+      var checked = false;
+      function draw() {
+        pk.innerHTML = ''; pool.innerHTML = '';
+        picked.forEach(function (k, n) { add(pk, h('button', { class: 'opt', type: 'button', onclick: function () { if (checked) return; picked.splice(n, 1); draw(); } }, h('span', { class: 'num' }, n + 1), q.list[k])); });
+        idx.filter(function (k) { return picked.indexOf(k) < 0; }).forEach(function (k) { add(pool, h('button', { class: 'opt', type: 'button', onclick: function () { if (checked) return; picked.push(k); draw(); if (picked.length === q.list.length) judge(); } }, q.list[k])); });
+      }
+      function judge() {
+        checked = true;
+        var good = picked.every(function (k, n) { return k === n; });
+        if (good) ok++;
+        Array.prototype.forEach.call(pk.children, function (b, n) { b.classList.add(picked[n] === n ? 'ok' : 'ng'); });
+        add(res, h('p', { class: 'res ' + (good ? 'ok' : 'ng') }, good ? '◯ 正しい順番' : '× 正しい順番はこちら'));
+        if (!good) add(res, h('ol', null, q.list.map(function (t) { return h('li', null, t); })));
+        add(res, h('button', { class: 'btn p wide', type: 'button', onclick: function () { i++; show(); } }, '次へ'));
+      }
+      draw();
+      add(app, h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: function () { i = qs.length; show(); } }, 'ここで終わる')));
+    }
+    show();
+  }
+
+  // ---------- 次は何をする？ ----------
+  function nextMode() {
+    clear();
+    add(app, h('h2', null, '次は何をする？'));
+    add(app, h('p', { class: 'note' }, '前の動作を見て、本番で次にやる動作を選びます。'));
+    add(app, testPicker(nextMode));
+    var seq = []; tests().forEach(function (t) { seq = seq.concat(flat(t, false)); });
+    add(app, h('button', { class: 'btn p wide', type: 'button', onclick: function () { run(shuffle(seq.slice(1).map(function (_, k) { return k + 1; })).slice(0, 20)); } }, '20問はじめる'));
+    function run(qs) {
+      var i = 0, ok = 0;
+      function show() {
+        clear();
+        if (i >= qs.length) { hist('next', 0, ok, qs.length); sfx(ok, qs.length); add(app, h('h2', null, 'おわり'), h('p', { class: 'res' }, ok + ' / ' + qs.length + ' 正解')); add(app, h('div', { class: 'row' }, h('button', { class: 'btn p', type: 'button', onclick: nextMode }, 'もう一回'), h('button', { class: 'btn', type: 'button', onclick: home }, 'はじめに戻る'))); return; }
+        var k = qs[i], prev = seq[k - 1], cur = seq[k];
+        var pool = shuffle(seq.filter(function (s) { return s.t !== cur.t && s.t !== prev.t; }));
+        var near = pool.filter(function (s) { return s.test === cur.test && Math.abs(s.si - cur.si) <= 1; });
+        var wrong = []; (near.concat(pool)).forEach(function (s) { if (wrong.length < 3 && wrong.indexOf(s.t) < 0) wrong.push(s.t); });
+        var opts = shuffle([cur.t].concat(wrong));
+        add(app, h('div', { class: 'meta' }, h('span', null, (i + 1) + ' / ' + qs.length)));
+        var card = h('div', { class: 'card' }, h('div', { class: 'where' }, '前の動作（' + prev.sec + '・' + prev.item + '）'), h('div', { class: 'step' }, prev.t), h('div', { class: 'prompt' }, '次にやるのは？'));
+        var res = h('div'), done = false;
+        opts.forEach(function (o) {
+          var b = h('button', { class: 'opt', type: 'button', onclick: function () {
+            if (done) return; done = true;
+            var good = o === cur.t; if (good) ok++;
+            rate(cur.id, good ? 2 : 0);
+            Array.prototype.forEach.call(card.querySelectorAll('.opt'), function (x) { if (x.textContent === cur.t) x.classList.add('ok'); else if (x === b) x.classList.add('ng'); });
+            add(res, h('p', { class: 'res ' + (good ? 'ok' : 'ng') }, good ? '◯' : '× 正解は：' + cur.sec + '・' + cur.item), h('button', { class: 'btn p wide', type: 'button', onclick: function () { i++; show(); } }, '次へ'));
+          } }, o);
+          add(card, b);
+        });
+        add(card, res); add(app, card);
+      }
+      show();
+    }
+  }
+
+  // ---------- 数字・ことばの穴うめ ----------
+  function clozeMode() {
+    clear();
+    add(app, h('h2', null, '数字・ことばの穴うめ'));
+    add(app, h('p', { class: 'note' }, '練習表の文の【？】に入るものを選びます。全' + D.cloze.length + '問（バイタル・環境整備の両方）。'));
+    add(app, h('button', { class: 'btn p wide', type: 'button', onclick: function () { run(shuffle(D.cloze)); } }, 'はじめる'));
+    function run(qs) {
+      var i = 0, ok = 0, miss = [];
+      function show() {
+        clear();
+        if (i >= qs.length) {
+          hist('cloze', 0, ok, qs.length); sfx(ok, qs.length);
+          add(app, h('h2', null, 'おわり'), h('p', { class: 'res' }, ok + ' / ' + qs.length + ' 正解'));
+          if (miss.length) add(app, h('h2', null, 'まちがえた問題'), h('ul', { class: 'list' }, miss.map(function (q) { return h('li', null, q.s.replace('【？】', '【' + q.o[q.a] + '】')); })));
+          add(app, h('div', { class: 'row' }, miss.length ? h('button', { class: 'btn p', type: 'button', onclick: function () { run(shuffle(miss)); } }, 'まちがえた問題だけ') : null, h('button', { class: 'btn', type: 'button', onclick: clozeMode }, 'もう一回'), h('button', { class: 'btn', type: 'button', onclick: home }, 'はじめに戻る')));
+          return;
+        }
+        var q = qs[i], order = shuffle([0, 1, 2, 3]), done = false, res = h('div');
+        add(app, h('div', { class: 'meta' }, h('span', null, (i + 1) + ' / ' + qs.length), h('span', null, q.at)));
+        var card = h('div', { class: 'card' }, h('div', { class: 'step' }, q.s));
+        order.forEach(function (k) {
+          var b = h('button', { class: 'opt', type: 'button', onclick: function () {
+            if (done) return; done = true;
+            var good = k === q.a; if (good) ok++; else miss.push(q);
+            Array.prototype.forEach.call(card.querySelectorAll('.opt'), function (x, n) { if (order[n] === q.a) x.classList.add('ok'); else if (x === b) x.classList.add('ng'); });
+            add(res, h('p', { class: 'res ' + (good ? 'ok' : 'ng') }, good ? '◯' : '×'), h('p', { class: 'small' }, q.s.replace('【？】', '【' + q.o[q.a] + '】')), h('button', { class: 'btn p wide', type: 'button', onclick: function () { i++; show(); } }, '次へ'));
+          } }, q.o[k]);
+          add(card, b);
+        });
+        add(card, res); add(app, card);
+      }
+      show();
+    }
+  }
+
+  // ---------- 報告文 ----------
+  function report() {
+    clear();
+    var R = D.report, v = st.rep || {}; st.rep = v;
+    add(app, h('h2', null, '報告文の練習'));
+    add(app, h('p', { class: 'note' }, '練習で測った値を入れると、練習表の「報告（例）」の文ができます。そのまま声に出して読む練習に。'));
+    var fields = ['名前', '時刻', '目的', '体位', '体温', '脈', 'リズム不整', '呼吸', '触診法', '聴診法', '訴え'];
+    var ph = { 名前: '例：田中', 時刻: '例：10', 目的: '例：健康状態を知る', 体位: '例：座位', 体温: '例：36.5', 脈: '例：72', リズム不整: '例：なし', 呼吸: '例：16', 触診法: '例：110', 聴診法: '例：112/70', 訴え: '例：「よく眠れました」' };
+    var g = h('div', { class: 'grid2' });
+    var out = h('div', { class: 'out' });
+    fields.forEach(function (f) {
+      var inp = h('input', { type: 'text', 'aria-label': f, placeholder: ph[f], oninput: function () { v[f] = inp.value; save(); draw(); } });
+      inp.value = v[f] || '';
+      add(g, h('div', null, h('label', { class: 'f' }, f), inp));
+    });
+    add(app, g);
+    add(app, h('p', { class: 'where', style: 'margin-top:12px' }, 'いつもと比べて'));
+    var kind = v._k || 'normal';
+    var s2 = h('div');
+    add(app, seg([['normal', '異常がない場合'], ['abn', '異常かもしれない場合']], kind, function (x) { v._k = x; save(); report(); }));
+    if (kind === 'abn') {
+      var g2 = h('div', { class: 'grid2' });
+      ['何が', '高め・低め', '原因', '何分'].forEach(function (f) {
+        var inp = h('input', { type: 'text', 'aria-label': f, placeholder: { 何が: '例：脈拍', '高め・低め': '高め か 低め', 原因: '例：歩いてきた直後', 何分: '例：30分' }[f], oninput: function () { v[f] = inp.value; save(); draw(); } });
+        inp.value = v[f] || '';
+        add(g2, h('div', null, h('label', { class: 'f' }, f), inp));
+      });
+      add(app, g2);
+    }
+    add(app, out);
+    function fill(t) { return t.replace(/\{([^}]+)\}/g, function (_, k) { return v[k] ? v[k] : '＿＿'; }); }
+    function draw() { out.textContent = fill(R.main) + (kind === 'abn' ? fill(R.abnormal) : R.normal); }
+    draw();
+    add(app, h('h2', null, '記録・報告に入れること（練習表より）'));
+    add(app, h('p', null, D.kiroku));
+    add(app, h('h2', null, '報告の決まり文句を言えるか'));
+    var ans = h('div', { class: 'hidden' }, h('p', { class: 'out' }, '（異常がない場合）' + R.normal), h('p', { class: 'out' }, '（異常かもしれない場合）' + R.abnormal.replace(/\{([^}]+)\}/g, '＿＿')));
+    add(app, h('p', { class: 'note' }, '「いつもと変わりない」ときと「異常かもしれない」ときの言い方を声に出してから、答えを見る。'));
+    var rb = h('button', { class: 'btn p wide', type: 'button', onclick: function () { ans.classList.remove('hidden'); rb.classList.add('hidden'); } }, '答えを見る');
+    add(app, rb, ans);
+  }
+
+  // ---------- 練習表を見る ----------
+  function sheet() {
+    clear();
+    add(app, h('h2', null, '練習表を見る'));
+    add(app, h('p', { class: 'small' }, h('span', { class: 'badge b-say' }, '声かけ'), '対象者に言う・確かめる　', h('span', { class: 'badge b-key' }, '抜けやすい'), 'Claudeが選んだ注意点'));
+    add(app, testPicker(sheet));
+    var box = h('div', { class: 'sheet' });
+    tests().forEach(function (t) {
+      add(box, h('h2', null, D[t].name));
+      D[t].secs.forEach(function (sec) {
+        add(box, h('h3', null, sec.name));
+        sec.items.forEach(function (it, ii) {
+          add(box, h('div', { class: 'it' }, (it.extra ? '（' + it.name + '）' : (ii + 1) + ') ' + it.name)));
+          add(box, h('ol', null, it.steps.map(function (s) { return h('li', null, badges(s), s.t, s.note ? h('div', { class: 'small' }, s.note) : null); })));
+        });
+      });
+      if (t === 'vital') { add(box, h('h3', null, '＊記録・報告内容'), h('p', null, D.kiroku), h('h3', null, '＊報告（例）'), h('p', null, D.report.main.replace(/\{([^}]+)\}/g, '＿＿')), h('p', null, '（異常がない場合）' + D.report.normal), h('p', null, '（異常かもしれない場合）' + D.report.abnormal.replace(/\{([^}]+)\}/g, '＿＿'))); }
+    });
+    add(app, box);
+  }
+
+  route();
+})();
+</script>
+</body>
+</html>
