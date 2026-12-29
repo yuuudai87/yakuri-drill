@@ -72,8 +72,8 @@ const lift = box(.5, 1, .9, mat('#9aa1a6', .45, .4), 0, 0, 0, bedBase); // 高�
 box(.98, .07, 2.04, mat('#a6adb2', .4, .5), 0, -.19, 0, bedG); // 台
 const mattG = grp(bedG); // マットレスとシーツ（角を少し持ち上げられるように分ける）
 const matt = box(.92, .14, 1.96, mat('#7f9fbd', .85), 0, -.08, 0, mattG); // マットレス（シーツと見分けやすい青）
-const sheet = box(.95, .01, 1.99, mat('#f7f8f7', .95), 0, .0, 0, mattG); // シーツ
-box(.012, .14, 1.99, mat('#f4f5f3', .95), -.475, -.07, 0, mattG); box(.012, .14, 1.99, mat('#f4f5f3', .95), .475, -.07, 0, mattG);
+const sheet = box(.95, .028, 1.99, mat('#f7f8f7', .95), 0, .004, 0, mattG); // シーツ（見やすいように厚めに描く） // シーツ
+for (const sx of [-1, 1]) { box(.028, .15, 1.99, mat('#f4f5f3', .95), sx * .48, -.07, 0, mattG); box(.03, .018, 1.99, mat('#5b8fd6', .7), sx * .481, -.142, 0, mattG); } // 横に垂れたシーツと、すその青い線（端の位置が分かるように）
 const pillow = box(.55, .1, .34, mat('#f2f4f6', .95), 0, .05, -.80, bedG);
 const BOARDS = [box(.98, .5, .04, mat('#b8a07c', .55), 0, .12, -1.04, bedG), box(.98, .4, .04, mat('#b8a07c', .55), 0, .07, 1.04, bedG)]; // 頭側・足側の板
 box(.03, .03, 1.1, mat('#c6ccd0', .3, .7), .5, .2, -.25, bedG); for (const z of [-.75, -.25, .25]) box(.025, .2, .025, mat('#c6ccd0', .3, .7), .5, .1, z, bedG); // 奥側の柵
@@ -90,21 +90,21 @@ const wr = []; for (const [x, z, r] of [[-.25, -.2, .3], [-.18, .55, -.4], [-.3,
 const FLAP = mat('#5fc6a5', .9, 0, .12), DRAPE = mat('#b9a6ee', .9, 0, .1), ENDF = mat('#f2d36b', .9, 0, .1), SHEETM = mat('#f7f8f7', .95), CREASE = mat('#3d5d55', .8);
 // 持ち上げる三角: 角 C(0,0,0)・角から L の所 B(0,0,L)・その下の垂れた端 D(0,-L,L)。持ち上げると D が上面の内側 (-L,0,L) に来て、底辺 BD が内側を向く
 const triP = a => { const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); g.computeVertexNormals(); return g; };
-const triG = L => triP([0, 0, 0, 0, 0, L, 0, -L, L]);
-const EDGE = new THREE.LineBasicMaterial({ color: '#1f3b35' });
+const triG = L => { const sh = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(L, 0), new THREE.Vector2(L, -L)]); const g = new THREE.ExtrudeGeometry(sh, { depth: .022, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate(.011, 0, 0); return g; }; // 厚みのある三角（形の面は x=0、z が角からの長さ、y が下向き）
+const EDGE = new THREE.LineBasicMaterial({ color: '#16302b' });
 const outline = (m) => { const l = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), EDGE); m.add(l); return m; };
 const CORN = [[-1, -1, '頭側・手前'], [-1, 1, '足側・手前'], [1, 1, '足側・奥'], [1, -1, '頭側・奥']].map(([sx, sz, name]) => {
   const g = grp(mattG); g.position.set(sx * .482, 0, sz * .998); if (sx === 1 && sz === -1) g.rotation.y = 0; else if (sx === -1 && sz === 1) g.rotation.y = Math.PI; else { g.rotation.y = sx === 1 ? 0 : Math.PI; g.scale.z = -1; }
   const tri = outline(new THREE.Mesh(triG(.3), FLAP)); tri.position.x = .007; g.add(tri);
-  const side = outline(box(.006, .15, .3, DRAPE, .006, -.075, .15, g));
-  const end = outline(box(.34, .15, .006, ENDF, -.17, -.075, -.006, g));
-  const fin = outline(new THREE.Mesh(triP([0, 0, 0, 0, -.15, .15, 0, -.15, 0]), SHEETM)); fin.position.x = .008; g.add(fin); // 仕上がり: 角から斜め下へ折り目
-  const cr = box(.005, .006, .21, CREASE, .011, -.075, .075, g); cr.rotation.x = Math.PI / 4;
+  const side = outline(box(.022, .15, .3, DRAPE, .013, -.075, .15, g));
+  const end = outline(box(.34, .15, .022, ENDF, -.17, -.075, -.013, g));
+  const fin = outline(new THREE.Mesh(triP([0, 0, 0, 0, -.15, .15, 0, -.15, 0]), SHEETM)); fin.position.x = .016; g.add(fin); // 仕上がり: 角から斜め下へ折り目
+  const cr = box(.006, .009, .21, CREASE, .019, -.075, .075, g); cr.rotation.x = Math.PI / 4;
   return { g, tri, side, end, fin, cr, sx, sz, name };
 });
 // 角ごとの進み q（0〜1）での布の形
 // 頭側・足側の端のシーツ（しわ伸ばしで引いて入れ込む）
-const ENDS = [-1, 1].map(sz => { const m = outline(box(.86, .15, .006, SHEETM, 0, -.075, sz * 1.004, mattG)); return { m, sz }; });
+const ENDS = [-1, 1].map(sz => { const m = outline(box(.86, .15, .022, SHEETM, 0, -.075, sz * 1.011, mattG)); return { m, sz }; });
 const CPH = { a: .2, b: .42, c: .62 }; // ①〜②〜③〜④ の境
 // E=角の端に近い手（端側の手）、M=もう一方の手。看護師が手前にいるとき右手は足側、奥にいるとき右手は頭側
 const cornerHands = c => { const E = -c.sx === c.sz ? 'R' : 'L'; return { E, M: E === 'R' ? 'L' : 'R' }; };
@@ -117,12 +117,15 @@ function cornerShape(c, q) {
   const e = ss(.07, .18, qq); c.end.visible = !done && (none || e < .98); c.end.scale.y = 1 - e * .95; c.end.position.y = -.075 * c.end.scale.y - e * .01; c.end.material = !none && qq < CPH.a ? ENDF : SHEETM;
   // ② 三角を持ち上げる / ④ 下ろす
   const up = ss(.24, .38, qq), dn = ss(.66, .78, qq); const ang = up * (1 - dn);
-  c.tri.visible = !done; c.tri.rotation.z = -Math.PI / 2 * ang; c.tri.position.y = .014 * ang; const k = lerp(1, .5, ss(.86, .98, qq)); c.tri.scale.set(1, k, 1); c.tri.material = !none && qq > CPH.a - .02 ? FLAP : SHEETM;
+  c.tri.visible = !done; c.tri.rotation.z = -Math.PI / 2 * ang; c.tri.position.y = .032 * ang; c.tri.position.x = .017 * (1 - ang); const k = lerp(1, .5, ss(.86, .98, qq)); c.tri.scale.set(1, k, 1); c.tri.material = !none && qq > CPH.a - .02 ? FLAP : SHEETM;
   // ③ 横に垂れた下の部分を入れる
   const t = ss(.45, .6, qq); c.side.visible = !done && t < .98; c.side.scale.y = 1 - t * .95; c.side.position.y = -.075 * c.side.scale.y; c.side.material = !none && qq > CPH.a && qq < CPH.c ? DRAPE : SHEETM;
 }
+// 動く向きの矢印（オレンジ）。どの向きに引く・入れる・持ち上げるかを見せる
+const ARW = [0, 1, 2].map(() => { const g = grp(), m = new THREE.MeshBasicMaterial({ color: '#ff7a1a', depthTest: false, transparent: true, opacity: .92 }); const sh = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, 1, 8), m), hd = new THREE.Mesh(new THREE.ConeGeometry(.02, .05, 12), m); sh.renderOrder = hd.renderOrder = 98; g.add(sh, hd); g.visible = false; return { g, sh, hd }; });
+function setArrows(list) { ARW.forEach((a, i) => { const it = list && list[i]; a.g.visible = !!it; if (!it) return; const p = it[0].isVector3 ? it[0] : v3(...it[0]), d = (it[1].isVector3 ? it[1].clone() : v3(...it[1])).normalize(), L = it[2] || .14, k = .75 + .25 * Math.sin(performance.now() / 160); a.g.position.copy(p); a.g.quaternion.setFromUnitVectors(v3(0, 1, 0), d); a.sh.scale.y = L * k; a.sh.position.y = L * k / 2; a.hd.position.y = L * k + .02; }); }
 // 三角コーナーの点（世界の位置）
-const cornerPts = i => { const c = CORN[i]; c.g.updateMatrixWorld(true); const W = (x, y, z) => c.g.localToWorld(v3(x, y, z)); return { tip: c.tri.localToWorld(v3(0, -.3, .3)), C: W(-.03, .012, .03), liftE: W(-.1, -.175, .05), endP: W(-.22, -.06, -.025), endU: W(-.22, -.18, .08), sideP: W(.016, -.07, .12), sideU: W(-.06, -.18, .12), fold: W(.014, -.02, .05), out: W(.09, -.06, .02), liftS: W(-.05, -.175, .36), triU: W(-.06, -.18, .22), triD: W(.015, -.12, .26) }; };
+const cornerPts = i => { const c = CORN[i]; c.g.updateMatrixWorld(true); const W = (x, y, z) => c.g.localToWorld(v3(x, y, z)); const D = (x, y, z) => W(x, y, z).sub(W(0, 0, 0)).normalize(); return { D, tip: c.tri.localToWorld(v3(0, -.3, .3)), C: W(-.03, .012, .03), liftE: W(-.1, -.175, .05), endP: W(-.22, -.06, -.025), endU: W(-.22, -.18, .08), sideP: W(.016, -.07, .12), sideU: W(-.06, -.18, .12), fold: W(.014, -.02, .05), out: W(.09, -.06, .02), liftS: W(-.05, -.175, .36), triU: W(-.06, -.18, .22), triD: W(.015, -.12, .26) }; };
 // オーバーテーブル・床頭台・いす・ワゴン・ごみ箱
 const table = grp(); { box(.75, .03, .4, mat('#d8cdb9', .5), 0, .78, 0, table); box(.05, .75, .05, mat('#9aa1a6', .4, .6), -.32, .4, .15, table); box(.06, .03, .5, mat('#9aa1a6', .4, .6), -.32, .04, 0, table); for (const z of [-.2, .2]) cyl(.03, .03, .03, mat('#2b2e31', .6), -.32, .02, z, table).rotation.z = Math.PI / 2; }
 const tableStop = box(.04, .015, .04, mat('#c8402e', .5), -.27, .05, -.2, table);
@@ -386,6 +389,8 @@ def('env/環境整備/0', (st, ki, c) => { envMoved(st, 1); st.bedH = ENVH; st.n
       if (e.q < .4) { const u = ss(0, .4, e.q); return c.tip(side, [xs * .2, Y, sz * lerp(.7, .96, u)]); } // 端の方へ引いて伸ばす
       return side === 'L' ? c.tip(side, [xs * .22, ENVH - .17, sz * .93]) : c.tip(side, [xs * .1, lerp(ENVH - .06, ENVH - .17, ss(.5, .85, e.q)), sz * lerp(1.03, .9, ss(.5, .85, e.q))]); }; // 左手でマットレスを持ち上げ、右手は手の甲を上にして入れ込む
     st.n.R = hand('R'); st.n.L = hand('L');
+    st.tip = t => t < T1 ? '毛布はたたんで、床につけないように、いすにのせる' : t < T2 || (t > T5 && t < T6) ? '頭側→足側、体の近く→外へ。手のひらをベッドと平行にしてなでる。ベッドは腰の高さ' : t < T3 ? '人形は動かさない。体の下に手を平らに差し入れ、しわを外へ逃がす' : t < T4 || (t > T6 && t < T7) ? '横は対角線の方向に引く。張りすぎると体圧分散マットレスが沈まない' : t < T5 || (t > T7 && t < F0) || (t > F1 && t < H0) ? '回るときは近道せず、ベッドの足側を回る' : (endQ(t)?.q ?? 1) < .4 ? '端を先に引いてから入れると、上下のしわも取れる' : 'ひざを曲げて腰を落とし、片手でマットレスを少し上げる。もう片方は手の甲を上にして入れる';
+    st.arrows = t => { const s = sd(t); if (t > T1 && (t < T2 || (t > T5 && t < T6))) { const p = stroke(t, s, 0); return [[[s * .2, Y + .03, p[2]], [s, 0, .25], .2]]; } if (t > T2 && t < T3) return [[[s * .12, Y + .03, -.2], [s, 0, 0], .18]]; if ((t > T3 && t < T4) || (t > T6 && t < T7)) return [[[s * .5, ENVH - .05, .1], [s * .3, 0, .4], .14], [[s * .52, ENVH - .1, -.1], [-s, -1, 0], .1]]; const e = endQ(t); if (e) { const sz = e.a === 'f' ? 1 : -1; return e.q < .4 ? [[[0, Y + .03, sz * .7], [0, 0, sz], .2]] : [[[.1, ENVH - .1, sz * 1.03], [0, -1, -sz], .1], [[-.22, ENVH - .2, sz * .93], [0, 1, 0], .1]]; } return null; };
     st.gripOv = t => { const e = endQ(t); return e && e.q > .4 ? { R: .08, L: .35, tR: .1, tL: .2 } : { R: .06, L: .06, tR: .1, tL: .1 }; };
     st.sub = t => (t < T1 ? 'かけもの（綿毛布）をたたんで、いすにのせる' : t < T2 ? '手前側：頭側から足側へ、手のひらをベッドと平行にして外へ伸ばす' : t < T3 ? '体の下は手を差し入れて、しわを外へ逃がす（患者は動かさない）' : t < T4 ? '横のシーツを対角線の方向に引き、手の甲を上にして入れ直す（張りすぎない）' : t < T5 ? '奥側へ回る' : t < T6 ? '奥側も、頭側から足側へ外へ伸ばす' : t < T7 ? '奥側も入れ直す' : t < F0 ? '足側へ回る' : t < F1 ? (endQ(t).q < .4 ? '足側：シーツを足側へ引いてしわを伸ばす' : '足側：左手でマットレスを少し持ち上げ、右手は手の甲を上にして入れ込む') : t < H0 ? '頭側へ回る' : (endQ(t)?.q ?? 1) < .4 ? '頭側：シーツを頭側へ引いてしわを伸ばす' : '頭側：左手でマットレスを少し持ち上げ、右手は手の甲を上にして入れ込む') + '（Claudeの補足）';
     st.cam = t => t < T1 ? camAt(-1.6, 1.75, .9, -.1, ENVH, -.05) : t < T4 + .5 ? camAt(.95, 1.85, .95, -.35, ENVH, -.05) : t < T7 ? camAt(-.95, 1.85, .95, .35, ENVH, -.05) : t < F1 + .5 ? camAt(1.05, 1.45, 1.75, 0, ENVH - .06, .95) : camAt(1.05, 1.5, -1.5, 0, ENVH - .06, -.95); // 手前の作業は奥の上から、奥の作業は手前の上から映す
@@ -400,6 +405,14 @@ def('env/環境整備/0', (st, ki, c) => { envMoved(st, 1); st.bedH = ENVH; st.n
     st.n.R = t => { const i = ci(t), q = lq(t), P = cornerPts(i), H = cornerHands(CORN[i]); return c.tip('R', A(H.E === 'R' ? hE(q, P) : hM(q, P))); };
     st.n.L = t => { const i = ci(t), q = lq(t), P = cornerPts(i), H = cornerHands(CORN[i]); return c.tip('L', A(H.E === 'L' ? hE(q, P) : hM(q, P))); };
     st.mlift = t => t >= 4 * CT ? null : { i: ci(t), ...mattLift(lq(t)) };
+    // コツ（調べた手順の要点を短く）と、動く向きの矢印
+    st.tip = t => { const q = lq(t); if (t >= 4 * CT) return ''; return q < CPH.a ? 'マットレスは数cmだけ持ち上げる。手の甲を上にして押し込むと、手を抜くときにシーツがよれない' : q < CPH.b ? '角から約30〜45cmの所を持つ。持ち上げた端が縁と直角になると、底辺が内側の三角になる' : q < CPH.c ? '三角は上にのせたまま。先に垂れた下を入れると、角がずれにくい' : q < .8 ? '交点を押さえる手が折り目の芯になる。三角はその手の上にかぶせる' : '手を抜いたら、角から対角線の方向に引きながら入れる。斜めの折り目がまっすぐ出れば成功'; };
+    st.arrows = t => { if (t >= 4 * CT) return null; const i = ci(t), q = lq(t), P = cornerPts(i); if (q <= 0) return null;
+      if (q < CPH.a) return [[P.endP, P.D(0, -1, .9), .13], [P.liftE, [0, 1, 0], .1]];
+      if (q < CPH.b) return [[P.tip, [0, 1, 0], .15]];
+      if (q < CPH.c) return [[P.sideP, P.D(-.8, -1, 0), .13]];
+      if (q < .8) return [[P.tip, [0, -1, 0], .15], [P.fold, P.D(1, 0, 0), .06]];
+      return [[P.triD, P.D(-.7, -.6, .5), .14], [P.liftS, [0, 1, 0], .1]]; };
     st.gripOv = t => { const i = ci(t), q = lq(t), H = cornerHands(CORN[i]); const gE = q < .2 ? .35 : q < .42 ? .05 : q < .62 ? .1 : q < .8 ? .05 : .35, gM = q < .2 ? .1 : q < .84 ? .72 : .1, tM = q >= .2 && q < .84 ? .95 : .25; const o = {}; o[H.E] = gE; o[H.M] = gM; o.tR = H.M === 'R' ? tM : .25; o.tL = H.M === 'L' ? tM : .25; return o; };
     st.cam = t => { const c = C0(t); return camAt(c.sx * 1.15, 1.42, c.sz * 1.45, c.sx * .46, ENVH - .07, c.sz * .9); };
     st.tags = [{ p: () => { const c = C0(stepT); return [c.sx * .5, ENVH + .14, c.sz * .98]; }, l: '四隅を三角に処理（三角コーナー）', k: 1 }]; }
@@ -427,6 +440,7 @@ function stateFor(i) {
 }
 
 // ---------------------------------------------------------------- 動かす
+let SPEED = 1; // 「ゆっくり」で半分の速さ
 const clock = new THREE.Clock(); let T = 0, stepT = 0, playing = false, voiceOn = true;
 const cur = { bedH: .6, table: { x: -.85, z: .62 }, chair: { x: -1.3, z: .05 }, cab: { x: -.85, z: -1.2 }, wr: 1, n: { x: -.8, z: -.28, yaw: Math.PI / 2, path: [], key: '' }, gauge: 0 };
 const CH_F = { x: -.97, z: -.12 }, CH_W = { x: -.95, z: -.66 };
@@ -541,6 +555,7 @@ function hud(dt) {
   for (const { d, t } of tagEls) { let p = typeof t.p === 'function' ? v3(...t.p()) : (TP[t.p] ? TP[t.p]() : null); if (!p) { d.style.display = 'none'; continue; } proj.copy(p).add(v3(0, .06, 0)).project(cam); if (proj.z > 1) { d.style.display = 'none'; continue; } d.style.display = ''; d.style.left = clamp((proj.x * .5 + .5) * w, 60, w - 60) + 'px'; d.style.top = clamp((-proj.y * .5 + .5) * h, 30, h - 10) + 'px'; }
   const g = ST.gauge == null ? null : ev(ST.gauge, stepT); const gs = $('gauge'); gs.style.display = g == null ? 'none' : 'block'; if (g != null) { cur.gauge = lerp(cur.gauge, g, 1 - Math.exp(-dt * 10)); const a = -135 + clamp(cur.gauge / 300) * 270; $('needle').setAttribute('transform', 'rotate(' + a + ' 50 50)'); $('gv').textContent = Math.round(cur.gauge); P.needle.rotation.y = -a * Math.PI / 180; }
   const ck = ST.clock ? ev(ST.clock, stepT) : null; $('clock').style.display = ck ? 'block' : 'none'; if (ck) $('clock').textContent = ck;
+  const tp = ST.tip ? ev(ST.tip, stepT) : ''; $('tip').style.display = tp ? 'block' : 'none'; if (tp && $('tip').dataset.t !== tp) { $('tip').dataset.t = tp; $('tip').innerHTML = '<b>コツ</b>'; $('tip').append(tp); } setArrows(ST.arrows ? ev(ST.arrows, stepT) : null);
   const sub = (ST.sub ? ev(ST.sub, stepT) : '') || (ST.corner !== -1 && typeof ST.corner === 'function' && ev(ST.corner, stepT) < 4 ? cornerText(ev(ST.corner, stepT)) : ''); $('sub').style.display = sub ? 'block' : 'none'; if (sub) $('sub').textContent = sub;
 }
 function cornerText(p) { const i = Math.min(3, Math.floor(p)), q = p - i, H = cornerHands(CORN[i]), N = { R: '右手', L: '左手' }, E = N[H.E], M = N[H.M];
@@ -551,7 +566,7 @@ function cornerText(p) { const i = Math.min(3, Math.floor(p)), q = p - i, H = co
 const camGoal = { p: cam.position.clone(), t: ctl.target.clone() };
 function frame() {
   requestAnimationFrame(frame);
-  const dt = Math.min(.05, clock.getDelta()); T += dt; stepT += dt; if (!ST || !DB.ok) return;
+  const dt = Math.min(.05, clock.getDelta()); T += dt; stepT += dt * SPEED; if (!ST || !DB.ok) return;
   const k = 1 - Math.exp(-dt * 3.5);
   // ベッド・テーブル・いす
   const bh = ev(ST.bedH, stepT); cur.bedH = typeof ST.bedH === 'function' ? bh : lerp(cur.bedH, bh, k); ST.bedNow = cur.bedH; bedG.position.y = cur.bedH; lift.scale.y = Math.max(.05, cur.bedH - .3); lift.position.y = .18 + (cur.bedH - .3) / 2;
@@ -642,6 +657,7 @@ function ui() {
 function setTest(t) { test = t; { const v = t === 'vital'; deskG.visible = armM.visible = chairN.visible = v; bedBase.visible = bedG.visible = table.visible = chair.visible = !v; } if (mode === 'game') { setTimeout(gameMenu, 0); } $('tV').setAttribute('aria-pressed', t === 'vital'); $('tE').setAttribute('aria-pressed', t === 'env'); build(); fillPick(); const b = base0(); cur.bedH = b.bedH; cur.table = { ...b.table }; cur.chair = { ...b.chair }; cur.wr = 1; enter(0, true, true); try { localStorage.setItem('gj3d-test', t); } catch { } }
 $('tV').onclick = () => { playing = false; setTest('vital'); }; $('tE').onclick = () => { playing = false; setTest('env'); };
 $('prev').onclick = () => { enter(idx - 1); }; $('next').onclick = () => { enter(idx + 1); };
+$('slow').onclick = () => { SPEED = SPEED === 1 ? .5 : 1; $('slow').setAttribute('aria-pressed', SPEED < 1); $('slow').textContent = SPEED < 1 ? 'ふつう' : 'ゆっくり'; };
 $('play').onclick = () => { playing = !playing; if (playing && idx >= list.length - 1) enter(0); else if (playing) speak(list[idx]); ui(); };
 $('pick').onchange = e => { enter(+e.target.value, true, true); };
 $('camR').onclick = () => { camHold = false; camSnap = false; $('camR').style.display = 'none'; };
