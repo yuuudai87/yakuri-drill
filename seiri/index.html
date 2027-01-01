@@ -3,7 +3,7 @@
 .goun-bank{margin:0 0 10px;padding:8px 10px;border:1px dashed var(--line,#999);border-radius:8px;font-size:.92em;line-height:1.7}
 </style></head><body>
 <title>生理学100点ドリル</title>
-<meta name="drill-build" content="20270101-2300">
+<meta name="drill-build" content="20270101-2330">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -1802,7 +1802,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   document.body.appendChild(panelHost);
 
   var LEC = {
-    16: '消化の概要・唾液', 17: '嚥下・胃・膵・胆', 18: '消化管ホルモン・吸収・排便', 19: '腎臓 ネフロン・GFR', 20: '再吸収・分泌',
+    16: '消化の概要・唾液', 17: '嚥下・胃・膵・胆', 18: '消化管ホルモン・吸収・排便', 19: '腎臓 ネフロン・GFR', 20: '尿の生成・排尿反射',
     21: '体液量・濃度の調節', 22: 'pH・緩衝作用', 23: '酸塩基異常・内分泌の概要', 24: '下垂体・甲状腺', 25: '副腎・膵臓・性腺',
     26: '末梢神経系・大脳皮質', 27: '基底核・脊髄反射・脳波', 28: '体温の調節', 29: '体性感覚・嗅覚・味覚', 30: '視覚・聴覚・平衡覚',
   };
@@ -1811,12 +1811,12 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     { tier: 'daiji', label: '超重要 想起カード', sub: 'プリントと各回の要点。思い出す→答え', groups: ['recall'], hot: 1 },
     { tier: 'daiji', label: '下線正誤', sub: '春の試験の形。下線の語が正しいか、正しい語はどれか', groups: ['kasen'], hot: 1 },
     { tier: 'daiji', label: '語群つきの長い穴うめ', sub: '春の試験の形。仕組みの流れを語群で埋める', groups: ['goun'], hot: 1 },
-    { tier: 'daiji', label: '基本問題（五択）', sub: 'プリントと第16〜19回の講義から。ここが土台', groups: ['jishu'], hot: 1 },
+    { tier: 'daiji', label: '基本問題（五択）', sub: 'プリントと第16〜20回の講義から。ここが土台', groups: ['jishu'], hot: 1 },
     { tier: 'daiji', label: 'プリント重点問題', sub: '内分泌まとめ・感覚の生理プリントから五択', groups: ['hatten'], hot: 1 },
     { tier: 'daiji', label: 'プリントの穴うめ', sub: '2枚のプリントを1行ずつ', groups: ['print'], hot: 1 },
     { tier: 'daiji', label: '全体マップ', sub: '仕分け・並べかえで全体をつかむ', groups: ['map'] },
     { tier: 'daiji', label: '選択肢を1つずつ ○×', sub: '基本問題の選択肢を1文ずつ確認', groups: ['jishu_tf'] },
-    { tier: 'daiji', label: '講義で強調された所の穴うめ', sub: '第16〜19回の講義で「覚えて」と言われた所', groups: ['akaao'], hot: 1 },
+    { tier: 'daiji', label: '講義で強調された所の穴うめ', sub: '第16〜20回の講義で「覚えて」と言われた所', groups: ['akaao'], hot: 1 },
     { tier: 'daiji', label: '看護師国試の過去問', sub: '厚生労働省の国家試験から（出典つき）', groups: ['kokushi'] },
     { tier: 'ichiou', label: '記述の練習', sub: '模範解答とキーワードで自己採点', groups: ['kijutsu'] },
   ];
@@ -2741,10 +2741,10 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       gcard('プリント重点問題', ['hatten'], '内分泌まとめ・感覚の生理から五択'),
       gcard('プリントの穴うめ', ['print'], '2枚のプリントを1行ずつ'),
       gcard('超重要 想起カード', ['recall'], '思い出す→自信度→答え'),
-      gcard('講義で強調された所の穴うめ', ['akaao'], '第16〜19回の講義で「覚えて」と言われた所'),
+      gcard('講義で強調された所の穴うめ', ['akaao'], '第16〜20回の講義で「覚えて」と言われた所'),
       gcard('下線正誤（試験の形）', ['kasen'], '下線の語が正しいか、正しい語はどれか'),
       gcard('語群つきの長い穴うめ（試験の形）', ['goun'], '仕組みの流れを語群で埋める'),
-      gcard('基本問題（五択）', ['jishu'], 'プリントと第16〜19回の講義から'),
+      gcard('基本問題（五択）', ['jishu'], 'プリントと第16〜20回の講義から'),
       h('button', { class: 'gc advice-card', type: 'button', onclick: function () { ui.view = 'advice'; render(); top(); } },
         h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ADVICE.filter(function (ad) { return ITEMS.some(ad.pick); }).length + 'セット'), h('span', { class: 'gc-st' }, 'えらぶ')),
         h('span', { class: 'gc-t' }, 'テーマ別セット'),
@@ -3826,7 +3826,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       pick: function (it) { return it.pr === 'sense'; } },
     { t: '痛覚（侵害受容器・発痛物質）', say: '感覚の生理プリントの後半。痛覚の分類（図8-58）・侵害受容器・痛みの受容機構・発痛物質。', ref: '感覚の生理プリント',
       pick: function (it) { return it.pr === 'sense' && /痛|侵害|発痛|Aδ|C線維|ポリモーダル/.test(txt(it)); } },
-    { t: '腎臓', say: '第19回。腎臓の位置と血管・ネフロン・GFR・尿の数値。', ref: '第19回の講義',
+    { t: '腎臓', say: '第19〜20回。腎臓の血管・GFR・再吸収と分泌・尿の濃縮・排尿反射。', ref: '第19〜20回の講義',
       pick: function (it) { return it.lec >= 19 && it.lec <= 22; } },
     { t: '酸塩基の異常', say: '第22〜23回。アシドーシスとアルカローシス、呼吸性と代謝性。', ref: '第22〜23回',
       pick: function (it) { return (it.lec === 22 || it.lec === 23) && /アシドーシス|アルカローシス|pH|HCO3|PaCO2|緩衝|クスマウル/.test(txt(it)); } },
