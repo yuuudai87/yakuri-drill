@@ -1583,7 +1583,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var recs = (state && state.items) || {};
     var pool = items;
     var gl = o.groups || (o.group ? [o.group] : null);
-    if (gl) pool = pool.filter(function (it) { return gl.indexOf(it.group) >= 0; });
+    if (gl) pool = pool.filter(function (it) { return gl.indexOf(it.group) >= 0 || (it.also || []).some(function (g) { return gl.indexOf(g) >= 0; }); });
     if (o.lec) pool = pool.filter(function (it) { return it.lec === o.lec; });
     if (o.ids) { var idset = {}; o.ids.forEach(function (x) { idset[x] = 1; }); pool = pool.filter(function (it) { return idset[it.id]; }); }
     if (o.types) pool = pool.filter(function (it) { return o.types.indexOf(it.t) >= 0; });
@@ -1711,14 +1711,16 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var groups = {};
     var mcqKnown = 0, mcqTotal = 0;
     items.forEach(function (it) {
-      var g = groups[it.group] || (groups[it.group] = { total: 0, seen: 0, mastered: 0, due: 0 });
       var r = recs[it.id];
-      g.total++;
-      if (r) {
-        g.seen++;
-        if (isMastered(r)) g.mastered++;
-        if (isDue(r, today)) g.due++;
-      }
+      [it.group].concat(it.also || []).forEach(function (gk) {
+        var g = groups[gk] || (groups[gk] = { total: 0, seen: 0, mastered: 0, due: 0 });
+        g.total++;
+        if (r) {
+          g.seen++;
+          if (isMastered(r)) g.mastered++;
+          if (isDue(r, today)) g.due++;
+        }
+      });
       if (it.group === 'jishu') {
         mcqTotal++;
         if (r && r.r === 1) mcqKnown++;
@@ -1816,12 +1818,12 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     { tier: 'daiji', label: '超重要 想起カード', sub: 'プリントと各回の要点。思い出す→答え', groups: ['recall'], hot: 1 },
     { tier: 'daiji', label: '下線正誤', sub: '春の試験の形。下線の語が正しいか、正しい語はどれか', groups: ['kasen'], hot: 1 },
     { tier: 'daiji', label: '語群つきの長い穴うめ', sub: '春の試験の形。仕組みの流れを語群で埋める', groups: ['goun'], hot: 1 },
-    { tier: 'daiji', label: '基本問題（五択）', sub: 'プリントと第16〜19回の講義から。ここが土台', groups: ['jishu'], hot: 1 },
+    { tier: 'daiji', label: '基本問題（五択）', sub: 'プリントと第16〜30回の講義から。ここが土台', groups: ['jishu'], hot: 1 },
     { tier: 'daiji', label: 'プリント重点問題', sub: '内分泌まとめ・感覚の生理プリントから五択', groups: ['hatten'], hot: 1 },
     { tier: 'daiji', label: 'プリントの穴うめ', sub: '2枚のプリントを1行ずつ', groups: ['print'], hot: 1 },
     { tier: 'daiji', label: '全体マップ', sub: '仕分け・並べかえで全体をつかむ', groups: ['map'] },
     { tier: 'daiji', label: '選択肢を1つずつ ○×', sub: '基本問題の選択肢を1文ずつ確認', groups: ['jishu_tf'] },
-    { tier: 'daiji', label: '講義で強調された所の穴うめ', sub: '第16〜19回の講義で「覚えて」と言われた所', groups: ['akaao'], hot: 1 },
+    { tier: 'daiji', label: '講義で強調された所の穴うめ', sub: '第16〜30回の講義で「覚えて」と言われた所', groups: ['akaao'], hot: 1 },
     { tier: 'daiji', label: '看護師国試の過去問', sub: '厚生労働省の国家試験から（出典つき）', groups: ['kokushi'] },
     { tier: 'ichiou', label: '記述の練習', sub: '模範解答とキーワードで自己採点', groups: ['kijutsu'] },
   ];
@@ -2756,10 +2758,10 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       gcard('プリント重点問題', ['hatten'], '内分泌まとめ・感覚の生理から五択'),
       gcard('プリントの穴うめ', ['print'], '2枚のプリントを1行ずつ'),
       gcard('超重要 想起カード', ['recall'], '思い出す→自信度→答え'),
-      gcard('講義で強調された所の穴うめ', ['akaao'], '第16〜19回の講義で「覚えて」と言われた所'),
+      gcard('講義で強調された所の穴うめ', ['akaao'], '第16〜30回の講義で「覚えて」と言われた所'),
       gcard('下線正誤（試験の形）', ['kasen'], '下線の語が正しいか、正しい語はどれか'),
       gcard('語群つきの長い穴うめ（試験の形）', ['goun'], '仕組みの流れを語群で埋める'),
-      gcard('基本問題（五択）', ['jishu'], 'プリントと第16〜19回の講義から'),
+      gcard('基本問題（五択）', ['jishu'], 'プリントと第16〜30回の講義から'),
       h('button', { class: 'gc advice-card', type: 'button', onclick: function () { ui.view = 'advice'; render(); top(); } },
         h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ADVICE.filter(function (ad) { return ITEMS.some(ad.pick); }).length + 'セット'), h('span', { class: 'gc-st' }, 'えらぶ')),
         h('span', { class: 'gc-t' }, 'テーマ別セット'),
