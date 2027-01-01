@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>老年看護学概論100点ドリル</title>
-<meta name="drill-build" content="20270102-0500">
+<meta name="drill-build" content="20270102-0630">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -1739,7 +1739,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   function dleft() { return S.daysLeft(examDate(), today()); }
   function planSize() { try { var p = JSON.parse(localStorage.getItem('drill-plan-today') || 'null'); var n = p && p.date === today() && p.q ? +p.q[LS_KEY] : 0; return n >= 5 ? Math.min(60, Math.round(n)) : 0; } catch (e) { return 0; } }
   // スケジュール（教科をえらぶ）で今日の問題数が決まっていれば、それを今日の目標にする
-  function size() { var ps = planSize(); if (ps) return ps; var n = +state.settings.size; return n === 10 || n === 30 ? n : 20; }
+  function size() { var n = +state.settings.size; return n === 10 || n === 30 ? n : 20; }
 
   // ===== ベータ版：河野式の3つ（◎△×・逆算ノルマ・解説前の「なぜ？」） =====
   // ◎＝即答できた（good）、△＝迷った・時間がかかった・勘（lucky）、×＝不正解（again）。
@@ -1792,7 +1792,9 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     return saved;
   }
   function goalMode() { return state.settings.goalMode === 'fixed' ? 'fixed' : 'quota'; }
+  // 今日の目標は1つ：教科をえらぶの「今日やること」の数 → なければ逆算ノルマ → なければ1セットの数
   function goalN() {
+    var ps = planSize(); if (ps) return ps;
     if (goalMode() === 'quota') { var q = quotaInfo(); if (q) return q.n; }
     return size();
   }
@@ -2444,11 +2446,11 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     function num(label, v, unit, cls) {
       return h('div', { class: 'kr-n' + (cls ? ' ' + cls : '') }, h('span', { class: 'kr-l' }, label), h('span', { class: 'kr-v' }, h('b', null, String(v)), unit));
     }
-    var qi = goalMode() === 'quota' ? quotaInfo() : null, tcq = todayCount(), g3c = g3Counts();
-    var quotaEl = qi ? h('div', { class: 'quota' },
-      h('div', { class: 'q-top' }, h('span', null, '今日のノルマ'), h('span', null, h('b', null, String(Math.min(tcq, qi.n))), '／' + qi.n + '問')),
-      bar(tcq / Math.max(1, qi.n), 0, '今日のノルマ ' + qi.n + '問のうち ' + tcq + '問'),
-      h('p', { class: 'q-sub' }, (qi.dl === 0 ? 'テストは今日。' : 'テストまであと' + qi.dl + '日。') + 'まだ◎でない大事な問題' + qi.left + '問 ÷ ' + qi.days + '日' +
+    var psq = planSize(), qi = goalMode() === 'quota' ? quotaInfo() : null, gq = goalN(), tcq = todayCount(), g3c = g3Counts();
+    var quotaEl = (psq || qi) ? h('div', { class: 'quota' },
+      h('div', { class: 'q-top' }, h('span', null, '今日の目標'), h('span', null, h('b', null, String(Math.min(tcq, gq))), '／' + gq + '問')),
+      bar(tcq / Math.max(1, gq), 0, '今日の目標 ' + gq + '問のうち ' + tcq + '問'),
+      psq ? h('p', { class: 'q-sub' }, '教科をえらぶの「今日やること」で決まった数です。') : h('p', { class: 'q-sub' }, (qi.dl === 0 ? 'テストは今日。' : 'テストまであと' + qi.dl + '日。') + 'まだ◎でない重要な問題' + qi.left + '問 ÷ ' + qi.days + '日' +
         '（今は残り' + qi.nowLeft + '問）')) :
       (state.settings.testDate ? null : h('p', { class: 'q-sub' }, '設定でテストの日を入れると、今日のノルマ（逆算）が出ます。'));
     return h('section', { class: 'kiroku', 'aria-label': 'きろく' },
@@ -2499,7 +2501,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       }
       var etc = null;
       if (secs.etc && cardsOf(secs.etc).length) {
-        etc = h('details', { class: 'etc-fold' }, h('summary', null, '一応（念のため）の問題をひらく'), secs.etc);
+        etc = h('details', { class: 'etc-fold' }, h('summary', null, '重要度・極小（念のため）の問題をひらく'), secs.etc);
         if (ui.etcOpen) etc.open = true;
         etc.addEventListener('toggle', function () { ui.etcOpen = etc.open; });
       }
@@ -2554,6 +2556,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     var best = mocks.reduce(function (m, x) { return Math.max(m, x.score); }, 0);
     var tc = todayCount(), goal = goalN();
     var ttl = titleFor(score, st.mcqKnown, st.mcqTotal);
+    var ctaAt = out.length;   // 「今日の勉強をはじめる」はここ（いちばん上）に入れる
     out.push(h('section', { class: 'hero', 'aria-label': 'いまの実力' },
       h('div', { class: 'hero-top' },
         ring(tc / goal, tc >= goal ? '達成！' : String(tc), tc >= goal ? '今日の目標' : '／' + goal + '問 今日', '今日は' + tc + '問、目標は' + goal + '問'),
@@ -2570,25 +2573,26 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         h('button', { class: 'mini', type: 'button', onclick: function () { openPanel('progress'); } }, '進み具合'))));
     out.push(kirokuBox(fk));
 
-    var rb = recBox('home');
-    if (rb) out.push(rb);
     var heroAt = out.length;
-    var plan = S.buildSession(ITEMS, state, t, { mode: 'daily', size: size(), seed: 1 });
+    var remain = Math.max(0, goalN() - tc), dsize = Math.min(size(), remain);
+    var plan = dsize > 0 ? S.buildSession(ITEMS, state, t, { mode: 'daily', size: dsize, seed: 1 }) : [];
     if (plan.length) {
       var nDue = plan.filter(function (id) { return state.items[id]; }).length;
-      out.push(h('button', { class: 'cta', type: 'button', onclick: function () { startSession({ mode: 'daily' }, '今日の勉強'); } },
+      out.push(h('button', { class: 'cta', type: 'button', onclick: function () { startSession({ mode: 'daily', size: plan.length }, '今日の勉強'); } },
         h('span', { class: 'cta-title' }, '今日の勉強をはじめる'),
-        h('span', { class: 'cta-sub' }, plan.length + '問・約' + S.estimateMinutes(plan.map(function (id) { return BYID[id]; })) +
+        h('span', { class: 'cta-sub' }, (remain > plan.length ? '目標のこり' + remain + '問のうち ' : '') + plan.length + '問・約' + S.estimateMinutes(plan.map(function (id) { return BYID[id]; })) +
           '分（復習' + nDue + '問＋新しい問題' + (plan.length - nDue) + '問）')));
     } else {
       var anySeen = Object.keys(state.items).length > 0;
       out.push(h('section', { class: 'done-box' },
-        h('p', { class: 'done-title' }, '今日の分はおわり！'),
+        h('p', { class: 'done-title' }, remain === 0 ? '今日の目標を達成！' : '今日の分はおわり！'),
         h('p', null, nextDue(t) + '時間をあけて復習したほうが、長く覚えていられます。'),
-        anySeen ? h('button', { class: 'btn', type: 'button', onclick: function () { startSession({ mode: 'ahead' }, '前倒しで復習'); } },
+        (anySeen || remain === 0) ? h('button', { class: 'btn', type: 'button', onclick: function () { if (remain === 0) startSession({ mode: 'daily' }, '今日の勉強（追加）'); else startSession({ mode: 'ahead' }, '前倒しで復習'); } },
           h('span', { class: 'btn-title' }, 'それでも、もっとやる'),
-          h('span', { class: 'btn-sub' }, '次の復習が近い問題から前倒しで出します')) : null));
+          h('span', { class: 'btn-sub' }, remain === 0 ? '目標は達成。もう1セット解けます' : '次の復習が近い問題から前倒しで出します')) : null));
     }
+
+    out.splice(ctaAt, 0, out.pop());
 
     // ---- 色分けした欄にカードを並べる ----
     var weak = S.buildSession(ITEMS, state, t, { mode: 'weak', size: 9999 }).length;
@@ -2643,7 +2647,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         h('button', { class: 'primary', type: 'button', disabled: !ftN,
           onclick: function () { startSession({ mode: 'fresh', types: ftTypes(ftk) }, 'まだの問題（' + ftName + '）'); } },
           ftN ? 'まだの' + ftName + 'を解く（のこり' + ftN + '問・1回' + Math.min(size(), ftN) + '問ずつ）' : 'まだの問題はありません'))));
-    out.push(block('b-base', '事例問題', '高齢者の事例を読んで答える', [
+    out.push(block('b-base', '重要度・小：事例問題', '高齢者の事例を読んで答える', [
       gcard('国試：状況設定問題', ['k_jokyo'], '事例を読んで3問ずつ答える（119問）'),
     ]));
     out.push(block('b-map', '全体をつかむ・覚える', '仕分け・並べかえで全体を整理', [
@@ -2667,7 +2671,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       tcard('間違いから作る模擬テスト', weak ? '間違いを分析して五択を50問以上作る' + (genQs().length ? '・作った' + genQs().length + '問' : '') : 'まだ間違いなし', openGen, !genWeak().length),
       tcard('苦手だけ', weak ? weak + '問をもう一度' : '間違いなし', function () { startSession({ mode: 'weak' }, '苦手だけ'); }, !weak),
     ]));
-    out.push(block('b-etc', '一応', '念のため。大事が終わってから', [
+    out.push(block('b-etc', '重要度・極小', '念のため。重要が終わってから', [
       gcard('記述の練習', ['kijutsu'], '模範解答で自己採点'),
     ]));
     var lecs = h('div', { class: 'lecs' });
@@ -2735,6 +2739,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       if (ids.length) label += '（前倒し）';
     }
     if (!ids.length) { goHome(); return; }
+    if (label !== CHAIN_LABEL) ui.chain = null;
     ui.session = { label: label, opts: opts, queue: ids, pos: 0, counts: {}, first: {}, newlyMastered: 0, combo: 0, st: freshQ() };
     ui.result = null;
     ui.view = 'quiz';
@@ -2843,16 +2848,16 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         } }, '？ 語句'));
     }
     card.firstChild.appendChild(h('span', { class: 'qtools' }, card.firstChild.querySelector('.termbtn'), saveBtn(it)));
-    return [qbar(s.pos, s.queue.length, closeSession, false, s.combo), card, quizActions(it, q)];
+    return [qbar(s.pos, s.queue.length, closeSession, false, s.combo, s.queue), card, quizActions(it, q)];
   }
 
-  function qbar(pos, total, onClose, armed, combo) {
+  function qbar(pos, total, onClose, armed, combo, queue) {
     return h('div', { class: 'qbar' },
       h('button', { class: 'close' + (armed ? ' armed' : ''), type: 'button', 'aria-label': armed ? 'もう一度押すとやめる' : 'やめる', onclick: onClose },
         armed ? 'やめる？もう一度押す' : '×'),
       bar(pos / Math.max(1, total), 0, total + '問中' + pos + '問おわり'),
       combo >= 3 ? h('span', { class: 'combo-chip' }, combo + '連続正解') : null,
-      h('span', { class: 'count' }, Math.min(pos + 1, total) + ' / ' + total));
+      h('span', { class: 'count' }, countText(pos, total, queue)));
   }
 
   function tags(it) {
@@ -2876,7 +2881,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     else if (it.t === 'recall') kind = '想起カード';
     else kind = '資料：記述の練習';
     return h('div', { class: 'tags' },
-      h('span', { class: 'tag ' + it.tier }, it.tier === 'daiji' ? '大事' : '一応'),
+      h('span', { class: 'tag ' + it.tier }, it.tier === 'daiji' ? '重要' : '極小'),
       h('span', null, kind),
       it.lec ? h('span', null, '第' + it.lec + '回 ' + LEC[it.lec]) : null,
       it.imp ? h('span', { class: 'stars', 'aria-label': '重要度' + it.imp }, '★★★★★'.slice(0, it.imp), h('span', { class: 'off' }, '★★★★★'.slice(it.imp))) : null);
@@ -3435,6 +3440,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         h('p', { class: 'note' }, '迷った・間違えた問題は、できるループで全部◎になるまで回せます。'),
         h('button', { class: 'primary red', type: 'button', onclick: function () { startLoop(); } }, 'できるループ（△×だけ）')));
     }
+    var chEl = chainBox(r);
+    if (chEl) out.push(chEl);
     out.push(h('div', { class: 'actions two' },
       h('button', { class: 'primary ghost', type: 'button', onclick: goHome }, 'ホームへ'),
       h('button', { class: 'primary', type: 'button', onclick: function () { startSession(r.opts, r.label); } }, 'もう1セット')));
@@ -5314,6 +5321,45 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     if (d && d.view === 'mock' && d.mock && ok(d.mock.ids)) { ui.mock = d.mock; ui.view = 'mock'; return; }
     ui.view = 'home';
   }
+
+  // ---- 全教科の「今日の復習」：教科をえらぶで始めると、まちがえたままの問題を教科ごとに順番に出す ----
+  var CHAIN_KEY = 'drill-review-chain', CHAIN_LABEL = '今日の復習（全教科）';
+  function chainGet() { try { var c = JSON.parse(localStorage.getItem(CHAIN_KEY) || 'null'); return c && Array.isArray(c.list) && Date.now() - (+c.t || 0) < 3600000 ? c : null; } catch (e) { return null; } }
+  function chainSave(c) { try { localStorage.setItem(CHAIN_KEY, JSON.stringify(c)); } catch (e) { /* 保存できなくても動く */ } }
+  function chainGo(href) {
+    if (!href) return;
+    if (href.charAt(0) === '#') { try { if (window.parent && window.parent !== window) { window.parent.location.hash = href.slice(1); return; } } catch (e) { /* 無視 */ } }
+    location.href = href;
+  }
+  function chainNext() {
+    var c = ui.chain || chainGet(); if (!c) { goHome(); return; }
+    c.i++; c.t = Date.now(); delete c.started; chainSave(c); ui.chain = null;
+    var nx = c.list[c.i];
+    chainGo(nx ? nx.href : c.menu);
+  }
+  function chainStart() {
+    var c = chainGet(); if (!c) return;
+    var cu = c.list[c.i]; if (!cu || cu.key !== LS_KEY || c.started === c.i) return;
+    c.started = c.i; c.t = Date.now(); chainSave(c); ui.chain = c;
+    var ids = S.buildSession(ITEMS, state, today(), { mode: 'weak', size: 20, seed: seedNow() });
+    if (!ids.length) { chainNext(); return; }
+    startSession({ mode: 'weak', size: 20 }, CHAIN_LABEL);
+  }
+  function chainBox(r) {
+    var c = ui.chain; if (!c || !r || r.label !== CHAIN_LABEL) return null;
+    var nx = c.list[c.i + 1];
+    return h('section', { class: 'card' },
+      h('p', { class: 'stat-line' }, '全教科の今日の復習：' + (c.i + 1) + ' / ' + c.list.length + '教科め'),
+      h('button', { class: 'primary red', type: 'button', onclick: chainNext }, nx ? '次：' + nx.name + 'の復習へ（' + nx.n + '問）' : '全教科の復習おわり。教科をえらぶへ'));
+  }
+  // 問題の番号：やり直しで足された問題は数えない（20問のセットなら「◯ / 20」のまま）
+  function countText(pos, total, queue) {
+    if (!queue) return Math.min(pos + 1, total) + ' / ' + total;
+    var base = 0, done = 0;
+    for (var i = 0; i < queue.length; i++) if (queue.indexOf(queue[i]) === i) { base++; if (i < pos) done++; }
+    if (pos < queue.length && queue.indexOf(queue[pos]) < pos) return 'やり直し・' + done + ' / ' + base;
+    return Math.min(done + 1, base) + ' / ' + base;
+  }
   function boot(data) {
     state = S.merge(S.emptyState(), loadLocal());
     var gl = fetch('glossary.json?v=' + encodeURIComponent((document.querySelector('meta[name="drill-build"]') || {}).content || '')).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
@@ -5324,6 +5370,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       BYID = {};
       qs.forEach(function (q) { BYID[q.id] = q; });
       restore(data || {});
+      chainStart();
       render();
       connectDb();
       aiInit();

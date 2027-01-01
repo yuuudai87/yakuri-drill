@@ -88,7 +88,7 @@
     var st = drillState(s) || {};
     var items = st.items || {};
     var td = today(), t0 = startOfToday();
-    var x = { n: sm.ids.length, nd: 0, md: 0, sd: 0, okd: 0, due: 0, doneToday: 0, last: 0, wSec: 0, fSec: 0, uCnt: 0, uSec: 0 };
+    var x = { n: sm.ids.length, nd: 0, md: 0, sd: 0, okd: 0, due: 0, weak: 0, doneToday: 0, last: 0, wSec: 0, fSec: 0, uCnt: 0, uSec: 0 };
     for (var i = 0; i < sm.ids.length; i++) {
       var rec = items[sm.ids[i]];
       var sec = SEC[sm.t.charAt(i)] || 30;
@@ -97,6 +97,7 @@
         if (rec.d && rec.d <= td) x.due++;
         if ((+rec.t || 0) >= t0) x.doneToday++;
         if ((+rec.t || 0) > x.last) x.last = +rec.t;
+        if (rec.w > 0 && (+rec.s || 0) < 3) x.weak++;   // まちがえて、まだ覚えていない問題（ドリルの「苦手だけ」と同じ）
       }
       if (!daiji) continue;
       x.nd++;
@@ -305,6 +306,35 @@
     return box;
   }
 
+
+  // 「今日の復習（全教科）」：まちがえた問題を、試験の近い教科から順に1教科20問まで続けて解く
+  function reviewList(plan) {
+    var td = today();
+    var list = SUBJ.filter(function (s) { return !isPast(s) && s.key; }).map(function (s) {
+      var x = stats(s); return { s: s, n: x ? Math.min(20, x.weak) : 0, ex: examOf(s, plan) || '9999' };
+    }).filter(function (a) { return a.n > 0 && (a.ex === '9999' || a.ex >= td); });
+    list.sort(function (a, b) { return a.ex < b.ex ? -1 : a.ex > b.ex ? 1 : SUBJ.indexOf(a.s) - SUBJ.indexOf(b.s); });
+    return list;
+  }
+  function startReview(list) {
+    var menu = hrefOf(list[0].s).charAt(0) === '#' ? '#' : location.href.split('#')[0];
+    writeLS('drill-review-chain', { t: Date.now(), i: 0, menu: menu,
+      list: list.map(function (a) { return { key: a.s.key, href: hrefOf(a.s), name: a.s.short || a.s.name, n: a.n }; }) });
+    var href = hrefOf(list[0].s);
+    if (href.charAt(0) === '#') location.hash = href.slice(1); else location.href = href;
+  }
+  function reviewBox(plan) {
+    if (!SUM) return null;
+    var list = reviewList(plan);
+    var total = 0; list.forEach(function (a) { total += a.n; });
+    var box = h('section', { class: 'dh-rev' });
+    add(box, h('h2', null, '今日の復習（全教科）'));
+    if (!list.length) { add(box, h('p', { class: 'dh-note' }, 'まちがえたままの問題はありません。')); return box; }
+    add(box, h('p', { class: 'dh-note' }, list.map(function (a) { return (a.s.short || a.s.name) + ' ' + a.n; }).join('・') + '問'));
+    add(box, h('button', { type: 'button', class: 'dh-btn primary', onclick: function () { startReview(list); } }, 'まちがえた ' + total + '問を解く'));
+    return box;
+  }
+
   function tile(s, plan, ex) {
     var x = stats(s);
     var meta = '';
@@ -337,6 +367,7 @@
     var past = SUBJ.filter(isPast);
 
     var out = [h('h1', null, '勉強ドリル'), todayBox(plan, false)];
+    var rvb = reviewBox(plan); if (rvb) out.push(rvb);
     if (withExam.length) {
       out.push(h('h2', { class: 'dh-h' }, '試験が近い順'));
       out.push(h('ul', { class: 'dh-grid' }, withExam.map(function (s) { return tile(s, plan, examOf(s, plan)); })));
