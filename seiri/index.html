@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>生理学100点ドリル</title>
-<meta name="drill-build" content="20261229-0905">
+<meta name="drill-build" content="20270101-2130">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -3607,13 +3607,10 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       ['女性', '卵胞の発育', '排卵の誘発と黄体化促進'], ['男性', '精子形成', 'テストステロン分泌刺激']] },
     { t: 'ADHの過剰と不足', cols: ['ADH不適切分泌症候群', '尿崩症'], lec: 24, rows: [
       ['ADH', '多すぎる', '足りない'], ['尿', '少なく濃い', '薄い尿が大量'], ['血液', '薄まる（低Na血症）', '濃くなる']] },
-    { t: '速い痛みと遅い痛み', cols: ['Aδ線維', 'C線維'], lec: 29, rows: [
-      ['線維', '細い有髄線維', '無髄線維'], ['痛み', '速い痛み（鋭い・場所がはっきり）', '遅い痛み（鈍い・うずく）'],
-      ['刺激', '機械的圧迫など', '組織の損傷で出る発痛物質']] },
-    { t: '杆体と錐体', cols: ['杆体', '錐体'], lec: 30, rows: [
-      ['感じるもの', '明暗', '色'], ['働く場所', '暗い所', '明るい所'], ['多い所', '網膜の周辺', '中心窩']] },
-    { t: '半規管と耳石器', cols: ['半規管', '耳石器'], lec: 30, rows: [
-      ['感じるもの', '回転', '傾き・直線の加速度'], ['受容細胞', '有毛細胞', '有毛細胞']] },
+    { t: '痛みの受容機構AとB', cols: ['Aδ線維', 'C線維'], lec: 29, rows: [
+      ['きっかけ', '機械的圧迫など', '組織の損傷⇒内因性発痛物質の放出'], ['刺激されるもの', '細い有髄線維（Aδ線維）', 'C線維終末']] },
+    { t: '表在痛と深部痛（体性痛）', cols: ['表在痛', '深部痛'], lec: 29, rows: [
+      ['分類', '体性痛', '体性痛'], ['どこの痛み', '皮膚', '結合組織・筋・骨・関節'], ['種類', '速い痛み・遅い痛み', '—']] },
     { t: '交感神経と副交感神経（消化管）', cols: ['交感神経', '副交感神経'], lec: 16, rows: [
       ['消化管の運動', '抑制', '促進'], ['括約筋', '収縮', '弛緩'], ['消化全体', '抑える', '進める'], ['唾液', '粘液性（ねばねば）', '漿液性（さらさら）']] },
   ];
@@ -3810,7 +3807,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       pick: function (it) { return it.pr === 'endo' && /細胞|層|葉|卵胞|黄体/.test(txt(it)); } },
     { t: '感覚の生理プリント（全部）', say: '配られた「感覚の生理」。感覚の種類の表・痛覚の分類・侵害受容器・発痛物質。', ref: '感覚の生理プリント',
       pick: function (it) { return it.pr === 'sense'; } },
-    { t: '痛覚（侵害受容器・発痛物質）', say: '感覚の生理プリントの後半。写真の下半分がぼやけていたので、読めた語句と教科書の内容で作った。', ref: '感覚の生理プリント',
+    { t: '痛覚（侵害受容器・発痛物質）', say: '感覚の生理プリントの後半。痛覚の分類（図8-58）・侵害受容器・痛みの受容機構・発痛物質。', ref: '感覚の生理プリント',
       pick: function (it) { return it.pr === 'sense' && /痛|侵害|発痛|Aδ|C線維|ポリモーダル/.test(txt(it)); } },
     { t: '腎臓', say: '第19回。腎臓の位置と血管・ネフロン・GFR・尿の数値。', ref: '第19回の講義',
       pick: function (it) { return it.lec >= 19 && it.lec <= 22; } },
@@ -4016,7 +4013,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       memoTable(['分類', '感覚', '感覚器官', '受容細胞', '感覚の質'], SENSE_T, [null, 'o', 'o', 'h', 'f'])));
     out.push(h('section', { class: 'card' },
       h('h2', { class: 'note-h2' }, '感覚の生理：痛覚'),
-      h('p', { class: 'note' }, 'プリントの下半分は写真がぼやけていたため、読めた語句と教科書の一般的な内容で補っています。教科書でも確かめてください。'),
+      h('p', { class: 'note' }, '痛覚の分類（図8-58）：痛覚→体性痛（表在痛〔皮膚：速い痛み・遅い痛み〕・深部痛〔結合組織・筋・骨・関節〕）と内臓痛（内臓）。'),
       h('ul', { class: 'note-lines' }, printCl.filter(function (it) { return it.pr === 'sense' && /痛|侵害|発痛|Aδ|C線維|ポリモーダル/.test(it.s); }).map(function (cd) {
         return h('li', null, h('span', { class: 'tl-t' }, memoCloze(cd.s)));
       }))));
@@ -4506,12 +4503,10 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     { lec: 25, a: 'エストロゲン', da: '卵胞から。子宮内膜の増殖', b: 'プロゲステロン', db: '黄体から。卵胞の成熟抑制と妊娠の維持', diff: '卵胞＝エストロゲン、黄体＝プロゲステロン' },
     { lec: 24, a: 'FSH', da: '女性：卵胞の発育／男性：精子形成', b: 'LH', db: '女性：排卵の誘発と黄体化／男性：テストステロン分泌', diff: 'FSH＝育てる、LH＝排卵・テストステロン' },
     { lec: 24, a: 'プロラクチン', da: '乳汁を「つくる」（下垂体前葉）', b: 'オキシトシン', db: '乳汁を「出す」・子宮収縮（下垂体後葉）', diff: 'つくる＝プロラクチン、出す＝オキシトシン' },
-    { lec: 29, a: 'Aδ線維', da: '細い有髄線維。速い痛み', b: 'C線維', db: '無髄線維。遅い痛み', diff: 'Aδ＝有髄・速い、C＝無髄・遅い' },
+    { lec: 29, a: 'Aδ線維', da: '細い有髄線維。機械的圧迫などで刺激される', b: 'C線維', db: '組織の損傷で出た内因性発痛物質が終末を刺激する', diff: 'A：圧迫→Aδ、B：損傷→発痛物質→C線維終末' },
     { lec: 29, a: '表在痛', da: '体性痛のうち皮膚の痛み。速い痛み・遅い痛み', b: '深部痛', db: '体性痛のうち結合組織・筋・骨・関節の痛み', diff: '表在痛＝皮膚、深部痛＝筋・骨・関節' },
     { lec: 29, a: '臓器感覚', da: '内臓感覚。空腹感・尿意など（機械・化学受容器）', b: '内臓痛覚', db: '内臓感覚。内臓の痛み（自由神経終末）', diff: '臓器感覚＝空腹感・尿意、内臓痛覚＝痛み' },
     { lec: 29, a: '皮膚感覚', da: '体性感覚。触覚・圧覚・痛覚・温冷覚', b: '深部感覚', db: '体性感覚。筋・腱・関節の位置覚など', diff: '皮膚＝触・圧・痛・温冷、深部＝位置覚' },
-    { lec: 30, a: '杆体', da: '明暗を感じる。暗い所で働く', b: '錐体', db: '色を感じる。明るい所・中心窩に多い', diff: '杆体＝明暗、錐体＝色' },
-    { lec: 30, a: '半規管', da: '頭の回転', b: '耳石器', db: '頭の傾き・直線の加速度', diff: '半規管＝回転、耳石器＝傾き' },
     { lec: 19, a: 'ADH', da: '集合管で水の再吸収', b: 'アルドステロン', db: '尿細管でNa+の再吸収（K+は排泄）', diff: 'ADH＝水、アルドステロン＝Na+' },
   ];
   function mkKey(p) { return p.a + '|' + p.b; }
