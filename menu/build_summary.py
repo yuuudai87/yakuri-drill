@@ -30,7 +30,7 @@ def build(root, subjects):
         for q in qs:
             ids.append(str(q['id']))
             t.append(TYPE.get(q.get('t'), 'x'))
-            k.append('i' if q.get('tier') == 'ichiou' else 'd')
+            k.append('i' if q.get('tier') in ('ichiou', 'sho', 'goku') else 'd')
         assert len(set(ids)) == len(ids), sid + ': IDが重複'
         out[sid] = {'ids': ids, 't': ''.join(t), 'k': ''.join(k)}
     jst = timezone(timedelta(hours=9))
