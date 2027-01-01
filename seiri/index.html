@@ -3,13 +3,10 @@
 .tag.chu{color:var(--sun)}.tag.sho{color:var(--ok)}.tag.goku{color:var(--ink-2,#777)}
 .qimg{display:block;max-width:100%;max-height:380px;margin:12px auto 4px;border-radius:10px;border:1px solid var(--rule,#ccc);background:#fff}
 .b-mid{--bc:var(--sun);--bs:var(--sun-soft)}.b-low{--bc:var(--ok);--bs:var(--ok-soft)}.b-goku{--bc:var(--ink-2,#777)}
-.tag.chu{color:var(--sun)}.tag.sho{color:var(--ok)}.tag.goku{color:var(--ink-2,#777)}
-.qimg{display:block;max-width:100%;max-height:380px;margin:12px auto 4px;border-radius:10px;border:1px solid var(--rule,#ccc);background:#fff}
-.b-mid{--bc:var(--sun);--bs:var(--sun-soft)}.b-low{--bc:var(--ok);--bs:var(--ok-soft)}.b-goku{--bc:var(--ink-2,#777)}
 .goun-bank{margin:0 0 10px;padding:8px 10px;border:1px dashed var(--line,#999);border-radius:8px;font-size:.92em;line-height:1.7}
 </style></head><body>
 <title>生理学100点ドリル</title>
-<meta name="drill-build" content="20270102-0100">
+<meta name="drill-build" content="20270102-0110">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -2637,12 +2634,6 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         if (ui.gokuOpen) gokuF.open = true;
         gokuF.addEventListener('toggle', function () { ui.gokuOpen = gokuF.open; });
       }
-      var gokuF = null;
-      if (secs.goku) {
-        gokuF = h('details', { class: 'etc-fold' }, h('summary', null, '重要度・極小（春の試験に出た内容）をひらく'), secs.goku);
-        if (ui.gokuOpen) gokuF.open = true;
-        gokuF.addEventListener('toggle', function () { ui.gokuOpen = gokuF.open; });
-      }
       var li = loopIds(), lx = 0, lm = 0;
       li.forEach(function (id) { if (g3of(state.items[id]) === '×') lx++; else lm++; });
       var loopCard = h('button', { class: 'gc' + (li.length ? ' due' : ''), type: 'button', disabled: !li.length, onclick: function () { startLoop(); } },
@@ -2772,28 +2763,6 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       gcard('看護師国試の過去問', ['kokushi'], '厚生労働省の国家試験から、この教科に合う問題（出典つき）'),
     ]));
     out.splice(heroAt, 0, out.splice(hotAt, 1)[0]);
-    // ---- 重要度 中・小・極小（講義の文字起こし・教科書の図から） ----
-    [['b-mid', 'chu', '重要度・中', '講義で「覚えて」「試験に出る」と言われた所と教科書の図。大事のあとに'],
-     ['b-low', 'sho', '重要度・小', '講義で話されたそのほかの所'],
-     ['b-goku', 'goku', '重要度・極小', '春学期の試験に出た内容。出ないと思われるので最後に']].forEach(function (tb) {
-      var all = ITEMS.filter(function (it) { return it.tier === tb[1]; });
-      if (!all.length) return;
-      var cards = [gcard(tb[2] + '（全部）', [tb[1]], tb[3])];
-      if (tb[1] === 'goku') cards.push(gcard('国試のうち春に出た内容', ['kokushi'].filter(function () { return all.some(function (it) { return it.group === 'kokushi'; }); }), '厚生労働省の国家試験から'));
-      var lecN = {};
-      all.forEach(function (it) { if (it.group === tb[1]) lecN[it.lec] = (lecN[it.lec] || 0) + 1; });
-      Object.keys(lecN).sort(function (a, b) { return a - b; }).forEach(function (n) {
-        n = +n;
-        var ids = all.filter(function (it) { return it.group === tb[1] && it.lec === n; }).map(function (it) { return it.id; });
-        var seenN = ids.filter(function (id) { return state.items[id]; }).length;
-        cards.push(h('button', { class: 'gc', type: 'button',
-          onclick: function () { startSession({ mode: 'group', groups: [tb[1]], lec: n }, tb[2] + '：第' + n + '回 ' + LEC[n]); } },
-          h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ids.length + '問'), h('span', { class: 'gc-st' }, seenN ? (seenN < ids.length ? 'つづき' : '✓ 全部解いた') : 'はじめる')),
-          h('span', { class: 'gc-t' }, '第' + n + '回 ' + LEC[n]),
-          h('span', { class: 'gc-s' }, tb[2])));
-      });
-      out.push(block(tb[0], tb[2], tb[3], cards));
-    });
     // ---- 重要度 中・小・極小（講義の文字起こし・教科書の図から） ----
     [['b-mid', 'chu', '重要度・中', '講義で「覚えて」「試験に出る」と言われた所と教科書の図。大事のあとに'],
      ['b-low', 'sho', '重要度・小', '講義で話されたそのほかの所'],
