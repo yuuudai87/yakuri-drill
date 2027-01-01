@@ -1,9 +1,12 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.kasen-u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:700}
 .kasen-q{white-space:pre-line}
+.tag.chu{color:var(--sun)}.tag.sho{color:var(--ok)}.tag.goku{color:var(--ink-2,#777)}
+.qimg{display:block;max-width:100%;max-height:380px;margin:12px auto 4px;border-radius:10px;border:1px solid var(--rule,#ccc);background:#fff}
+.b-mid{--bc:var(--sun);--bs:var(--sun-soft)}.b-low{--bc:var(--ok);--bs:var(--ok-soft)}.b-goku{--bc:var(--ink-2,#777)}
 .goun-bank{margin:0 0 10px;padding:8px 10px;border:1px dashed var(--line,#999);border-radius:8px;font-size:.92em;line-height:1.7}
 </style></head><body>
 <title>生理学100点ドリル</title>
-<meta name="drill-build" content="20270101-2330">
+<meta name="drill-build" content="20270102-0030">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -1456,8 +1459,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   'use strict';
 
   var BASE = [0, 1, 3, 7, 14, 30];
-  var GROUP_ORDER = ['kasen', 'goun', 'jishu', 'recall', 'map', 'hatten', 'print', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'akaao', 'kokushi', 'kijutsu', 'hosoku'];
-  var TIER_ORDER = { daiji: 0, ichiou: 1 };
+  var GROUP_ORDER = ['kasen', 'goun', 'jishu', 'recall', 'map', 'hatten', 'print', 'jishu_tf', 'ouyou', 'koyu', 'kakomon', 'kakomon_tf', 'kiso', 'akaao', 'kokushi', 'chu', 'sho', 'goku', 'kijutsu', 'hosoku'];
+  var TIER_ORDER = { daiji: 0, chu: 1, sho: 2, goku: 3, ichiou: 4 };
   var DAY = 86400000;
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -1640,7 +1643,9 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     });
     if (o.mode === 'daily') {
       var daijiFresh = fresh.filter(function (it) { return it.tier === 'daiji'; });
+      var chuFresh = fresh.filter(function (it) { return it.tier === 'chu'; });
       if (daijiFresh.length) fresh = daijiFresh;
+      else if (chuFresh.length) fresh = chuFresh;
     }
     fresh = interleave(fresh);
 
@@ -1811,12 +1816,12 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     { tier: 'daiji', label: '超重要 想起カード', sub: 'プリントと各回の要点。思い出す→答え', groups: ['recall'], hot: 1 },
     { tier: 'daiji', label: '下線正誤', sub: '春の試験の形。下線の語が正しいか、正しい語はどれか', groups: ['kasen'], hot: 1 },
     { tier: 'daiji', label: '語群つきの長い穴うめ', sub: '春の試験の形。仕組みの流れを語群で埋める', groups: ['goun'], hot: 1 },
-    { tier: 'daiji', label: '基本問題（五択）', sub: 'プリントと第16〜20回の講義から。ここが土台', groups: ['jishu'], hot: 1 },
+    { tier: 'daiji', label: '基本問題（五択）', sub: 'プリントと第16〜19回の講義から。ここが土台', groups: ['jishu'], hot: 1 },
     { tier: 'daiji', label: 'プリント重点問題', sub: '内分泌まとめ・感覚の生理プリントから五択', groups: ['hatten'], hot: 1 },
     { tier: 'daiji', label: 'プリントの穴うめ', sub: '2枚のプリントを1行ずつ', groups: ['print'], hot: 1 },
     { tier: 'daiji', label: '全体マップ', sub: '仕分け・並べかえで全体をつかむ', groups: ['map'] },
     { tier: 'daiji', label: '選択肢を1つずつ ○×', sub: '基本問題の選択肢を1文ずつ確認', groups: ['jishu_tf'] },
-    { tier: 'daiji', label: '講義で強調された所の穴うめ', sub: '第16〜20回の講義で「覚えて」と言われた所', groups: ['akaao'], hot: 1 },
+    { tier: 'daiji', label: '講義で強調された所の穴うめ', sub: '第16〜19回の講義で「覚えて」と言われた所', groups: ['akaao'], hot: 1 },
     { tier: 'daiji', label: '看護師国試の過去問', sub: '厚生労働省の国家試験から（出典つき）', groups: ['kokushi'] },
     { tier: 'ichiou', label: '記述の練習', sub: '模範解答とキーワードで自己採点', groups: ['kijutsu'] },
   ];
@@ -2593,7 +2598,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   function arrangeHome(out) {
     var tab = homeTab(), keep = [], secs = {};
     out.forEach(function (el) {
-      var m = el && el.className && /(^|\s)blk(\s|$)/.test(el.className) && /(?:^|\s)b-(hot|fresh|base|map|tool|test|etc|lec)(?:\s|$)/.exec(el.className);
+      var m = el && el.className && /(^|\s)blk(\s|$)/.test(el.className) && /(?:^|\s)b-(hot|mid|low|goku|fresh|base|map|tool|test|etc|lec)(?:\s|$)/.exec(el.className);
       if (m) secs[m[1]] = el; else if (el) keep.push(el);
     });
     function cardsOf(sec) { return sec ? Array.prototype.slice.call(sec.querySelectorAll('.blk-grid > *')) : []; }
@@ -2623,6 +2628,12 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         if (ui.etcOpen) etc.open = true;
         etc.addEventListener('toggle', function () { ui.etcOpen = etc.open; });
       }
+      var gokuF = null;
+      if (secs.goku) {
+        gokuF = h('details', { class: 'etc-fold' }, h('summary', null, '重要度・極小（春の試験に出た内容）をひらく'), secs.goku);
+        if (ui.gokuOpen) gokuF.open = true;
+        gokuF.addEventListener('toggle', function () { ui.gokuOpen = gokuF.open; });
+      }
       var li = loopIds(), lx = 0, lm = 0;
       li.forEach(function (id) { if (g3of(state.items[id]) === '×') lx++; else lm++; });
       var loopCard = h('button', { class: 'gc' + (li.length ? ' due' : ''), type: 'button', disabled: !li.length, onclick: function () { startLoop(); } },
@@ -2632,7 +2643,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       var loopSec = h('section', { class: 'blk b-loop' },
         h('div', { class: 'blk-head' }, h('h2', null, 'できるループ'), h('p', null, '迷った・間違えた問題だけを高速で周回')),
         h('div', { class: 'blk-grid' }, loopCard));
-      pane = [loopSec, secs.hot, secs.fresh, secs.base, mapSec, etc];
+      pane = [loopSec, secs.hot, secs.mid, secs.low, secs.fresh, secs.base, mapSec, gokuF, etc];
     } else if (tab === 'review') {
       var wl = whyLog();
       fix.push(h('button', { class: 'gc', type: 'button', onclick: function () { ui.view = 'whylog'; render(); top(); } },
@@ -2741,10 +2752,10 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       gcard('プリント重点問題', ['hatten'], '内分泌まとめ・感覚の生理から五択'),
       gcard('プリントの穴うめ', ['print'], '2枚のプリントを1行ずつ'),
       gcard('超重要 想起カード', ['recall'], '思い出す→自信度→答え'),
-      gcard('講義で強調された所の穴うめ', ['akaao'], '第16〜20回の講義で「覚えて」と言われた所'),
+      gcard('講義で強調された所の穴うめ', ['akaao'], '第16〜19回の講義で「覚えて」と言われた所'),
       gcard('下線正誤（試験の形）', ['kasen'], '下線の語が正しいか、正しい語はどれか'),
       gcard('語群つきの長い穴うめ（試験の形）', ['goun'], '仕組みの流れを語群で埋める'),
-      gcard('基本問題（五択）', ['jishu'], 'プリントと第16〜20回の講義から'),
+      gcard('基本問題（五択）', ['jishu'], 'プリントと第16〜19回の講義から'),
       h('button', { class: 'gc advice-card', type: 'button', onclick: function () { ui.view = 'advice'; render(); top(); } },
         h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ADVICE.filter(function (ad) { return ITEMS.some(ad.pick); }).length + 'セット'), h('span', { class: 'gc-st' }, 'えらぶ')),
         h('span', { class: 'gc-t' }, 'テーマ別セット'),
@@ -2752,6 +2763,28 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
       gcard('看護師国試の過去問', ['kokushi'], '厚生労働省の国家試験から、この教科に合う問題（出典つき）'),
     ]));
     out.splice(heroAt, 0, out.splice(hotAt, 1)[0]);
+    // ---- 重要度 中・小・極小（講義の文字起こし・教科書の図から） ----
+    [['b-mid', 'chu', '重要度・中', '講義で「覚えて」「試験に出る」と言われた所と教科書の図。大事のあとに'],
+     ['b-low', 'sho', '重要度・小', '講義で話されたそのほかの所'],
+     ['b-goku', 'goku', '重要度・極小', '春学期の試験に出た内容。出ないと思われるので最後に']].forEach(function (tb) {
+      var all = ITEMS.filter(function (it) { return it.tier === tb[1]; });
+      if (!all.length) return;
+      var cards = [gcard(tb[2] + '（全部）', [tb[1]], tb[3])];
+      if (tb[1] === 'goku') cards.push(gcard('国試のうち春に出た内容', ['kokushi'].filter(function () { return all.some(function (it) { return it.group === 'kokushi'; }); }), '厚生労働省の国家試験から'));
+      var lecN = {};
+      all.forEach(function (it) { if (it.group === tb[1]) lecN[it.lec] = (lecN[it.lec] || 0) + 1; });
+      Object.keys(lecN).sort(function (a, b) { return a - b; }).forEach(function (n) {
+        n = +n;
+        var ids = all.filter(function (it) { return it.group === tb[1] && it.lec === n; }).map(function (it) { return it.id; });
+        var seenN = ids.filter(function (id) { return state.items[id]; }).length;
+        cards.push(h('button', { class: 'gc', type: 'button',
+          onclick: function () { startSession({ mode: 'group', groups: [tb[1]], lec: n }, tb[2] + '：第' + n + '回 ' + LEC[n]); } },
+          h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, ids.length + '問'), h('span', { class: 'gc-st' }, seenN ? (seenN < ids.length ? 'つづき' : '✓ 全部解いた') : 'はじめる')),
+          h('span', { class: 'gc-t' }, '第' + n + '回 ' + LEC[n]),
+          h('span', { class: 'gc-s' }, tb[2])));
+      });
+      out.push(block(tb[0], tb[2], tb[3], cards));
+    });
     // ---- まだ解いていない問題：形式をえらんで、のこさず全部 ----
     var FT = [{ k: 'all', name: '全部' }, { k: 'mcq', name: '五択' }, { k: 'tf', name: '○×' }, { k: 'cloze', name: '穴うめ' },
       { k: 'recall', name: '想起カード' }, { k: 'map', name: '仕分け・並べかえ' }, { k: 'essay', name: '記述' }];
@@ -2987,7 +3020,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
 
   function tags(it) {
     var kind;
-    if (it.t === 'recall') kind = '★超重要 想起カード';
+    if (it.kogi) kind = it.img ? '図の問題：' + (it.figName || '') : it.kasen ? '下線正誤（講義）' : it.bank ? '語群つきの穴うめ：' + (it.title || '') : it.t === 'mcq' ? '講義の五択' : it.t === 'tf' ? '○×' + fromLabel(it) : it.t === 'recall' ? '講義の想起カード' : it.t === 'cloze' ? '講義の穴うめ' : it.t === 'sort' ? '仕分け' : it.t === 'order' ? '並べかえ' : '講義';
+    else if (it.t === 'recall') kind = '★超重要 想起カード';
     else if (it.t === 'mcq' && it.group === 'kasen') kind = '下線正誤 No.' + it.no + '（第' + it.lec + '回）';
     else if (it.t === 'mcq' && it.group === 'hatten') kind = 'プリント重点 No.' + it.no;
     else if (it.group === 'rikai') kind = '理解度チェック・' + it.axis;
@@ -3001,7 +3035,7 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
     else if (it.t === 'order') kind = '全体マップ・並べかえ';
     else kind = '記述の練習';
     return h('div', { class: 'tags' },
-      h('span', { class: 'tag ' + it.tier }, it.tier === 'daiji' ? '大事' : '一応'),
+      h('span', { class: 'tag ' + it.tier }, ({ daiji: '大事', chu: '中', sho: '小', goku: '極小' })[it.tier] || '一応'),
       h('span', null, kind),
       it.lec ? h('span', null, '第' + it.lec + '回 ' + LEC[it.lec]) : null,
       it.imp ? h('span', { class: 'stars', 'aria-label': '重要度' + it.imp }, '★★★★★'.slice(0, it.imp), h('span', { class: 'off' }, '★★★★★'.slice(it.imp))) : null);
@@ -3038,7 +3072,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
   }
 
   function fillMcq(card, it, q) {
-    if (it.group === 'kasen') {
+    if (it.img) card.appendChild(h('img', { class: 'qimg', src: it.img, alt: it.imgAlt || '問題の図', loading: 'lazy' }));
+    if (it.group === 'kasen' || it.kasen) {
       var qt = h('p', { class: 'qtext kasen-q' });
       it.q.split(/(〔[^〕]*〕)/).forEach(function (seg) {
         if (/^〔/.test(seg)) qt.appendChild(h('u', { class: 'kasen-u' }, seg.slice(1, -1)));
