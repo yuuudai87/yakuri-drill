@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>成人看護学概論 100点ドリル</title>
-<meta name="drill-build" content="20270102-0630">
+<meta name="drill-build" content="20270102-2310">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページを直したら drill-build の値を新しくすること（5ページとも同じ値にする）。 */
 (function () { try {
@@ -1181,6 +1181,21 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
 .wl-row { padding: 10px 0; border-bottom: 1px solid var(--rule); }
 .wl-row p { margin: 2px 0; }
 
+
+/* 形式を押したとき：ランダムか各回か */
+.pk-list { display: grid; gap: 8px; margin: 8px 0 12px; }
+.pk-row { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%;
+  min-height: 56px; padding: 10px 12px; border: 1.5px solid var(--rule); border-radius: 12px; background: var(--sheet); color: var(--ink); cursor: pointer; }
+.pk-row[aria-pressed="true"] { border-color: var(--red); background: var(--red-soft); }
+.pk-box { width: 24px; height: 24px; border: 2px solid var(--rule); border-radius: 6px; display: grid; place-items: center; font-size: 15px; color: #fff; }
+.pk-row[aria-pressed="true"] .pk-box { background: var(--red); border-color: var(--red); }
+.pk-t b { font-family: var(--font-display); margin-right: 6px; }
+.pk-s { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.pk-r { font-family: var(--font-display); font-size: 18px; text-align: right; }
+.pk-r small { display: block; font-size: 11px; color: var(--ink-2); font-family: var(--font-body); }
+.pk-r.lo { color: var(--red); }
+.pk-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
+.pk-go { position: sticky; bottom: 8px; }
 </style>
 <main id="app" class="app">
   <p class="boot">読みこみ中…</p>
@@ -1320,6 +1335,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     var gl = o.groups || (o.group ? [o.group] : null);
     if (gl) pool = pool.filter(function (it) { return gl.indexOf(it.group) >= 0; });
     if (o.lec) pool = pool.filter(function (it) { return it.lec === o.lec; });
+    if (o.lecs) pool = pool.filter(function (it) { return o.lecs.indexOf(it.lec || 0) >= 0; });
     if (o.ids) { var idset = {}; o.ids.forEach(function (x) { idset[x] = 1; }); pool = pool.filter(function (it) { return idset[it.id]; }); }
     if (o.mode === 'list') return shuffle(pool.map(function (it) { return it.id; }), o.seed);
 
@@ -2200,6 +2216,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
     else if (ui.view === 'saved') v = viewSaved();
     else if (ui.view === 'whylog') v = viewWhyLog();
     else if (ui.view === 'advice') v = viewAdvice();
+    else if (ui.view === 'pick') v = viewPick();
     else v = viewHome();
     root.replaceChildren.apply(root, [].concat(v).filter(Boolean));
     applyZoom(root);
@@ -2439,7 +2456,7 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
       var pctv = Math.round(x.mastered / x.total * 100);
       var stt = x.due ? '復習 ' + x.due : x.seen < x.total ? (x.seen ? 'つづき' : 'はじめる') : '✓ 全部解いた';
       return h('button', { class: 'gc' + (x.due ? ' due' : ''), type: 'button',
-        onclick: function () { startSession({ mode: 'group', groups: groups }, title); } },
+        onclick: function () { pickMode(groups, title); } },
         h('span', { class: 'gc-top' }, h('span', { class: 'gc-n' }, x.total + '問'), h('span', { class: 'gc-st' }, stt)),
         h('span', { class: 'gc-t' }, title),
         h('span', { class: 'gc-s' }, sub),
@@ -2545,6 +2562,70 @@ button.panel-close { box-shadow: 0 -14px 0 var(--sheet), 0 14px 0 var(--sheet); 
 
   // ---------- 出題 ----------
   function freshQ() { return { answered: false, correct: false, choice: null, revealed: false, lucky: false, essay: '', kw: {}, picks: {}, seq: [], shuf: null, conf: null, t0: Date.now() }; }
+
+
+  // ---------- 形式を押したとき：ランダム（全部の回をまぜる）か、各回（第1回〜をえらぶ。いくつでも） ----------
+  function pickLecs(groups) {
+    var m = {}, recs = state.items || {};
+    ITEMS.forEach(function (it) {
+      if (groups.indexOf(it.group) < 0) return;
+      var n = it.lec || 0, x = m[n] || (m[n] = { n: n, total: 0, seen: 0, mastered: 0, due: 0, ok: 0 });
+      var r = recs[it.id];
+      x.total++;
+      if (r) { x.seen++; if (r.r === 1) x.ok++; if (S.isMastered(r)) x.mastered++; if (r.d && r.d <= today()) x.due++; }
+    });
+    return Object.keys(m).map(Number).sort(function (a, b) { return (a || 999) - (b || 999); }).map(function (n) { return m[n]; });
+  }
+  function pickMode(groups, title) {
+    var ls = pickLecs(groups);
+    if (ls.filter(function (x) { return x.n; }).length < 2) { startSession({ mode: 'group', groups: groups }, title); return; }
+    ui.pick = { groups: groups, title: title, sel: {} };
+    ui.view = 'pick'; render(); top();
+  }
+  function pickName(n) { return n ? '第' + n + '回' : 'その他'; }
+  function viewPick() {
+    var p = ui.pick;
+    if (!p) { ui.view = 'home'; return viewHome(); }
+    var ls = pickLecs(p.groups);
+    var all = 0; ls.forEach(function (x) { all += x.total; });
+    var selN = [], selQ = 0;
+    ls.forEach(function (x) { if (p.sel[x.n]) { selN.push(x.n); selQ += x.total; } });
+    var out = [h('div', { class: 'qbar' },
+      h('button', { class: 'close', type: 'button', 'aria-label': 'ホームへ戻る', onclick: function () { ui.pick = null; goHome(); } }, '←'),
+      h('h1', { class: 'note-h1' }, p.title))];
+    out.push(h('section', { class: 'card' },
+      h('h2', null, 'ランダム'),
+      h('p', null, '全部の回（' + all + '問）をまぜて、1回' + size() + '問ずつ出します。'),
+      h('button', { class: 'primary', type: 'button', onclick: function () { ui.pick = null; startSession({ mode: 'group', groups: p.groups }, p.title); } }, 'ランダムで解く')));
+    var list = h('div', { class: 'pk-list' });
+    ls.forEach(function (x) {
+      var on = !!p.sel[x.n];
+      var rate = x.seen ? Math.round(x.ok / x.seen * 100) : null;
+      var theme = x.n && LEC[x.n] ? LEC[x.n] : (x.n ? '' : '回の区切りがない問題');
+      list.appendChild(h('button', { class: 'pk-row', type: 'button', 'aria-pressed': on ? 'true' : 'false',
+        onclick: function () { if (p.sel[x.n]) delete p.sel[x.n]; else p.sel[x.n] = 1; render(); } },
+        h('span', { class: 'pk-box', 'aria-hidden': 'true' }, on ? '✓' : ''),
+        h('span', { class: 'pk-t' }, h('b', null, pickName(x.n)), theme,
+          h('span', { class: 'pk-s' }, x.total + '問・解いた ' + x.seen + '・覚えた ' + x.mastered + (x.due ? '・復習 ' + x.due : ''))),
+        h('span', { class: 'pk-r' + (rate !== null && rate < 60 ? ' lo' : '') }, rate === null ? '—' : rate + '%', h('small', null, rate === null ? 'まだ' : '正答率'))));
+    });
+    out.push(h('section', { class: 'card' },
+      h('h2', null, '各回'),
+      h('p', null, '回をえらんで解きます。いくつでもえらべます（例：第3〜5回）。正答率は、解いた問題のうち最後に正解した割合です。'),
+      h('div', { class: 'pk-tools' },
+        h('button', { class: 'copy', type: 'button', onclick: function () { ls.forEach(function (x) { p.sel[x.n] = 1; }); render(); } }, '全部えらぶ'),
+        h('button', { class: 'copy', type: 'button', onclick: function () { p.sel = {}; render(); } }, 'えらび直す'),
+        h('button', { class: 'copy', type: 'button', onclick: function () {
+          p.sel = {}; ls.forEach(function (x) { if (x.seen && x.ok / x.seen < 0.6) p.sel[x.n] = 1; }); render(); } }, '正答率60%未満の回')),
+      list,
+      h('div', { class: 'pk-go' }, h('button', { class: 'primary red', type: 'button', disabled: !selN.length,
+        onclick: function () {
+          var lab = p.title + '（' + (selN.length === 1 ? pickName(selN[0]) : selN.map(pickName).join('・')) + '）';
+          ui.pick = null;
+          startSession({ mode: 'group', groups: p.groups, lecs: selN }, lab);
+        } }, selN.length ? 'えらんだ' + selN.length + '回（' + selQ + '問）を解く' : '回をえらんでください'))));
+    return out;
+  }
 
   function startSession(opts, label) {
     var o = { size: size(), seed: seedNow() };
