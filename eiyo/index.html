@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>栄養学100点ドリル</title>
-<meta name="drill-build" content="20270102-2330">
+<meta name="drill-build" content="20270102-2340">
 <script>/* 新しい版が出ていたら自動で読みなおす（LINEやブラウザのキャッシュ対策）。
    ページや questions.json を直したら drill-build の値を新しくすること。 */
 (function () { try {
@@ -28,9 +28,9 @@ if (LIFF_ID && window.liff) { try { window.liff.init({ liffId: LIFF_ID }).catch(
 <!--
  作り方メモ — 栄養学ドリル（seiri/ 生理学ドリルを元に作った。2026-12-18）
  ・中身はゆうさんが指定した3つだけ。優先順に：授業のテスト（group jugyo。2027-01-01 に確認テスト第2〜7・9回の102問を入れた。id K回-問、K00 は回の表示がない1枚）→ 過去のテスト（第2回小テスト、group kakomon）
-   → 看護師国試（group kokushi、厚生労働省の問題、出典つき）→ 配布資料 第1〜10回（五択 hatten・穴うめ print・○× shiryo_tf・仕分け map・記述 kijutsu）。
+   → 看護師国試（group kokushi、厚生労働省の問題、出典つき）→ 配布資料 第1〜13回（五択 hatten・穴うめ print・○× shiryo_tf・仕分け map・記述 kijutsu）。
  ・教科書の一般知識から問題を作らない（ゆうさんのルール）。第11・12回の資料はまだ読めていない。
- ・lec は講義の回（1〜12）。実力・模擬テストは五択（jugyo/kakomon/kokushi/hatten）から計算。
+ ・lec は講義の回（1〜13）。実力・模擬テストは五択（jugyo/kakomon/kokushi/hatten）から計算。
  ・保存キーは ey100-、クラウドは progress-eiyo、コインの教科キーは eiyo。
 -->
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2648,8 +2648,8 @@ button.lecbar { width: 100%; border: 0; background: none; color: inherit; font: 
         tcard('授業で配られたテスト', 'まだ届いていません。届いたらここに一番上で入れます', null, true),
       gcard('過去のテスト（第2回小テスト）', ['kakomon'], '授業の小テストで実際に出た20問'),
       gcard('看護師国試の過去問', ['kokushi'], '厚生労働省の国家試験から、栄養・代謝の問題（出典つき）'),
-      gcard('資料の五択', ['hatten'], '配布資料 第1〜10回から'),
-      gcard('資料の穴うめ', ['print'], '配布資料 第1〜10回を1行ずつ'),
+      gcard('資料の五択', ['hatten'], '配布資料 第1〜13回から'),
+      gcard('資料の穴うめ', ['print'], '配布資料 第1〜13回を1行ずつ'),
     ]));
     out.splice(heroAt, 0, out.splice(hotAt, 1)[0]);
     // ---- まだ解いていない問題：形式をえらんで、のこさず全部 ----
